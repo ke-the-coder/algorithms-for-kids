@@ -1,8 +1,10 @@
 // Builds every game in games/ into one self-contained HTML file.
 //   node scripts/build.mjs            -> games/<slug>/dist/index.html (scratch, git-ignored)
-//   node scripts/build.mjs --release  -> play/<slug>/index.html (committed)
+//   node scripts/build.mjs --release  -> play/<slug>/index.html (committed), plus the
+//                                        play/index.html hub that links them all
 import { build } from 'vite';
 import { existsSync, readdirSync } from 'node:fs';
+import { writeHub } from './hub.mjs';
 
 const release = process.argv.includes('--release');
 // A game joins the build once it has an index.html; a new game can start as docs only.
@@ -17,3 +19,5 @@ for (const slug of slugs) {
     build: { outDir: release ? `../../play/${slug}` : 'dist', emptyOutDir: true },
   });
 }
+
+if (release) writeHub(slugs);

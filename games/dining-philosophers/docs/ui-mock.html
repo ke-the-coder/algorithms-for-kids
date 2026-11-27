@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>熊猫吃饺子 · 界面样稿</title>
+<style>
+:root{
+  --ink:#2B2850; --ink-soft:#5E5A82;
+  --paper:#FFF8E6; --paper-edge:#E3CF9F;
+  --orange:#FF8F3F; --orange-d:#D9651C;
+  --yellow:#FFD24A; --yellow-d:#D9A514;
+  --coral:#EC5A43; --green:#3DB37A;
+  --sky:#BFE6EE; --grass:#8FCF74;
+  --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:16px;height:100%}
+@media (max-width:760px),(max-height:560px){ html{font-size:12.5px} }
+@media (min-width:1280px) and (min-height:860px){ html{font-size:18px} }
+body{margin:0;height:100%;display:flex;flex-direction:column;background:#1F1C36;font-family:var(--font);color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg{display:block}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ───────── Mock navigation (NOT part of the game UI) ───────── */
+.mocknav{flex:none;display:flex;align-items:center;gap:10px;padding:6px 12px;background:#1F1C36;color:#C9C5E6;
+  font:600 13px/1.2 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;overflow-x:auto;white-space:nowrap;
+  border-bottom:2px dashed #5C5788}
+.mocktag{flex:none;font-size:11px;letter-spacing:.06em;color:#9D98C4;border:1px dashed #5C5788;border-radius:6px;padding:4px 8px}
+.mocktag .short{display:none}
+.mocktabs{display:flex;gap:6px}
+.mocktabs button{border:1px solid #5C5788;background:transparent;color:#C9C5E6;border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.mocktabs button b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#3A3660;font-size:11px}
+.mocktabs button[aria-selected="true"]{background:#F2EFFF;color:#1F1C36;border-color:#F2EFFF}
+.mocktabs button[aria-selected="true"] b{background:#1F1C36;color:#F2EFFF}
+.mocktabs button:focus-visible{outline:2px solid #FFD24A;outline-offset:2px}
+.mocknote{position:fixed;z-index:50;top:52px;right:12px;max-width:min(88vw,360px);white-space:normal;background:#1F1C36;color:#F2EFFF;border:1px dashed #9D98C4;border-radius:8px;padding:8px 12px;
+  font:600 12px/1.4 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
+.mocknote.show{opacity:1;transform:none}
+@media (max-width:760px){ .mocktag .long{display:none} .mocktag .short{display:inline} .mocknav{gap:6px;padding:5px 8px} .mocktabs button{padding:5px 7px} .mocknote{top:46px} }
+
+/* ───────── Game frame ───────── */
+.game{position:relative;flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+  background:linear-gradient(var(--sky) 0 45%,var(--grass) 45%);user-select:none;-webkit-user-select:none}
+.hud,.dock{position:relative;z-index:3}
+.stagewrap{position:relative;min-height:0;z-index:1}
+.scenebox{position:absolute;inset:0}
+.scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* toy buttons */
+.btn{border:0;cursor:pointer;font-weight:800;color:var(--ink);background:var(--paper);border-radius:1.25rem;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .55rem .9rem rgba(43,40,80,.22);
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;transition:transform .08s,box-shadow .08s,filter .2s}
+.btn:active{transform:translateY(.22rem);box-shadow:0 .08rem 0 var(--paper-edge),0 .2rem .4rem rgba(43,40,80,.2)}
+.btn:focus-visible,.lang button:focus-visible,.seg button:focus-visible{outline:.22rem solid var(--ink);outline-offset:.18rem}
+.btn svg{width:2rem;height:2rem;flex:none}
+.btn.sq{flex-direction:column;gap:.1rem;width:4.9rem;height:4.9rem;font-size:.9rem;line-height:1.1}
+.btn.hint{background:var(--yellow);box-shadow:0 .3rem 0 var(--yellow-d),0 .55rem .9rem rgba(43,40,80,.22)}
+.btn.hint:active{box-shadow:0 .08rem 0 var(--yellow-d)}
+.btn.primary,.btn.go{background:var(--orange);box-shadow:0 .36rem 0 var(--orange-d),0 .6rem 1rem rgba(43,40,80,.25)}
+.btn.primary:active,.btn.go:active{box-shadow:0 .1rem 0 var(--orange-d)}
+.btn.go{height:5.4rem;min-width:13rem;padding:0 1.8rem;border-radius:2.7rem;font-size:1.85rem;letter-spacing:.02em;border:.25rem solid #FFE3C2}
+.btn.go svg{width:2.6rem;height:2.6rem}
+.btn.go.dim{background:#E9DEC3;box-shadow:0 .36rem 0 #C7B994,0 .6rem 1rem rgba(43,40,80,.18);border-color:#F5EEDB;color:#8D87A8}
+.btn.go.ready{animation:ready 1.1s ease-in-out infinite}
+.btn.pill{height:3.6rem;padding:0 1.3rem;border-radius:1.8rem;font-size:1.15rem}
+.btn.pill svg{width:1.6rem;height:1.6rem}
+.hinted{animation:hintGlow 1s ease-in-out infinite !important}
+@keyframes ready{0%,100%{transform:none}50%{transform:translateY(-.3rem) scale(1.03)}}
+@keyframes hintGlow{0%,100%{box-shadow:0 .36rem 0 var(--orange-d),0 0 0 0 rgba(255,210,74,.9)}50%{box-shadow:0 .36rem 0 var(--orange-d),0 0 0 .9rem rgba(255,210,74,.0)}}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;padding:.6rem .9rem .3rem}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0}
+.logo{flex:none;width:3.5rem;height:3.5rem;border-radius:1rem;background:var(--paper);box-shadow:0 .22rem 0 var(--paper-edge);display:grid;place-items:center}
+.logo svg{width:2.9rem;height:2.9rem}
+.brand h1{margin:0;font-size:1.7rem;font-weight:900;letter-spacing:.03em;color:var(--ink);white-space:nowrap;
+  text-shadow:0 2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 -2px 0 #fff,0 .28rem 0 rgba(43,40,80,.15)}
+.counter{display:flex;align-items:center;gap:.5rem;background:var(--paper);border-radius:1.6rem;padding:.3rem 1rem .3rem .6rem;box-shadow:0 .22rem 0 var(--paper-edge);font-weight:800}
+.counter svg{width:2.4rem;height:1.9rem}
+.counter .lbl{font-size:.9rem;color:var(--ink-soft)}
+.counter b{font-size:1.9rem;line-height:1;min-width:1.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.counter .of{font-size:1.1rem;color:var(--ink-soft);margin-left:-.3rem}
+.tools{display:flex;align-items:center;justify-content:flex-end;gap:.6rem}
+.lang{display:flex;background:var(--paper);border-radius:1.5rem;padding:.25rem;box-shadow:0 .22rem 0 var(--paper-edge)}
+.lang button{border:0;background:transparent;border-radius:1.25rem;min-height:3rem;padding:0 .9rem;font-weight:800;font-size:.95rem;cursor:pointer;color:var(--ink-soft)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.lang .s{display:none}
+.btn.round{width:3.5rem;height:3.5rem;border-radius:50%}
+.btn.round svg{width:1.7rem;height:1.7rem}
+@media (max-width:760px),(max-height:560px){
+  .counter .lbl{display:none}
+  .btn.sq span{display:none} .btn.sq{width:4.6rem;height:4.6rem} .btn.sq svg{width:2.4rem;height:2.4rem}
+  .btn.round,.logo{width:3.6rem;height:3.6rem}
+  .lang button{min-height:3.1rem}
+}
+@media (max-width:860px){ .lang .l{display:none} .lang .s{display:inline} }
+@media (max-width:620px){ .brand h1{display:none} .btn.go{min-width:0;padding:0 1.3rem;font-size:1.5rem} }
+
+/* Dock */
+.dock{padding:.4rem .9rem .9rem}
+.dock-game{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:.6rem}
+.grp{display:flex;gap:.7rem}
+.grp.right{justify-content:flex-end}
+.dock-map{display:none;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem .6rem}
+.chip{display:flex;align-items:center;gap:.45rem;background:var(--paper);border-radius:1.2rem;padding:.35rem .85rem .35rem .5rem;font-weight:800;font-size:.95rem;box-shadow:0 .2rem 0 var(--paper-edge)}
+.chip svg{width:2.6rem;height:1.7rem}
+.game[data-screen="map"] .dock-game{display:none}
+.game[data-screen="map"] .dock-map{display:flex}
+.game[data-screen="map"] .counter{visibility:hidden}
+
+/* Message slot (caption / hint / stuck / win) */
+.slot{position:absolute;z-index:2;left:50%;top:.5rem;transform:translateX(-50%);width:min(94%,31rem);display:flex;justify-content:center;pointer-events:none}
+.slot>*{pointer-events:auto}
+.slot:empty{display:none}
+.slot:has(.card.win){width:min(94%,35rem)}
+.slot:has(.card.oops){width:min(94%,27.5rem)}  /* narrower, so the back pair's raised chopsticks stay in view */
+.ph{display:inline-block}
+.caption{display:flex;align-items:center;gap:.6rem;background:rgba(255,248,230,.95);border-radius:1.6rem;padding:.55rem 1.1rem .55rem .7rem;font-weight:800;font-size:1.1rem;line-height:1.3;text-wrap:balance;box-shadow:0 .22rem 0 var(--paper-edge),0 .5rem 1rem rgba(43,40,80,.15)}
+.caption svg{width:2rem;height:2rem;flex:none;color:var(--orange-d)}
+.caption svg.head{width:2.5rem;height:2.5rem}
+.card{background:var(--paper);border-radius:1.6rem;padding:1rem 1.2rem 1.1rem;box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(43,40,80,.28);border:.2rem solid #fff;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both;text-align:center}
+.card h2{margin:0;font-size:1.9rem;font-weight:900;line-height:1.15}
+.card p{margin:.2rem 0 0;font-size:1.15rem;font-weight:700;line-height:1.35;color:var(--ink);text-wrap:balance}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.card.hintcard{display:flex;align-items:center;gap:.8rem;text-align:left;background:#FFF3C4;border-color:var(--yellow)}
+.card.hintcard>svg{width:2.6rem;height:2.6rem;flex:none;color:var(--yellow-d)}
+.card.hintcard p{margin:0}
+.pairs{display:flex;gap:.5rem;margin-top:.45rem;flex-wrap:wrap}
+.pair{display:inline-flex;align-items:center;gap:.2rem;border:.16rem dashed var(--coral);background:rgba(236,90,67,.12);border-radius:1.4rem;padding:.2rem .55rem}
+.pair svg{width:2.4rem;height:2.4rem}
+.pair i{font-style:normal;font-weight:900;color:var(--coral);font-size:1.25rem;margin:0 .1rem}
+.pair.q{border-color:var(--yellow-d);background:rgba(255,255,255,.6)}
+.pair.q i{color:var(--yellow-d)}
+.pair .ringpic{width:5.2rem;height:5.2rem}
+.card.oops{border:.2rem dashed var(--coral);padding:.8rem 1.2rem .9rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center;text-align:left}
+.card.oops .pic{grid-row:1 / span 2;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.card.oops .pair{padding:.15rem}
+.card.oops .ringpic{width:5.8rem;height:5.8rem}
+.card.oops h2{color:var(--coral);align-self:end}
+.card.oops p{align-self:start}
+.card.oops .btn{grid-column:1 / -1;justify-self:center;margin-top:.55rem;height:3.3rem}
+.stars{display:flex;justify-content:center;align-items:flex-end;gap:.2rem;margin-top:-2.4rem}
+.stars svg{width:3.2rem;height:3.2rem;color:var(--yellow);filter:drop-shadow(0 .2rem 0 var(--yellow-d));animation:starPop .6s cubic-bezier(.3,1.6,.5,1) both}
+.stars svg:nth-child(2){width:4.2rem;height:4.2rem;animation-delay:.15s}
+.stars svg:nth-child(3){animation-delay:.3s}
+.stars svg.off{color:#EFE3C4;filter:drop-shadow(0 .2rem 0 var(--paper-edge))}
+@keyframes starPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.score{display:inline-flex;align-items:center;gap:.6rem;margin:.5rem 0 .1rem;background:#fff;border-radius:1.4rem;padding:.25rem 1.1rem .25rem .6rem;font-weight:800;font-size:1.15rem}
+.score svg{width:2.6rem;height:2.6rem}
+.score b{font-size:2.5rem;line-height:1;color:var(--orange-d)}
+.best{font-weight:800;color:var(--green);font-size:1.1rem;filter:brightness(.82)}
+.best.more{color:var(--orange-d);filter:none}
+/* the question to predict: number the chopsticks, smaller number first. Who reaches the other way? */
+.numq{display:flex;align-items:center;gap:.7rem;margin:.6rem auto 0;padding:.35rem .9rem .35rem .4rem;border-radius:1.2rem;background:#fff;max-width:29rem;text-align:left}
+.numq svg{width:5.4rem;height:5.4rem;flex:none}
+.card .numq p{margin:0;font-size:1rem;color:var(--ink-soft)}
+.row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
+/* Map view */
+.mapview{position:absolute;inset:.2rem .8rem .3rem;z-index:2;display:none;flex-direction:column;background:var(--paper);border-radius:1.6rem;border:.2rem solid #fff;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(43,40,80,.28);overflow:hidden;
+  background-image:radial-gradient(rgba(43,40,80,.09) 1.5px,transparent 1.6px);background-size:22px 22px}
+.game[data-screen="map"] .mapview{display:flex}
+.game[data-screen="map"] .slot{display:none}
+.maphead{display:flex;align-items:center;gap:.5rem .9rem;padding:.6rem 1rem .1rem 1.2rem;flex-wrap:wrap}
+.maphead h2{margin:0;font-size:1.6rem;font-weight:900}
+.maphead p{margin:0;flex:1 1 15rem;min-width:0;font-size:1rem;font-weight:700;color:var(--ink-soft);line-height:1.35}
+.seg{display:inline-flex;background:#fff;border-radius:1.5rem;padding:.25rem;gap:.2rem;box-shadow:0 .2rem 0 var(--paper-edge)}
+.seg button{border:0;background:transparent;border-radius:1.25rem;padding:.35rem .9rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15;color:var(--ink-soft)}
+.seg button b{font-size:.98rem;font-weight:900}
+.seg button span{font-size:.82rem;font-weight:800}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.mapscroll{flex:1;min-height:0;overflow:auto;display:flex}
+#map{flex:none;width:max(100%,860px);height:max(100%,440px)}
+#map text{font-family:var(--font);font-weight:900}
+
+/* ───────── Layout modes (as in the sample) ─────────
+   default          : tablet / laptop landscape. HUD row, stage row, dock row; message card floats top-centre over the sky.
+   portrait         : scene is a fixed-ratio band sitting on the dock, message card stacks directly above it.
+   short landscape  : (phones on their side) HUD floats over the sky and the message card moves to a side column. */
+@media (max-aspect-ratio:4/5){
+  .hud{grid-template-columns:auto 1fr auto}
+  .counter{justify-self:center}
+  .stagewrap{display:flex;flex-direction:column;justify-content:flex-end}
+  .scenebox{position:relative;inset:auto;flex:none;width:100%;aspect-ratio:1200 / 590}
+  .slot{position:static;transform:none;width:auto;margin:0 .8rem .6rem;order:-1}
+  .slot>.card{max-width:31rem}
+}
+@media (max-height:560px) and (min-aspect-ratio:3/2){
+  .stagewrap{grid-row:1 / 3;grid-column:1;display:flex}
+  .hud{grid-row:1;grid-column:1}
+  .scenebox{position:relative;inset:auto;flex:1;min-width:0}
+  .slot{position:static;transform:none;flex:none;width:20rem;padding:5.2rem .8rem .2rem 0;align-items:center}
+  .caption{border-radius:1.3rem;font-size:1.05rem}
+  .card{padding:.7rem .8rem .8rem}
+  .card h2{font-size:1.6rem}
+  .card p{font-size:1.05rem}
+  .card.hintcard{flex-direction:column;text-align:center;gap:.3rem}
+  .card.hintcard .pairs{justify-content:center}
+  .card.oops{grid-template-columns:1fr;text-align:center;gap:.25rem}
+  .card.oops .pic{grid-row:auto;flex-direction:row;justify-content:center;gap:.7rem}
+  .card.oops .ringpic{width:5rem;height:5rem}
+  .card.win .stars{margin-top:-1.9rem}
+  .card.win .stars svg{width:2.4rem;height:2.4rem}
+  .card.win .stars svg:nth-child(2){width:3.1rem;height:3.1rem}
+  .card.win > p,.card.win .best{display:none}
+  .numq{margin-top:.35rem}
+  .numq svg{width:4rem;height:4rem}
+  .score b{font-size:2rem}
+  .row{margin-top:.5rem;gap:.5rem}
+  .btn.pill{height:3.4rem;font-size:1.05rem;padding:0 1rem}
+  .mapview{top:5rem}
+  .maphead{padding:.5rem 1rem 0}
+  .maphead p{display:none}
+  .dock{padding-top:.2rem;padding-bottom:.6rem}
+}
+@media (max-width:480px){
+  .mocktabs button span{display:none}
+  .mocktabs button[aria-selected="true"] span{display:inline}
+}
+
+/* ───────── Scene art & motion ───────── */
+#tableG,#underFx,#sticks,#fx{pointer-events:none}
+#scene text{font-family:var(--font);font-weight:900}
+.panda{outline:none}
+.panda.tap{cursor:pointer}
+.hit{fill:transparent;pointer-events:none}
+.panda.tap .hit{pointer-events:all}
+.ring{fill:rgba(255,255,255,.25);stroke:#fff;stroke-width:5;stroke-dasharray:11 9;stroke-linecap:round;opacity:0;transition:opacity .15s}
+.panda.tap:focus-visible .ring{opacity:1;stroke:var(--ink)}
+@media (hover:hover){ .panda.tap:hover .ring{opacity:.85} }
+.panda.invite .ring{opacity:.95;animation:march 7s linear infinite}
+.panda.hintme .ring{opacity:1;stroke:var(--yellow);animation:ringPulse 1s ease-in-out infinite}
+.pointer{display:none}
+.panda.hintme .pointer{display:block}
+.pbounce{animation:pbounce .7s ease-in-out infinite alternate}
+.stick,.tag{transition:transform .4s cubic-bezier(.3,1.15,.5,1)}
+.token{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.idle,.blink,.hopper,.body,.chew,.grump,.shiver,.lantern,.sway,.tokflip{transform-origin:0 0}
+.idle{animation:breathe 2.6s ease-in-out infinite alternate}
+.blink{animation:blink 4.6s infinite}
+.chew{animation:chew .32s ease-in-out infinite alternate}
+.grump{animation:grump 1.3s ease-in-out infinite alternate}
+.shiver{animation:shiver .14s linear infinite alternate}
+.body.nope{animation:nope .45s ease-in-out}
+.panda.jump .hopper{animation:jump .85s ease-in-out infinite}
+.tokflip{animation:tokflip .45s cubic-bezier(.3,1.5,.5,1)}
+.drop{animation:drop 1.2s ease-in infinite}
+.steam{animation:steam 3.2s ease-in-out infinite}
+.lantern{animation:swing 3.4s ease-in-out infinite alternate}
+.sway{animation:sway 7s ease-in-out infinite alternate}
+.cloud{animation:drift 46s ease-in-out infinite alternate}
+.dangerring{animation:march 2.4s linear infinite}
+.bang{transform-origin:0 0;animation:bang .7s ease-in-out infinite alternate}
+.dots circle{animation:dot 1.2s ease-in-out infinite}
+.dots circle:nth-child(2){animation-delay:.2s}
+.dots circle:nth-child(3){animation-delay:.4s}
+.conf{transform-box:fill-box;transform-origin:center;animation:fall linear infinite}
+@keyframes breathe{from{transform:scale(1,1)}to{transform:scale(.985,1.025)}}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes chew{from{transform:translateY(0) scale(1,1)}to{transform:translateY(1.5px) scale(1.02,.97)}}
+@keyframes grump{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes shiver{from{transform:translateX(-1.4px)}to{transform:translateX(1.4px)}}
+@keyframes nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px) rotate(-2deg)}75%{transform:translateX(8px) rotate(2deg)}}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1.05,.94)}45%{transform:translateY(-26px) scale(.97,1.05)}}
+@keyframes tokflip{from{transform:scale(.3) rotate(-160deg)}to{transform:none}}
+@keyframes drop{0%{transform:translateY(-3px);opacity:0}25%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+@keyframes steam{0%{transform:translateY(8px);opacity:0}30%{opacity:.75}100%{transform:translateY(-26px);opacity:0}}
+@keyframes swing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes sway{from{transform:skewX(-1.2deg)}to{transform:skewX(1.2deg)}}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(50px)}}
+@keyframes march{to{stroke-dashoffset:-160}}
+@keyframes ringPulse{0%,100%{stroke-width:5}50%{stroke-width:9}}
+@keyframes pbounce{from{transform:translateY(-8px)}to{transform:translateY(6px)}}
+@keyframes bang{from{transform:scale(.9) rotate(-8deg)}to{transform:scale(1.12) rotate(8deg)}}
+@keyframes dot{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(800px) rotate(600deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .conf{transform:translateY(var(--rest)) rotate(var(--rot))}
+  .steam{opacity:.5}
+}
+</style>
+</head>
+<body>
+
+<!-- Shared symbols: UI icons. The panda heads, dumpling, logo and card pictures are added to #genDefs by the script, from the same art functions as the scene. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 4 10.5l5 5"/><path d="M4.5 10.5H14a5 5 0 0 1 0 10h-3.5"/></g></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 12.4a7.6 7.6 0 1 1-2.5-6"/><path d="M18 2.6v4.6h-4.6"/></g></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 18.2h5.2M10.4 21.2h3.2"/><path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.5 1.1 1.2 1.1 2h5.2c0-.8.4-1.5 1.1-2A6.2 6.2 0 0 0 12 2.8Z"/></g></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.2a8 8 0 0 1 0 11.6"/></g></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="m15.8 9.4 5.2 5.2M21 9.4l-5.2 5.2"/></g></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></g></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></g></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/></g></symbol>
+    <symbol id="i-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V6.6a1.7 1.7 0 0 1 3.4 0V11l4.3 1c1.2.3 2 1.4 1.8 2.6l-.5 3.4a3 3 0 0 1-3 2.6h-3.2a3 3 0 0 1-2.4-1.2l-3.2-4.2c-.6-.8-.3-1.9.5-2.3.7-.4 1.5-.2 2 .4l.3.4"/><path d="M6.6 6.4A5.4 5.4 0 0 1 11.7 2a5.4 5.4 0 0 1 5.1 4.4" opacity=".55"/></g></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></symbol>
+    <symbol id="i-bowl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 11.6h18.8c0 4.7-4.2 8.2-9.4 8.2s-9.4-3.5-9.4-8.2Z" fill="currentColor" stroke-width="1.6"/><path d="M8.6 21.2h6.8" stroke-width="2.4"/><path d="m12.2 10 8-7.4M14.6 10.4l7-5.6" stroke-width="2"/><path d="M6.4 9.2c-1-1.3-1-2.4 0-3.6s1-2.3 0-3.4" stroke-width="1.8" opacity=".65"/></g></symbol>
+  </defs>
+  <defs id="genDefs"></defs>
+</svg>
+
+<!-- ═════════ MOCK NAVIGATION — not part of the game UI ═════════ -->
+<nav class="mocknav" aria-label="Mock navigation">
+  <span class="mocktag"><span class="long" data-i18n="mockTag"></span><span class="short">MOCK</span></span>
+  <div class="mocktabs" role="tablist">
+    <button role="tab" data-go="start"><b>1</b><span data-i18n="navStart"></span></button>
+    <button role="tab" data-go="mid"><b>2</b><span data-i18n="navMid"></span></button>
+    <button role="tab" data-go="stuck"><b>3</b><span data-i18n="navStuck"></span></button>
+    <button role="tab" data-go="manners"><b>4</b><span data-i18n="navManners"></span></button>
+    <button role="tab" data-go="win"><b>5</b><span data-i18n="navWin"></span></button>
+    <button role="tab" data-go="map"><b>6</b><span data-i18n="navMap"></span></button>
+  </div>
+</nav>
+<div class="mocknote" id="mockNote" role="status"></div>
+
+<!-- ═════════ THE GAME UI ═════════ -->
+<main class="game" id="game" data-screen="start">
+
+  <header class="hud">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg><use href="#m-logo"/></svg></span>
+      <h1 data-i18n="title"></h1>
+    </div>
+    <div class="counter" id="counter">
+      <svg aria-hidden="true"><use href="#m-dump"/></svg>
+      <span class="lbl" data-i18n="fed"></span>
+      <b id="count">0</b><span class="of">/5</span>
+    </div>
+    <div class="tools">
+      <div class="lang" role="group" aria-label="语言 / Language">
+        <button type="button" data-lang="zh" lang="zh-CN"><span class="l">简体中文</span><span class="s">中文</span></button>
+        <button type="button" data-lang="en" lang="en"><span class="l">English</span><span class="s">EN</span></button>
+      </div>
+      <button type="button" class="btn round" id="muteBtn" aria-pressed="false"><svg aria-hidden="true"><use id="muteIcon" href="#i-sound"/></svg></button>
+    </div>
+  </header>
+
+  <section class="stagewrap">
+    <div class="scenebox">
+    <svg class="scene" id="scene" viewBox="0 0 1200 590" preserveAspectRatio="xMidYMax meet" role="img" aria-labelledby="sceneTitle">
+      <title id="sceneTitle"></title>
+      <defs>
+        <linearGradient id="gSky" gradientUnits="userSpaceOnUse" x1="0" y1="-320" x2="0" y2="250"><stop offset="0" stop-color="#A6DCF2"/><stop offset=".62" stop-color="#D6F0EE"/><stop offset="1" stop-color="#FFF1CC"/></linearGradient>
+        <linearGradient id="gGrass" gradientUnits="userSpaceOnUse" x1="0" y1="240" x2="0" y2="700"><stop offset="0" stop-color="#A9DD82"/><stop offset="1" stop-color="#6DC064"/></linearGradient>
+        <linearGradient id="gWood" gradientUnits="userSpaceOnUse" x1="0" y1="293" x2="0" y2="557"><stop offset="0" stop-color="#F6D49C"/><stop offset="1" stop-color="#E8B676"/></linearGradient>
+        <g id="cloudShape"><ellipse cx="0" cy="0" rx="58" ry="20" fill="#fff"/><circle cx="-22" cy="-13" r="21" fill="#fff"/><circle cx="12" cy="-20" r="27" fill="#fff"/><circle cx="38" cy="-6" r="17" fill="#fff"/></g>
+        <g id="stalk"><rect x="-10" y="-940" width="20" height="940" rx="10" fill="#7CC67A"/><rect x="-6" y="-940" width="5" height="940" fill="#A8DDA0" opacity=".7"/><path d="M-10-110h20M-10-230h20M-10-350h20M-10-470h20M-10-590h20M-10-710h20M-10-830h20" stroke="#57A65E" stroke-width="4" stroke-linecap="round"/></g>
+        <g id="leaves"><path d="M0 0C20-14 48-14 72-4 48 2 22 6 0 0Z" fill="#5BAF62"/><path d="M0 0C18-28 40-44 66-50 52-30 30-10 0 0Z" fill="#4FA358"/><path d="M0 0C-20-12-44-10-64 0-42 6-20 8 0 0Z" fill="#62B868"/></g>
+        <g id="lanternShape"><path d="M0-900V0" stroke="#8A5A3A" stroke-width="2.5"/><rect x="-12" y="-2" width="24" height="9" rx="3" fill="#E9B54A"/><ellipse cx="0" cy="34" rx="29" ry="29" fill="#E0503E"/><path d="M-14 8Q-24 34-14 60M0 6V62M14 8Q24 34 14 60" fill="none" stroke="#B83A2C" stroke-width="2.5"/><ellipse cx="-9" cy="24" rx="6" ry="11" fill="#fff" opacity=".22"/><rect x="-11" y="60" width="22" height="8" rx="3" fill="#E9B54A"/><path d="M-5 68v22M0 68v26M5 68v22" stroke="#F2C14E" stroke-width="2.5" stroke-linecap="round"/></g>
+        <g id="tuft"><path d="M-9 0q1-10-3-15M0 0v-18M9 0q-1-10 3-15" fill="none" stroke="#4FA956" stroke-width="3.400" stroke-linecap="round"/></g>
+        <g id="flower"><path d="M0 0v-14" stroke="#4E9A48" stroke-width="3" stroke-linecap="round"/><circle cx="-5" cy="-17" r="5"/><circle cx="5" cy="-17" r="5"/><circle cx="0" cy="-23" r="5"/><circle cx="0" cy="-12" r="5"/><circle cx="0" cy="-17" r="3.600" fill="#FFD45E"/></g>
+      </defs>
+
+      <!-- Everything is drawn in a 1200-wide space with the action between y=60 and y=650; scenery bleeds far past that so any aspect ratio is filled. -->
+      <g transform="translate(0,-60)">
+        <!-- sky -->
+        <rect x="-1400" y="-1800" width="4000" height="2060" fill="url(#gSky)"/>
+        <g opacity=".95">
+          <g transform="translate(140,110)"><use href="#cloudShape" class="cloud"/></g>
+          <g transform="translate(1080,92) scale(.8)"><use href="#cloudShape" class="cloud" style="animation-delay:-14s"/></g>
+          <g transform="translate(-320,70) scale(1.1)"><use href="#cloudShape" class="cloud" style="animation-delay:-7s"/></g>
+          <g transform="translate(1560,110)"><use href="#cloudShape" class="cloud" style="animation-delay:-22s"/></g>
+          <g transform="translate(520,-150) scale(1.3)"><use href="#cloudShape" class="cloud" style="animation-delay:-30s"/></g>
+          <g transform="translate(980,-420) scale(1.5)"><use href="#cloudShape" class="cloud" style="animation-delay:-11s"/></g>
+          <g transform="translate(240,-700) scale(1.6)"><use href="#cloudShape" class="cloud" style="animation-delay:-19s"/></g>
+        </g>
+        <!-- misty hills -->
+        <path d="M-1400,250 L-1400,150 C-1150,90 -900,110 -700,150 C-560,100 -420,90 -280,140 C-150,96 0,92 130,144 C260,104 400,112 520,150 C620,118 720,112 820,148 C930,100 1060,96 1180,142 C1300,96 1450,92 1600,140 C1750,100 2100,110 2600,150 L2600,250Z" fill="#C9E8D6"/>
+        <path d="M-1400,250 L-1400,192 C-1150,166 -900,172 -760,192 C-600,160 -450,166 -300,192 C-180,170 -40,166 100,194 C220,172 360,174 470,198 C580,178 700,176 800,198 C920,170 1060,170 1200,194 C1350,168 1650,170 1800,192 C2000,170 2300,176 2600,192 L2600,250Z" fill="#B3DDC4"/>
+        <!-- far bamboo grove -->
+        <g opacity=".42">
+          <use href="#stalk" transform="translate(-260,254) scale(.7)"/><use href="#stalk" transform="translate(-170,256) scale(.65)"/><use href="#stalk" transform="translate(60,252) scale(.62)"/>
+          <use href="#stalk" transform="translate(205,250) scale(.55)"/><use href="#stalk" transform="translate(470,250) scale(.5)"/><use href="#stalk" transform="translate(735,250) scale(.5)"/>
+          <use href="#stalk" transform="translate(1000,250) scale(.55)"/><use href="#stalk" transform="translate(1140,252) scale(.62)"/><use href="#stalk" transform="translate(1370,256) scale(.65)"/><use href="#stalk" transform="translate(1460,254) scale(.7)"/>
+          <use href="#leaves" transform="translate(60,40) scale(.8)"/><use href="#leaves" transform="translate(205,90) scale(.7) rotate(-20)"/><use href="#leaves" transform="translate(470,60) scale(.6)"/>
+          <use href="#leaves" transform="translate(735,70) scale(-.6,.6)"/><use href="#leaves" transform="translate(1000,96) scale(-.7,.7)"/><use href="#leaves" transform="translate(1140,46) scale(-.8,.8)"/>
+        </g>
+        <!-- ground -->
+        <rect x="-1400" y="246" width="4000" height="1600" fill="url(#gGrass)"/>
+        <g fill="#C3E99A" opacity=".55"><ellipse cx="-380" cy="330" rx="300" ry="40"/><ellipse cx="1580" cy="330" rx="300" ry="40"/><ellipse cx="-200" cy="560" rx="260" ry="46"/><ellipse cx="1400" cy="560" rx="260" ry="46"/></g>
+        <!-- the rug -->
+        <ellipse cx="600" cy="478" rx="565" ry="192" fill="#E8604C" opacity=".9"/>
+        <ellipse cx="600" cy="478" rx="548" ry="180" fill="#FFF1D6"/>
+        <ellipse cx="600" cy="478" rx="520" ry="166" fill="none" stroke="#F2B36B" stroke-width="5" stroke-dasharray="3 14" stroke-linecap="round"/>
+        <!-- near bamboo and lanterns, framing the edges -->
+        <g class="sway"><use href="#stalk" transform="translate(-40,690)"/><use href="#leaves" transform="translate(-40,150) scale(1.2)"/><use href="#leaves" transform="translate(-40,-30) scale(1.1) rotate(-15)"/></g>
+        <g class="sway" style="animation-delay:-3s"><use href="#stalk" transform="translate(14,700) scale(.95)"/><use href="#leaves" transform="translate(14,250) scale(.9)"/><use href="#leaves" transform="translate(14,60) scale(-1,1)"/></g>
+        <g class="sway" style="animation-delay:-1s"><use href="#stalk" transform="translate(-170,700) scale(1.05)"/><use href="#leaves" transform="translate(-170,200) scale(1.1)"/></g>
+        <g class="sway" style="animation-delay:-2s"><use href="#stalk" transform="translate(1240,690)"/><use href="#leaves" transform="translate(1240,150) scale(-1.2,1.2)"/><use href="#leaves" transform="translate(1240,-30) scale(-1.1,1.1) rotate(15)"/></g>
+        <g class="sway" style="animation-delay:-4s"><use href="#stalk" transform="translate(1186,700) scale(.95)"/><use href="#leaves" transform="translate(1186,250) scale(-.9,.9)"/><use href="#leaves" transform="translate(1186,60)"/></g>
+        <g class="sway" style="animation-delay:-5s"><use href="#stalk" transform="translate(1370,700) scale(1.05)"/><use href="#leaves" transform="translate(1370,200) scale(-1.1,1.1)"/></g>
+        <g transform="translate(58,104)"><g class="lantern"><use href="#lanternShape"/></g></g>
+        <g transform="translate(1142,92)"><g class="lantern" style="animation-delay:-1.7s"><use href="#lanternShape"/></g></g>
+        <g transform="translate(-110,150) scale(.85)"><g class="lantern" style="animation-delay:-.8s"><use href="#lanternShape"/></g></g>
+        <g transform="translate(1310,150) scale(.85)"><g class="lantern" style="animation-delay:-2.4s"><use href="#lanternShape"/></g></g>
+        <!-- foreground bits -->
+        <g fill="#FFFDF5"><use href="#flower" transform="translate(-120,620) scale(1.2)"/><use href="#flower" transform="translate(1320,620) scale(1.2)"/><use href="#flower" transform="translate(-300,420)"/><use href="#flower" transform="translate(1500,420)"/></g>
+        <g fill="#FFC9D6"><use href="#flower" transform="translate(-40,560) scale(1.1)"/><use href="#flower" transform="translate(1244,566) scale(1.1)"/></g>
+        <use href="#tuft" transform="translate(-70,330)"/><use href="#tuft" transform="translate(1270,330)"/><use href="#tuft" transform="translate(30,650)"/><use href="#tuft" transform="translate(1170,650)"/>
+
+        <g id="backP"></g>
+        <g id="tableG"></g>
+        <g id="underFx"></g>
+        <g id="frontP"></g>
+        <g id="sticks"></g>
+        <g id="fx"></g>
+      </g>
+    </svg>
+    </div>
+
+    <div class="mapview" id="mapview">
+      <div class="maphead">
+        <h2 data-i18n="mapTitle"></h2>
+        <p data-i18n="mapSub"></p>
+        <div class="seg" role="group" id="mapSeg">
+          <button type="button" data-view="same" aria-pressed="false"><b data-i18n="mapSame"></b><span id="cntSame"></span></button>
+          <button type="button" data-view="yours" aria-pressed="true"><b data-i18n="mapYours"></b><span id="cntYours"></span></button>
+        </div>
+      </div>
+      <div class="mapscroll"><svg id="map" viewBox="0 0 1360 690" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="mapTitleSvg"><title id="mapTitleSvg"></title><g id="mapG"></g></svg></div>
+    </div>
+
+    <div class="slot" id="slot" aria-live="polite"></div>
+  </section>
+
+  <footer class="dock">
+    <div class="dock-game">
+      <div class="grp">
+        <button type="button" class="btn sq" id="undoBtn"><svg aria-hidden="true"><use href="#i-undo"/></svg><span data-i18n="undo"></span></button>
+        <button type="button" class="btn sq" id="restartBtn"><svg aria-hidden="true"><use href="#i-restart"/></svg><span data-i18n="restart"></span></button>
+      </div>
+      <button type="button" class="btn go" id="goBtn"><svg aria-hidden="true"><use href="#i-bowl"/></svg><span data-i18n="dinner"></span></button>
+      <div class="grp right">
+        <button type="button" class="btn sq hint" id="hintBtn"><svg aria-hidden="true"><use href="#i-bulb"/></svg><span data-i18n="hint"></span></button>
+      </div>
+    </div>
+    <div class="dock-map">
+      <div class="legend" id="legend"></div>
+      <button type="button" class="btn pill primary" id="mapBack"><svg aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="back"></span></button>
+    </div>
+  </footer>
+</main>
+
+<noscript><p style="color:#fff;padding:1rem">This mock needs JavaScript to draw its scenes.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ───────── All strings in one place ('|' marks a preferred line break, keeping Chinese phrases whole) ───────── */
+var STR={
+  zh:{docTitle:'熊猫吃饺子 · 界面样稿',mockTag:'样稿导航 · 不属于游戏界面',navStart:'开始',navMid:'吃饺子',navStuck:'卡住了',navManners:'换拿法',navWin:'胜利',navMap:'地图',
+    title:'熊猫吃饺子',fed:'吃到了',dinner:'开饭啦！',undo:'退一步',restart:'重来',hint:'提示',soundOn:'声音：开',soundOff:'声音：关',
+    sceneAlt:'五只熊猫围着一张圆桌坐，桌子中间是一笼饺子。每两只熊猫中间放着一根筷子，一共五根，编号 1 到 5。',
+    caption1:'点一只熊猫，帮它拿起一根筷子。|拿到两根，就能吃饺子！',
+    caption2:'今晚熊猫们自己吃饭。|点一只熊猫，换它先拿的那根筷子，|再按“开饭啦”！',
+    rushCap:'开饭啦！|大家一起抢筷子……',
+    waitMsg:'{a}在等：|{b}拿着 {n} 号筷子。',
+    hint1a:'想一想：|吃饺子要两根筷子。|谁现在能拿到两根？',
+    hint1b:'想一想：|大家都朝同一边先拿，|就会围成一圈干等。|要是有一只熊猫|先拿另一边呢？',
+    hintPick:'帮{a}拿起 {n} 号筷子。',hintEat:'让{a}吃饺子，|再把两根筷子放回去。',hintFlip:'点一下{a}，|让它先拿 {n} 号筷子。',hintGo:'准备好了，|按“开饭啦”！',
+    stuckTitle:'卡住了！',stuckWhy:'每只熊猫都拿着一根筷子，|等着旁边那只手里的那根。|谁也吃不到！',
+    stuckBack:'回到上一步',stuckBefore:'回到开饭前',stuckManners:'换一换拿法',
+    winTitle:'没有卡住！',winSub:'大家自己吃到了饺子！',winUnit1:'只熊猫换了拿法',winUnitN:'只熊猫换了拿法',winBest:'换一只就够了！',winMore:'换了 {n} 只。|只换一只行不行？',
+    numQ:'给筷子编上号，|大家都先拿小号的。|谁会先拿另一边？',numAlt:'一张圆桌，五根筷子编号 1 到 5，五只熊猫围着坐。',
+    again:'再玩一次',seeMap:'看看地图',next:'下一关',
+    mapTitle:'谜题地图',mapSub:'每个小圆桌是一种情况，|每条线是一只熊猫走一步。|越往下，熊猫手里的筷子越多。',
+    mapSame:'大家都朝同一边',mapYours:'你的拿法',mapCnt:'{n} 种情况 · {d} 种卡住',mapCnt0:'{n} 种情况 · 不会卡住',
+    mapAlt:'晚饭的所有情况，按熊猫手里有几根筷子从上往下排成六行，每一步用线连起来。',
+    rowLbl:'手里 {n} 根',legState:'一种情况',legHold:'拿着一根',legEat:'在吃',legStuck:'卡住了',legRush:'一起抢 · {n} 步',legPath:'你的晚饭 · {n} 步',
+    back:'返回',startLbl:'开始',stuckLbl:'卡住了',fedLbl:'都吃到了',
+    p0:'宝宝',p1:'美美',p2:'乐乐',p3:'豆豆',p4:'团团',
+    ariaHungry:'{a}：饿着肚子，先拿 {n} 号筷子',ariaHold:'{a}：拿着 {n} 号筷子',ariaEat:'{a}：拿着两根筷子，在吃饺子',
+    mockUnwired:'样稿：这个按钮在这一屏是静态的。',mockStatic:'样稿：这一屏是静态的。第 1、2、4 屏可以玩。',mockSound:'样稿：没有接入声音，只切换图标。',
+    mockNothing:'样稿：现在没有可以撤销的操作。',mockBusy:'样稿：熊猫们正在自己吃饭，等它们吃完。',mockLater:'样稿：开饭以后不能换拿法。按“重来”回到开饭前。',
+    mockNext:'样稿：第 3 关（六只熊猫、编号筷子）还没有画。',mockWin1:'样稿：第 1 关的胜利卡片没有单独画，样子和第 5 屏一样。下一关是第 4 屏。'},
+  en:{docTitle:'Panda Dumplings · UI mock',mockTag:'MOCK NAVIGATION · not part of the game UI',navStart:'Start',navMid:'Eating',navStuck:'Stuck',navManners:'Manners',navWin:'Win',navMap:'Map',
+    title:'Panda Dumplings',fed:'Fed',dinner:'Dinner time!',undo:'Undo',restart:'Restart',hint:'Hint',soundOn:'Sound: on',soundOff:'Sound: off',
+    sceneAlt:'Five pandas sit around a round table with a basket of dumplings in the middle. There is one chopstick between each pair of pandas: five in all, numbered 1 to 5.',
+    caption1:'Tap a panda to help it pick up a chopstick. With two, it can eat a dumpling!',
+    caption2:'Tonight the pandas eat on their own. Tap a panda to swap which chopstick it grabs first, then press Dinner time!',
+    rushCap:'Dinner time! Everyone grabs at once…',
+    waitMsg:'{a} is waiting: {b} has chopstick {n}.',
+    hint1a:'Think: a panda needs two chopsticks. Who can get both right now?',
+    hint1b:'Think: they all reach the same way first, so they can end up waiting in a circle. What if one panda reached the other way?',
+    hintPick:'Help {a} pick up chopstick {n}.',hintEat:'Let {a} eat, then put both chopsticks back.',hintFlip:'Tap {a} so it grabs chopstick {n} first.',hintGo:'All set. Press Dinner time!',
+    stuckTitle:'Stuck!',stuckWhy:'Every panda is holding one chopstick and waiting for its neighbour’s. Nobody can eat!',
+    stuckBack:'Go back one step',stuckBefore:'Back to before dinner',stuckManners:'Change their manners',
+    winTitle:'Nobody got stuck!',winSub:'Everyone ate a dumpling, all on their own!',winUnit1:'panda changed',winUnitN:'pandas changed',winBest:'One is all it takes!',winMore:'You changed {n}. Would one be enough?',
+    numQ:'Number the chopsticks, and everyone picks up the smaller number first. Who reaches the other way?',numAlt:'A round table with five chopsticks numbered 1 to 5 and five pandas around it.',
+    again:'Play again',seeMap:'See the map',next:'Next level',
+    mapTitle:'Puzzle map',mapSub:'Each little table is one moment at dinner, and each line is one panda’s step. Lower down, more chopsticks are in paws.',
+    mapSame:'Everyone the same way',mapYours:'Your manners',mapCnt:'{n} situations · {d} stuck',mapCnt0:'{n} situations · never stuck',
+    mapAlt:'Every situation at dinner, in six rows by how many chopsticks are in paws, joined by the steps between them.',
+    rowLbl:'{n} held',legState:'One situation',legHold:'Holding one',legEat:'Eating',legStuck:'Stuck',legRush:'Everyone grabs · {n} steps',legPath:'Your dinner · {n} steps',
+    back:'Back',startLbl:'Start',stuckLbl:'Stuck',fedLbl:'All fed',
+    p0:'Bao',p1:'Mei',p2:'Lele',p3:'Dou',p4:'Tuan',
+    ariaHungry:'{a}: hungry, grabs chopstick {n} first',ariaHold:'{a}: holding chopstick {n}',ariaEat:'{a}: holding both chopsticks, eating',
+    mockUnwired:'Mock: this button is static on this screen.',mockStatic:'Mock: this screen is static. Screens 1, 2 and 4 are playable.',mockSound:'Mock: no audio is wired up, the icon just toggles.',
+    mockNothing:'Mock: nothing to undo right now.',mockBusy:'Mock: the pandas are eating on their own. Wait for them to finish.',mockLater:'Mock: manners can only change before dinner. Press Restart to go back.',
+    mockNext:'Mock: level 3 (six pandas, numbered chopsticks) isn’t drawn yet.',mockWin1:'Mock: level 1’s win card isn’t drawn separately; it looks like screen 5. The next level is screen 4.'}
+};
+
+var $=function(s){return document.querySelector(s);};
+var state={screen:'start',lang:'zh',muted:false,hint:0,level:1,s:[0,0,0,0,0],fed:[0,0,0,0,0],m:[],m0:[],hist:[],flipHist:[],
+  phase:'play',play:false,busy:false,stuckFrom:null,msg:null,won:null,mapView:'yours',timers:[]};
+function raw(k){return STR[state.lang][k]!=null?STR[state.lang][k]:k;}
+function fill(s,o){return s.replace(/\{(\w)\}/g,function(_,k){return o[k];});}
+function t(k,o){var v=raw(k);if(o) v=fill(v,o);return v.replace(/\|/g,'');}
+function phs(v){return v.indexOf('|')<0?v:v.split('|').map(function(x){return '<span class="ph">'+x+'</span>';}).join('');}
+function ph(k,o){var v=raw(k);if(o) v=fill(v,o);return phs(v);}
+function nm(k){return raw('p'+k);}
+var q=function(v){return Math.round(v*10)/10;};
+
+/* ───────── The table, and who sits where ─────────
+   Pandas p0..p4 go clockwise round the table from the front: Bao (front), Mei (left), Lele (back left), Dou (back right), Tuan (right).
+   Chopstick c_k lies between p_k and p_(k+1) and is numbered k+1, so the numbers run 1 to 5 clockwise from the front left.
+   Panda p_k can use c_(k-1) (its counter-clockwise side) and c_k (its clockwise side). */
+var N=5;
+var TB={cx:600,cy:425,rx:350,ry:132};
+var SEAT_PHI=[90,162,234,306,18], STICK_PHI=[126,198,270,342,54];      /* a regular pentagon: the map's little tables and the card pictures */
+var T_SEAT=[90,159,220,320,21], T_STICK=[125,190,270,350,55];           /* the scene: the back pair sits wider so the message card never hides their faces */
+var SEATS=[[600,622,1],[150,490,.93],[300,330,.8],[900,330,.8],[1050,490,.93]];  /* x, y (the cushion), scale */
+var PCOL=[{c:'#4C86E0',d:'#2F62B8'},{c:'#F07AA8',d:'#C94F80'},{c:'#F28C38',d:'#C7661A'},{c:'#9A7BDB',d:'#6F52B5'},{c:'#2FB3A0',d:'#1E8576'}];
+var UNI=['ccw','ccw','ccw','ccw','ccw'], FLIP0=['cw','ccw','ccw','ccw','ccw'];
+function onTable(phi,r){var a=phi*Math.PI/180;return [TB.cx+Math.cos(a)*TB.rx*r,TB.cy+Math.sin(a)*TB.ry*r];}
+
+/* ───────── Rules and the solver (the source of truth for hints, Dinner time and the map) ─────────
+   A panda is 0 hungry (holding nothing), 1 holding its first chopstick, 2 holding both (eating).
+   One step: pick up the first chopstick (if it is free), pick up the second (if it is free), or eat and put both back. */
+function first(k,m){return (m||state.m)[k]==='cw'?k:(k+N-1)%N;}
+function second(k,m){return (m||state.m)[k]==='cw'?(k+N-1)%N:k;}
+function holders(s,m){var h=[-1,-1,-1,-1,-1];for(var k=0;k<N;k++){if(s[k]>=1)h[first(k,m)]=k;if(s[k]===2)h[second(k,m)]=k;}return h;}
+function stepsFrom(s,m){
+  var h=holders(s,m),out=[];
+  for(var k=0;k<N;k++){var v=s[k],t2;
+    if(v===0&&h[first(k,m)]<0){t2=s.slice();t2[k]=1;out.push({k:k,kind:'pick',c:first(k,m),t:t2});}
+    else if(v===1&&h[second(k,m)]<0){t2=s.slice();t2[k]=2;out.push({k:k,kind:'pick',c:second(k,m),t:t2});}
+    else if(v===2){t2=s.slice();t2[k]=0;out.push({k:k,kind:'eat',t:t2});}}
+  return out;
+}
+function stepFor(s,k,m){return stepsFrom(s,m).filter(function(x){return x.k===k;})[0]||null;}
+function isDead(s,m){return stepsFrom(s,m).length===0;}
+function key(s){return s.join('');}
+function uniform(m){return m.every(function(x){return x===m[0];});}
+function feedPath(s,fed,m){ /* breadth-first search over (situation, who has eaten): a shortest way to feed everyone */
+  var fm=0;fed.forEach(function(v,k){if(v) fm|=1<<k;});if(fm===31) return [];
+  var sk=key(s)+'|'+fm,Q=[[s,fm]],prev={},seen={};seen[sk]=1;
+  while(Q.length){var v=Q.shift(),vk=key(v[0])+'|'+v[1],mv=stepsFrom(v[0],m);
+    for(var i=0;i<mv.length;i++){var nf=v[1]|(mv[i].kind==='eat'?1<<mv[i].k:0),kk=key(mv[i].t)+'|'+nf;if(seen[kk]) continue;seen[kk]=1;prev[kk]={from:vk,mv:mv[i]};
+      if(nf===31){var out=[],c=kk;while(prev[c]){out.unshift(prev[c].mv);c=prev[c].from;}return out;}
+      Q.push([mv[i].t,nf]);}}
+  return null;
+}
+/* Dinner time: the pandas act on their own. Each round, in seat order, every panda that can take a step takes it.
+   With everyone reaching the same way this gets stuck in the first round; with any mix it feeds everyone (checked for all 32 manners). */
+function dinnerRun(s,fed,m){
+  s=s.slice();fed=fed.slice();var rounds=[],guard=0;
+  while(guard++<40){var r=[];
+    for(var k=0;k<N;k++){var mv=stepFor(s,k,m);if(!mv) continue;r.push(mv);s=mv.t;if(mv.kind==='eat'){fed[k]=1;if(fed.every(Boolean)){rounds.push(r);return {rounds:rounds,stuck:false};}}}
+    if(r.length) rounds.push(r);
+    if(isDead(s,m)) return {rounds:rounds,stuck:true};
+  }
+  return {rounds:rounds,stuck:false};
+}
+function graph(m){var st=[[0,0,0,0,0]],idx={'00000':0},E=[];
+  for(var i=0;i<st.length;i++){stepsFrom(st[i],m).forEach(function(mv){var kk=key(mv.t);if(idx[kk]==null){idx[kk]=st.length;st.push(mv.t);}E.push([i,idx[kk],mv.kind==='eat'?1:0]);});}
+  return {st:st,idx:idx,E:E};}
+
+/* ───────── Art ───────── */
+var INK='#2B2850',FUR='#38334F',FURL='#59536F',WH='#FFFDF7',SH='#EDE6D6',MOUTH='#8C2F2F',BLUSH='#F7A8B8';
+function dumpling(){ /* origin: centre of the dumpling's base */
+  return '<path d="M-16 4Q-17-12 0-13 17-12 16 4 0 10-16 4Z" fill="#FFF9EC" stroke="#E2CFAA" stroke-width="1.6" stroke-linejoin="round"/>'+
+    '<path d="M-8-10q2.4 4 0 8M0-12.5q2.4 4.5 0 9M8-10q2.4 4 0 8" fill="none" stroke="#E2CFAA" stroke-width="1.6" stroke-linecap="round"/>'+
+    '<ellipse cx="-6" cy="-3" rx="4" ry="2.4" fill="#fff" opacity=".9"/>';
+}
+/* A panda head, front on. Origin = centre of the face. mood: hungry, wait, glare, eat, happy, full. look: [x,y] unit vector for the eyes. */
+function head(mood,look){
+  var lx=look?look[0]:0,ly=look?look[1]:0,s='';
+  s+='<circle cx="-33" cy="-35" r="15.5" fill="'+FUR+'"/><circle cx="33" cy="-35" r="15.5" fill="'+FUR+'"/>'+
+     '<circle cx="-33" cy="-34" r="7.5" fill="'+FURL+'"/><circle cx="33" cy="-34" r="7.5" fill="'+FURL+'"/>';
+  if(mood==='eat') s+='<circle cx="-36" cy="16" r="15" fill="'+WH+'"/><circle cx="36" cy="16" r="15" fill="'+WH+'"/>';
+  s+='<ellipse cx="0" cy="0" rx="47" ry="42" fill="'+WH+'"/>'+
+     '<ellipse cx="0" cy="22" rx="20" ry="13" fill="'+SH+'" opacity=".6"/>'+
+     '<ellipse cx="-17" cy="1" rx="11.5" ry="15" fill="'+FUR+'" transform="rotate(24 -17 1)"/>'+
+     '<ellipse cx="17" cy="1" rx="11.5" ry="15" fill="'+FUR+'" transform="rotate(-24 17 1)"/>';
+  /* eyes */
+  var ex=[-17,17],ey=-1;
+  if(mood==='eat'||mood==='happy'){
+    ex.forEach(function(x){s+='<path d="M'+(x-5.5)+' '+(ey+2)+'Q'+x+' '+(ey-6)+' '+(x+5.5)+' '+(ey+2)+'" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>';});
+  }else if(mood==='full'){
+    ex.forEach(function(x){s+='<path d="M'+(x-5.5)+' '+(ey-1)+'Q'+x+' '+(ey+4.5)+' '+(x+5.5)+' '+(ey-1)+'" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>';});
+  }else{
+    var px=q(lx*2.4),py=q(ly*2.1);
+    s+='<g class="blink">';
+    ex.forEach(function(x){s+='<circle cx="'+x+'" cy="'+ey+'" r="6.3" fill="#fff"/><circle cx="'+q(x+px)+'" cy="'+q(ey+py)+'" r="3.7" fill="'+INK+'"/><circle cx="'+q(x+px+1.3)+'" cy="'+q(ey+py-1.4)+'" r="1.3" fill="#fff"/>';});
+    s+='</g>';
+    if(mood==='glare') s+='<path d="M-25-10V-5.5L-9.5 0V-10Z" fill="'+FUR+'"/><path d="M25-10V-5.5L9.5 0V-10Z" fill="'+FUR+'"/>';
+  }
+  /* brows */
+  if(mood==='glare') s+='<path d="M-29-21-11-14M29-21 11-14" stroke="'+FUR+'" stroke-width="3.8" stroke-linecap="round"/>';
+  if(mood==='wait') s+='<path d="M-26-15-12-21M26-15 12-21" stroke="'+FUR+'" stroke-width="3.4" stroke-linecap="round"/>';
+  /* nose, mouth, cheeks */
+  s+='<path d="M-6.5 16Q0 12.5 6.5 16 3.2 23 0 23.5-3.2 23-6.5 16Z" fill="'+FUR+'"/>';
+  if(mood==='hungry') s+='<ellipse cx="0" cy="31" rx="4.8" ry="5.6" fill="'+MOUTH+'"/><path class="drop" d="M8 30q2.6 4.4 0 7.4-2.6-3 0-7.4Z" fill="#9FDCF5" stroke="#6CC4E8" stroke-width="1"/>';
+  else if(mood==='wait') s+='<path d="M-6 31q3-2.4 6 0t6 0" fill="none" stroke="'+FUR+'" stroke-width="2.4" stroke-linecap="round"/>';
+  else if(mood==='glare') s+='<path d="M-9 34Q0 26 9 34" fill="none" stroke="'+FUR+'" stroke-width="2.8" stroke-linecap="round"/>';
+  else if(mood==='eat') s+='<ellipse cx="0" cy="31" rx="6" ry="4.5" fill="'+MOUTH+'"/><g transform="translate(0,33) scale(.62)">'+dumpling()+'</g>';
+  else if(mood==='happy') s+='<path d="M-11 27Q0 44 11 27Z" fill="'+MOUTH+'" stroke="'+MOUTH+'" stroke-width="2" stroke-linejoin="round"/><path d="M-5 35Q0 40 5 35 0 33-5 35Z" fill="#F58A8A"/>';
+  else s+='<path d="M-8 28.5Q-4 33.5 0 29 4 33.5 8 28.5" fill="none" stroke="'+FUR+'" stroke-width="2.4" stroke-linecap="round"/>';
+  var br=mood==='glare'?'#F27E86':BLUSH,bo=mood==='glare'?'.8':'.6',bs=mood==='glare'||mood==='eat'?7.5:6;
+  s+='<circle cx="-31" cy="18" r="'+bs+'" fill="'+br+'" opacity="'+bo+'"/><circle cx="31" cy="18" r="'+bs+'" fill="'+br+'" opacity="'+bo+'"/>';
+  if(mood==='glare') s+='<g transform="translate(43,-44)" fill="none" stroke="#EC5A43" stroke-width="3.4" stroke-linecap="round"><path d="M-8-3Q-3-3-3-8M3-8Q3-3 8-3M8 3Q3 3 3 8M-3 8Q-3 3-8 3"/></g>';
+  return s;
+}
+function arms(pose){
+  var L='M-40 -82Q-60 -62 -36 -44',R='M40 -82Q60 -62 36 -44',pl=[-36,-44],pr=[36,-44];
+  if(pose==='holdR'){R='M40 -82Q70 -88 66 -116';pr=[66,-118];}
+  if(pose==='holdL'){L='M-40 -82Q-70 -88 -66 -116';pl=[-66,-118];}
+  if(pose==='eatR'){R='M40 -82Q74 -94 52 -118';pr=[52,-120];}
+  if(pose==='eatL'){L='M-40 -82Q-74 -94 -52 -118';pl=[-52,-120];}
+  if(pose==='cheer'){L='M-40 -82Q-70 -100 -62 -140';R='M40 -82Q70 -100 62 -140';pl=[-62,-142];pr=[62,-142];}
+  if(pose==='full'){L='M-40 -82Q-56 -60 -24 -54';R='M40 -82Q56 -60 24 -54';pl=[-24,-54];pr=[24,-54];}
+  return '<g fill="none" stroke="'+FUR+'" stroke-width="23" stroke-linecap="round"><path d="'+L+'"/><path d="'+R+'"/></g>'+
+    '<circle cx="'+pl[0]+'" cy="'+pl[1]+'" r="12.5" fill="'+FUR+'"/><circle cx="'+pr[0]+'" cy="'+pr[1]+'" r="12.5" fill="'+FUR+'"/>';
+}
+/* A panda sitting on its cushion, front on. Origin = bottom centre of the cushion. */
+function panda(k,mood,pose,look){
+  var C=PCOL[k],s='';
+  s+='<ellipse cx="0" cy="3" rx="72" ry="12" fill="'+INK+'" opacity=".16"/>';
+  s+='<ellipse cx="0" cy="-3" rx="74" ry="18" fill="'+C.d+'"/><ellipse cx="0" cy="-8" rx="70" ry="15" fill="'+C.c+'"/><ellipse cx="-24" cy="-12" rx="24" ry="5" fill="#fff" opacity=".3"/>';
+  s+='<path d="M-50 -24C-60 -60 -46 -100 0 -101C46 -100 60 -60 50 -24C38 -8 -38 -8 -50 -24Z" fill="'+WH+'"/>';
+  s+='<ellipse cx="0" cy="-42" rx="32" ry="21" fill="'+SH+'" opacity=".6"/>';
+  s+=[-1,1].map(function(d){var x=34*d;return '<ellipse cx="'+x+'" cy="-17" rx="24" ry="16.5" fill="'+FUR+'"/><ellipse cx="'+x+'" cy="-14" rx="10.5" ry="7.5" fill="'+FURL+'"/>'+
+     '<circle cx="'+(x-8)+'" cy="-25" r="3.2" fill="'+FURL+'"/><circle cx="'+x+'" cy="-27.5" r="3.2" fill="'+FURL+'"/><circle cx="'+(x+8)+'" cy="-25" r="3.2" fill="'+FURL+'"/>';}).join('');
+  s+='<path d="M-46 -80Q0 -104 46 -80" fill="none" stroke="'+FUR+'" stroke-width="22" stroke-linecap="round"/>';
+  s+='<path d="M-28 -90Q0 -80 28 -90L9 -62Q0 -54 -9 -62Z" fill="'+C.c+'" stroke="'+C.d+'" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-75" r="4" fill="#fff" opacity=".85"/>';
+  var hc=mood==='eat'?'chew':mood==='glare'?'grump':'';
+  s+='<g transform="translate(0,-128)"><g class="'+hc+'">'+head(mood,look)+'</g></g>';
+  s+=arms(pose);
+  return s;
+}
+/* a chopstick lying along +x from its thick end (0,0) to its tip (120,0) */
+var STICK='<path d="M0-3.8 120-1.6Q122.5 0 120 1.6L0 3.8Q-2.4 0 0-3.8Z" fill="#E9C07C" stroke="#B98343" stroke-width="1.3" stroke-linejoin="round"/>'+
+          '<path d="M0-3.8 26-3.3V3.3L0 3.8Q-2.4 0 0-3.8Z" fill="#D9503F"/><path d="M26-3.3h4.5v6.6H26Z" fill="#FFD45E"/>';
+function tagArt(n){return '<circle r="12" fill="#fff" stroke="'+INK+'" stroke-width="2.6"/><text y="5" text-anchor="middle" font-size="15" fill="'+INK+'">'+n+'</text>';}
+function headSym(k){ /* head with a collar in the panda's colour, for cards and the map */
+  return '<path d="M-31 34Q0 50 31 34L27 50Q0 62-27 50Z" fill="'+PCOL[k].c+'" stroke="'+PCOL[k].d+'" stroke-width="2.5" stroke-linejoin="round"/>'+head('',[0,.3]);
+}
+function buildDefs(){
+  var d='';
+  [0,1,2,3,4].forEach(function(k){d+='<symbol id="m-h'+k+'" viewBox="-56 -56 112 116">'+headSym(k)+'</symbol>';});
+  d+='<symbol id="m-dump" viewBox="-19 -16 38 27">'+dumpling()+'</symbol>';
+  d+='<symbol id="m-two" viewBox="-20 -20 40 40"><g transform="translate(-14,-12) rotate(38) scale(.3,1.3)">'+STICK+'</g><g transform="translate(-6,-17) rotate(52) scale(.3,1.3)">'+STICK+'</g></symbol>';
+  /* the circle of waiting: each panda waits for the next one round the table */
+  var R=46,ring='';
+  function P(phi,r){var a=phi*Math.PI/180;return [q(Math.cos(a)*r),q(Math.sin(a)*r)];}
+  for(var k=0;k<N;k++){
+    var a0=SEAT_PHI[k]+19,a1=SEAT_PHI[k]+53,p0=P(a0,R),p1=P(a1,R),ta=(a1+90)*Math.PI/180;
+    ring+='<path d="M'+p0[0]+' '+p0[1]+'A'+R+' '+R+' 0 0 1 '+p1[0]+' '+p1[1]+'" fill="none" stroke="#EC5A43" stroke-width="4.5" stroke-linecap="round"/>';
+    ring+='<path transform="translate('+p1[0]+','+p1[1]+') rotate('+q(a1+90)+')" d="M-6-5 4 0-6 5Z" fill="#EC5A43" stroke="#EC5A43" stroke-width="2.5" stroke-linejoin="round"/>';
+  }
+  for(var k2=0;k2<N;k2++){var hp=P(SEAT_PHI[k2],R);ring+='<use href="#m-h'+k2+'" x="'+q(hp[0]-15)+'" y="'+q(hp[1]-15)+'" width="30" height="31"/>';}
+  d+='<symbol id="m-ring" viewBox="-66 -66 132 132">'+ring+'</symbol>';
+  /* numbered chopsticks round a table (the win card's question) */
+  var nt='<circle r="31" fill="#F2C98C" stroke="#D29A5C" stroke-width="3"/><circle r="9" fill="#BFE3A8" stroke="#D59B52" stroke-width="2"/>';
+  for(var c=0;c<N;c++){var a=STICK_PHI[c],o=P(a,29),i=P(a,13),tg=P(a,39);
+    nt+='<path d="M'+o[0]+' '+o[1]+'L'+i[0]+' '+i[1]+'" stroke="#B98343" stroke-width="4.5" stroke-linecap="round"/><path d="M'+o[0]+' '+o[1]+'L'+i[0]+' '+i[1]+'" stroke="#E9C07C" stroke-width="2.4" stroke-linecap="round"/>';
+    nt+='<g transform="translate('+tg[0]+','+tg[1]+')"><circle r="8" fill="#fff" stroke="'+INK+'" stroke-width="2"/><text y="3.6" text-anchor="middle" font-size="11" font-weight="900" fill="'+INK+'" font-family="system-ui,sans-serif">'+(c+1)+'</text></g>';}
+  for(var k3=0;k3<N;k3++){var hp2=P(SEAT_PHI[k3],52);nt+='<use href="#m-h'+k3+'" x="'+q(hp2[0]-13)+'" y="'+q(hp2[1]-13)+'" width="26" height="27"/>';}
+  d+='<symbol id="m-num" viewBox="-68 -68 136 136">'+nt+'</symbol>';
+  d+='<symbol id="m-logo" viewBox="-60 -64 120 124"><g transform="translate(0,4)">'+head('happy')+'</g>'+
+     '<g transform="translate(-50,58) rotate(-58) scale(.62,1.3)">'+STICK+'</g><g transform="translate(-36,62) rotate(-66) scale(.62,1.3)">'+STICK+'</g>'+
+     '<g transform="translate(30,50) scale(1.15)">'+dumpling()+'</g></symbol>';
+  $('#genDefs').innerHTML=d;
+}
+
+/* ───────── The table (static) ───────── */
+function buildTable(){
+  var s='',cx=TB.cx,cy=TB.cy,rx=TB.rx,ry=TB.ry;
+  s+='<ellipse cx="'+cx+'" cy="'+(cy+30)+'" rx="'+(rx+18)+'" ry="'+(ry+12)+'" fill="'+INK+'" opacity=".13"/>';
+  s+='<rect x="372" y="530" width="26" height="74" rx="9" fill="#A86A36"/><rect x="802" y="530" width="26" height="74" rx="9" fill="#A86A36"/>';
+  s+='<path d="M'+(cx-rx)+' '+cy+'A'+rx+' '+ry+' 0 0 0 '+(cx+rx)+' '+cy+'V'+(cy+27)+'A'+rx+' '+ry+' 0 0 1 '+(cx-rx)+' '+(cy+27)+'Z" fill="#C98B4E"/>';
+  s+='<path d="M'+(cx-rx+30)+' '+(cy+72)+'Q'+cx+' '+(cy+178)+' '+(cx+rx-30)+' '+(cy+72)+'" fill="none" stroke="#B37440" stroke-width="3" opacity=".6"/>';
+  s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="url(#gWood)" stroke="#D29A5C" stroke-width="5"/>';
+  s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(rx-28)+'" ry="'+(ry-14)+'" fill="none" stroke="#FBE3B8" stroke-width="3" opacity=".8"/>';
+  /* turntable and the steamer of dumplings */
+  s+='<ellipse cx="600" cy="420" rx="160" ry="60" fill="#E2A866" stroke="#C98B4E" stroke-width="3"/><ellipse cx="600" cy="417" rx="146" ry="53" fill="#EDB97A"/>';
+  s+='<ellipse cx="600" cy="428" rx="106" ry="32" fill="'+INK+'" opacity=".13"/>';
+  s+='<path d="M496 396V418A104 32 0 0 0 704 418V396Z" fill="#D59B52"/><path d="M496 407A104 32 0 0 0 704 407" fill="none" stroke="#B97E3A" stroke-width="3"/>';
+  s+='<ellipse cx="600" cy="396" rx="104" ry="32" fill="#E8B866" stroke="#C48A43" stroke-width="3"/><ellipse cx="600" cy="398" rx="92" ry="26" fill="#BFE3A8"/>';
+  [[556,390],[600,384],[644,390],[528,402],[576,407],[624,407],[672,402]].forEach(function(p){s+='<g transform="translate('+p[0]+','+p[1]+') scale(1.15)">'+dumpling()+'</g>';});
+  s+='<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75">'+
+     '<path class="steam" d="M548 362q-8-12 0-24t0-24"/><path class="steam" style="animation-delay:-1.1s" d="M652 360q8-12 0-24t0-24"/><path class="steam" style="animation-delay:-2.2s" d="M622 352q-7-11 0-22t0-22"/></g>';
+  /* chopstick rests */
+  for(var c=0;c<N;c++){var o=onTable(T_STICK[c],.97);s+='<ellipse cx="'+q(o[0])+'" cy="'+q(o[1]+2)+'" rx="12" ry="6.5" fill="#DDE8F2" stroke="#A9BBCF" stroke-width="2"/>';}
+  $('#tableG').innerHTML=s;
+}
+
+/* ───────── Scenes ───────── */
+var SCENES={
+  start:{level:1,m:UNI,phase:'play',play:true},
+  mid:{level:1,m:UNI,phase:'play',play:true,replay:[0,0,0,3,3,1]},          /* Bao has eaten; Dou is eating; Mei holds 1; Tuan waits for Dou */
+  stuck:{level:1,m:UNI,phase:'stuck',play:true,rush:[0,1,2,3,4]},           /* Dinner time from the start: everyone grabs at once */
+  manners:{level:2,m:FLIP0,phase:'manners',play:true,flipHist:[0]},           /* level 2, before dinner: Bao now reaches the other way */
+  win:{level:2,m:FLIP0,phase:'won'}
+};
+function loadScene(key){
+  var sc=SCENES[key];
+  state.level=sc.level;state.m0=UNI.slice();
+  state.m=(key==='win'&&state.won?state.won.m:sc.m).slice();
+  state.s=[0,0,0,0,0];state.fed=[0,0,0,0,0];state.hist=[];state.flipHist=(sc.flipHist||[]).slice();
+  state.phase=sc.phase;state.play=!!sc.play;state.stuckFrom=null;state.msg=null;state.busy=false;
+  (sc.replay||[]).forEach(function(k){state.hist.push({s:state.s.slice(),fed:state.fed.slice()});applyStep(stepFor(state.s,k,state.m));});
+  if(sc.rush){state.hist.push({s:state.s.slice(),fed:state.fed.slice(),rush:true});sc.rush.forEach(function(k){applyStep(stepFor(state.s,k,state.m));});state.stuckFrom='rush';}
+  if(key==='win') state.fed=[1,1,1,1,1];
+}
+function applyStep(mv){state.s=mv.t.slice();if(mv.kind==='eat') state.fed[mv.k]=1;}
+function flips(){var n=0;for(var k=0;k<N;k++) if(state.m[k]!==state.m0[k]) n++;return n;}
+
+/* ───────── Drawing the scene from the state ───────── */
+function headPos(k){var S=SEATS[k];return [S[0],S[1]-128*S[2]];}
+function lookAt(k,x,y){var h=headPos(k),dx=x-h[0],dy=y-h[1],l=Math.sqrt(dx*dx+dy*dy)||1;return [dx/l,dy/l];}
+function sideOf(k,c){var o=onTable(T_STICK[c],.97);return o[0]>=SEATS[k][0]?'R':'L';}
+function pandaLook(k){
+  var s=state.s,h=holders(s,state.m),need=s[k]===0?first(k):second(k),hp;
+  if(state.phase==='won') return {mood:'happy',pose:'cheer'};
+  if(s[k]===2) return {mood:'eat',pose:'eat'+sideOf(k,first(k))};
+  var pose=s[k]===1?'hold'+sideOf(k,first(k)):(state.fed[k]?'full':'rest');
+  if(h[need]>=0){hp=headPos(h[need]);return {mood:state.phase==='stuck'?'glare':'wait',pose:pose,look:lookAt(k,hp[0],hp[1]),waitFor:h[need],need:need};}
+  if(s[k]===1){var o=onTable(T_STICK[need],.8);return {mood:'hungry',pose:pose,look:lookAt(k,o[0],o[1])};}
+  if(state.fed[k]) return {mood:'full',pose:'full'};
+  return {mood:'hungry',pose:'rest',look:lookAt(k,600,385)};
+}
+function buildPandas(){
+  var back='',front='';
+  [2,3,1,4,0].forEach(function(k){
+    var S=SEATS[k],g='<g class="panda" data-p="'+k+'" style="transform:translate('+S[0]+'px,'+S[1]+'px) scale('+S[2]+')">'+
+      '<rect class="hit" x="-86" y="-196" width="172" height="212" rx="34"/>'+
+      '<ellipse class="ring" cx="0" cy="-4" rx="88" ry="23"/>'+
+      '<g class="hopper" style="animation-delay:-'+(k*.17).toFixed(2)+'s"><g class="idle" style="animation-delay:-'+(k*.6).toFixed(1)+'s"><g class="body"></g></g></g>'+
+      '<g class="pointer" transform="translate(0,-214)"><g class="pbounce"><path d="M-12-32h24v18h13L0 14-25-14h13Z" fill="#FFD24A" stroke="'+INK+'" stroke-width="5" stroke-linejoin="round"/></g></g></g>';
+    if(k===2||k===3) back+=g; else front+=g;
+  });
+  $('#backP').innerHTML=back;$('#frontP').innerHTML=front;
+}
+function pandaEl(k){return $('#scene .panda[data-p="'+k+'"]');}
+function renderPandas(){
+  for(var k=0;k<N;k++){
+    var el=pandaEl(k),L=pandaLook(k);
+    el.querySelector('.body').innerHTML=panda(k,L.mood,L.pose,L.look);
+    var tap=state.play&&!state.busy&&(state.phase==='play'||state.phase==='manners');
+    el.classList.toggle('tap',tap);
+    el.classList.toggle('invite',tap&&state.phase==='manners');
+    el.classList.toggle('jump',state.phase==='won');
+    if(tap){el.setAttribute('tabindex','0');el.setAttribute('role','button');}else{el.removeAttribute('tabindex');el.removeAttribute('role');}
+    var s=state.s[k];
+    el.setAttribute('aria-label',s===2?t('ariaEat',{a:nm(k)}):s===1?t('ariaHold',{a:nm(k),n:first(k)+1}):t('ariaHungry',{a:nm(k),n:first(k)+1}));
+  }
+}
+/* where each chopstick is: on the table, in one paw, or a pair at the mouth */
+var lastA=[null,null,null,null,null];
+function poseFrom(ax,ay,bx,by){var dx=bx-ax,dy=by-ay,len=Math.sqrt(dx*dx+dy*dy);return {x:ax,y:ay,a:Math.atan2(dy,dx)*180/Math.PI,s:len/120,tx:ax-dx/len*16,ty:ay-dy/len*16};}
+function tablePose(c){var o=onTable(T_STICK[c],.97),i=onTable(T_STICK[c],.6);return poseFrom(o[0],o[1],i[0],i[1]);}
+function stickPose(c){
+  var h=holders(state.s,state.m)[c];
+  if(h<0) return tablePose(c);
+  var S=SEATS[h],sc=S[2],A,B,T=null,p;
+  if(state.s[h]===2){var d=sideOf(h,first(h))==='R'?1:-1,two=c!==first(h);A=two?[90*d,-152]:[82*d,-162];B=two?[14*d,-97]:[8*d,-103];T=two?[108*d,-158]:[68*d,-184];}
+  else{var d2=sideOf(h,c)==='R'?1:-1;A=[80*d2,-176];B=[60*d2,-90];}
+  p=poseFrom(S[0]+A[0]*sc,S[1]+A[1]*sc,S[0]+B[0]*sc,S[1]+B[1]*sc);
+  if(T){p.tx=S[0]+T[0]*sc;p.ty=S[1]+T[1]*sc;}  /* a pair at the mouth: keep the two number tags apart */
+  return p;
+}
+function buildSticks(){
+  var s='',tg='';
+  for(var c=0;c<N;c++){s+='<g class="stick" data-c="'+c+'">'+STICK+'</g>';tg+='<g class="tag" data-c="'+c+'">'+tagArt(c+1)+'</g>';}
+  $('#sticks').innerHTML=s+tg;
+}
+function renderSticks(instant){
+  var els=[].slice.call(document.querySelectorAll('#sticks .stick,#sticks .tag'));
+  if(instant) els.forEach(function(e){e.style.transition='none';});
+  for(var c=0;c<N;c++){
+    var p=stickPose(c),a=p.a;
+    if(lastA[c]!=null&&!instant){while(a-lastA[c]>180) a-=360;while(a-lastA[c]<-180) a+=360;}
+    lastA[c]=a;
+    $('#sticks .stick[data-c="'+c+'"]').style.transform='translate('+q(p.x)+'px,'+q(p.y)+'px) rotate('+q(a)+'deg) scale('+p.s.toFixed(3)+',1)';
+    $('#sticks .tag[data-c="'+c+'"]').style.transform='translate('+q(p.tx)+'px,'+q(p.ty)+'px)';
+  }
+  if(instant){els.forEach(function(e){e.getBoundingClientRect();e.style.transition='';});}
+}
+/* Which chopstick each panda grabs first: an arrow along the rim from the panda to that chopstick.
+   With everyone the same, the five arrows chase each other round the table, which is the circle the child has to break. */
+function rimArrow(k,big,changed,pop){
+  var c=first(k),pk=T_SEAT[k],pc=T_STICK[c],d=((pc-pk+540)%360)-180,sg=d<0?-1:1,a0=pk+sg*12,a1=pk+d-sg*4,pts=[];  /* unwrapped, so Tuan's arrow never goes the long way round */
+  for(var i=0;i<=10;i++) pts.push(onTable(a0+(a1-a0)*i/10,.88));
+  var dp='M'+pts.map(function(p){return q(p[0])+' '+q(p[1]);}).join('L'),e=pts[10],pr=pts[9],ang=Math.atan2(e[1]-pr[1],e[0]-pr[0])*180/Math.PI,w=big?7.5:5.5,s='';
+  if(changed) s+='<path d="'+dp+'" fill="none" stroke="#FFD24A" stroke-width="'+(w+13)+'" stroke-linecap="round" opacity=".95"/>';
+  s+='<path d="'+dp+'" fill="none" stroke="#fff" stroke-width="'+(w+5)+'" stroke-linecap="round"/><path d="'+dp+'" fill="none" stroke="'+PCOL[k].c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+  s+='<g transform="translate('+q(e[0])+','+q(e[1])+') rotate('+q(ang)+')"><path transform="scale('+(big?1.25:1)+')" d="M-7-9.5 9 0-7 9.5Z" fill="'+PCOL[k].c+'" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/></g>';
+  return '<g class="'+(pop?'tokflip':'')+'" style="transform-origin:'+q(e[0])+'px '+q(e[1])+'px">'+s+'</g>';
+}
+/* rim arrows, "…" bubbles, fed badges, the circle of waiting, confetti */
+var flipAnim=-1;
+function renderFx(){
+  var fx='',under='',L;
+  var showArrows=state.phase==='manners'||(state.phase==='play'&&state.level===1);
+  for(var k=0;k<N;k++){
+    var S=SEATS[k],sc=S[2];
+    if(showArrows&&state.s[k]===0) under+=rimArrow(k,state.phase==='manners',state.m[k]!==state.m0[k],flipAnim===k);
+    if(state.fed[k]&&state.phase!=='won'){
+      var bx=S[0]+64*sc,by=S[1]-30*sc;
+      fx+='<g transform="translate('+q(bx)+','+q(by)+')"><circle r="15" fill="#fff" stroke="#3DB37A" stroke-width="3"/><g transform="translate(0,3) scale(.62)">'+dumpling()+'</g>'+
+          '<circle cx="11" cy="-11" r="7.5" fill="#3DB37A" stroke="#fff" stroke-width="2"/><path d="M7.4-11.2l2.6 2.6 4.6-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    }
+    L=pandaLook(k);
+    if(L.mood==='wait'&&state.phase!=='stuck'){
+      var side=state.s[k]===1?(sideOf(k,first(k))==='R'?-1:1):(S[0]<600?1:-1),wx=S[0]+side*58*sc,wy=S[1]-206*sc;  /* away from a held chopstick's number */
+      fx+='<g transform="translate('+q(wx)+','+q(wy)+') scale('+side+',1)"><path d="M-18-16H22A10 10 0 0 1 32-6V4A10 10 0 0 1 22 14H-6L-18 23-15 14H-18A10 10 0 0 1-28 4V-6A10 10 0 0 1-18-16Z" fill="#fff" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'+
+          '<g class="dots" fill="'+INK+'" transform="scale('+side+',1)"><circle cx="'+(-10*side+2*side)+'" r="3.3"/><circle cx="'+(2*side)+'" r="3.3"/><circle cx="'+(14*side+2*side)+'" r="3.3"/></g></g>';
+    }
+  }
+  if(state.phase==='stuck'){
+    var rx=418,ry=170,cx=600,cy=432;
+    under+='<ellipse class="dangerring" cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="rgba(236,90,67,.07)" stroke="#EC5A43" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 16"/>';
+    for(var j=0;j<N;j++){var ph2=(T_STICK[j]+2)*Math.PI/180,x=cx+Math.cos(ph2)*rx,y=cy+Math.sin(ph2)*ry,ta=Math.atan2(Math.cos(ph2)*ry,-Math.sin(ph2)*rx)*180/Math.PI;
+      under+='<path transform="translate('+q(x)+','+q(y)+') rotate('+q(ta)+')" d="M-13-12 9 0-13 12Z" fill="#EC5A43" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>';}
+    fx+='<g transform="translate(708,368)"><g class="bang"><circle r="24" fill="#EC5A43" stroke="#fff" stroke-width="5"/><rect x="-4.5" y="-14" width="9" height="17" rx="4.5" fill="#fff"/><circle cy="10.5" r="4.8" fill="#fff"/></g></g>';
+  }
+  if(state.phase==='won') fx+=confetti();
+  $('#fx').innerHTML=fx;$('#underFx').innerHTML=under;
+  flipAnim=-1;
+}
+function confetti(){
+  var seed=11,cols=['#FF8F3F','#FFD24A','#EC5A43','#3DB37A','#4474D9','#F7A8C4','#FFFDF5'],s='';
+  function r(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  for(var i=0;i<46;i++){
+    var x=Math.round(-260+r()*1720),rest=Math.round(60+r()*560),dur=(3.6+r()*3.4).toFixed(2),del=(-r()*7).toFixed(2),rot=Math.round(r()*360),c=cols[i%cols.length];
+    var shape=i%3===0?'<circle class="conf" r="7" cx="0" cy="0" fill="'+c+'"':'<rect class="conf" x="-6" y="-10" width="12" height="20" rx="3" fill="'+c+'"';
+    s+='<g transform="translate('+x+',-40)">'+shape+' style="--rest:'+rest+'px;--rot:'+rot+'deg;animation-duration:'+dur+'s;animation-delay:'+del+'s"/></g>';
+  }
+  return s;
+}
+function renderScene(instant){renderPandas();renderSticks(instant);renderFx();$('#count').textContent=state.fed.filter(Boolean).length;updateDock();}
+
+/* ───────── Playing (screens 1, 2 and 4 use the real rules) ───────── */
+function later(fn,ms){state.timers.push(setTimeout(fn,ms));}
+function clearTimers(){state.timers.forEach(clearTimeout);state.timers=[];}
+function shake(k){var b=pandaEl(k).querySelector('.body');b.classList.remove('nope');b.getBoundingClientRect();b.classList.add('nope');}
+function tapPanda(k){
+  if(!state.play){note('mockStatic');return;}
+  if(state.busy){note('mockBusy');return;}
+  if(state.phase==='stuck'||state.phase==='won') return;
+  if(state.level===2){
+    if(state.phase!=='manners'){note('mockLater');return;}
+    state.m[k]=state.m[k]==='cw'?'ccw':'cw';state.flipHist.push(k);flipAnim=k;state.msg=null;state.hint=0;
+    renderScene();applyHint();return;
+  }
+  var mv=stepFor(state.s,k,state.m);
+  if(!mv){ /* blocked: its chopstick is in a neighbour's paw. Not a mistake, just waiting. */
+    var need=state.s[k]===0?first(k):second(k),h=holders(state.s,state.m)[need];
+    shake(k);state.msg={a:k,b:h,n:need+1};state.hint=0;applyHint();return;
+  }
+  state.hist.push({s:state.s.slice(),fed:state.fed.slice()});
+  applyStep(mv);state.msg=null;state.hint=0;
+  if(isDead(state.s,state.m)){state.phase='stuck';state.stuckFrom='manual';}
+  if(state.fed.every(Boolean)) winLevel1();
+  renderScene();applyHint();
+}
+/* Level 1's own win card isn't drawn: the pandas cheer, and screen 5 shows the card (level 2's) */
+function winLevel1(){state.phase='won';state.s=[0,0,0,0,0];later(function(){note('mockWin1');},400);}
+function undo(){
+  if(!state.play){note('mockUnwired');return;}
+  if(state.busy) return;
+  if(state.level===2){
+    if(state.phase==='stuck'){backToManners();return;}
+    var k=state.flipHist.pop();if(k==null){note('mockNothing');return;}
+    state.m[k]=state.m[k]==='cw'?'ccw':'cw';flipAnim=k;renderScene();applyHint();return;
+  }
+  var h=state.hist.pop();if(!h){note('mockNothing');return;}
+  state.s=h.s;state.fed=h.fed;state.phase='play';state.stuckFrom=null;state.msg=null;renderScene();applyHint();
+}
+function backToManners(){state.s=[0,0,0,0,0];state.fed=[0,0,0,0,0];state.phase='manners';state.msg=null;renderScene();applyHint();}
+function restart(){
+  if(!state.play){note('mockUnwired');return;}
+  clearTimers();state.busy=false;
+  if(state.level===2){state.m=UNI.slice();state.flipHist=[];backToManners();return;}
+  state.s=[0,0,0,0,0];state.fed=[0,0,0,0,0];state.hist=[];state.phase='play';state.msg=null;renderScene();applyHint();
+}
+/* Dinner time: the pandas act on their own, a round at a time, until everyone has eaten or they are stuck */
+function dinner(){
+  if(!state.play){note('mockUnwired');return;}
+  if(state.busy||(state.phase!=='play'&&state.phase!=='manners')) return;
+  var run=dinnerRun(state.s,state.fed,state.m),path=[state.s.slice()];
+  if(state.level===1) state.hist.push({s:state.s.slice(),fed:state.fed.slice(),rush:true});
+  state.phase='dinner';state.busy=true;state.msg=null;state.hint=0;applyHint();renderScene();
+  var at=250,stagger=run.stuck?150:120,gap=run.stuck?0:330;
+  run.rounds.forEach(function(r){
+    r.forEach(function(mv){later(function(){applyStep(mv);path.push(state.s.slice());renderScene();},at);at+=stagger;});
+    at+=gap;
+  });
+  later(function(){
+    state.busy=false;
+    if(run.stuck){state.phase='stuck';state.stuckFrom='rush';renderScene();applyHint();return;}
+    if(state.level===1){winLevel1();renderScene();applyHint();return;}
+    state.won={m:state.m.slice(),flips:flips(),path:path};
+    state.phase='won';state.s=[0,0,0,0,0];renderScene();
+    later(function(){show('win',true);},650);
+  },at+500);
+}
+
+/* ───────── Hint (two stages, from the solver) ───────── */
+function hintInfo(){
+  if(state.level===1&&state.phase==='play'){
+    var p=feedPath(state.s,state.fed,state.m);if(!p||!p.length) return null;
+    var mv=p[0];return mv.kind==='eat'?{key:'hintEat',o:{a:nm(mv.k)},panda:mv.k}:{key:'hintPick',o:{a:nm(mv.k),n:mv.c+1},panda:mv.k};
+  }
+  if(state.level===2&&state.phase==='manners'){
+    if(uniform(state.m)) return {key:'hintFlip',o:{a:nm(0),n:second(0)+1},panda:0}; /* Bao sits between 5 and 1: the panda the numbering rule turns round */
+    return {key:'hintGo',go:true};
+  }
+  return null;
+}
+function applyHint(){
+  [].forEach.call(document.querySelectorAll('#scene .hintme'),function(e){e.classList.remove('hintme');});
+  $('#goBtn').classList.remove('hinted');
+  if(state.hint===2){var h=hintInfo();if(h){if(h.go) $('#goBtn').classList.add('hinted');else pandaEl(h.panda).classList.add('hintme');}}
+  renderSlot();
+}
+
+/* ───────── Message slot ───────── */
+function ico(id,cls){return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" aria-hidden="true"><use href="#i-'+id+'"/></svg>';}
+function hsvg(k,cls){return '<svg'+(cls?' class="'+cls+'"':'')+' aria-hidden="true"><use href="#m-h'+k+'"/></svg>';}
+function usvg(id,cls){return '<svg'+(cls?' class="'+cls+'"':'')+' aria-hidden="true"><use href="#'+id+'"/></svg>';}
+function renderSlot(){
+  var s='',sc=state.screen,ph0=state.phase;
+  if(sc==='win'){
+    var w=state.won||{flips:1},n=w.flips,best=n===1,who=0;
+    if(state.won&&n>0){for(var k=0;k<N;k++) if(state.won.m[k]!==UNI[k]){who=k;break;}}
+    s='<div class="card win"><div class="stars">'+ico('star')+ico('star')+ico('star',best?'':'off')+'</div>'+
+      '<h2>'+t('winTitle')+'</h2><p>'+t('winSub')+'</p>'+
+      '<div><span class="score">'+hsvg(who)+'<b>'+n+'</b><span>'+t(n===1?'winUnit1':'winUnitN')+'</span></span></div>'+
+      (best?'<div class="best">'+t('winBest')+'</div>':'<div class="best more">'+ph('winMore',{n:n})+'</div>')+
+      '<div class="numq"><svg role="img" aria-label="'+t('numAlt')+'"><use href="#m-num"/></svg><p>'+ph('numQ')+'</p></div>'+
+      '<div class="row"><button type="button" class="btn pill" data-act="again">'+ico('restart')+'<span>'+t('again')+'</span></button>'+
+      '<button type="button" class="btn pill" data-act="seeMap">'+ico('map')+'<span>'+t('seeMap')+'</span></button>'+
+      '<button type="button" class="btn pill primary" data-act="next"><span>'+t('next')+'</span>'+ico('next')+'</button></div></div>';
+  }else if(ph0==='stuck'){
+    var lbl=state.level===2?'stuckManners':state.stuckFrom==='rush'?'stuckBefore':'stuckBack';
+    s='<div class="card oops" role="alertdialog" aria-labelledby="oopsH">'+
+      '<div class="pic"><span class="pair">'+usvg('m-ring','ringpic')+'</span></div>'+
+      '<h2 id="oopsH">'+t('stuckTitle')+'</h2><p>'+ph('stuckWhy')+'</p>'+
+      '<button type="button" class="btn pill primary" data-act="stuckBack">'+ico('undo')+'<span>'+t(lbl)+'</span></button></div>';
+  }else if(ph0==='dinner'){
+    s='<div class="caption">'+ico('bowl')+'<span>'+ph('rushCap')+'</span></div>';
+  }else if(ph0==='play'||ph0==='manners'){
+    if(state.msg&&state.hint===0) s='<div class="caption">'+hsvg(state.msg.a,'head')+'<span>'+ph('waitMsg',{a:nm(state.msg.a),b:nm(state.msg.b),n:state.msg.n})+'</span></div>';
+    else if(state.hint===0) s='<div class="caption">'+ico('tap')+'<span>'+ph(state.level===2?'caption2':'caption1')+'</span></div>';
+    else if(state.hint===1){
+      s=state.level===2
+        ?'<div class="card hintcard">'+ico('bulb')+'<div><p>'+ph('hint1b')+'</p><div class="pairs"><span class="pair">'+usvg('m-ring','ringpic')+'</span></div></div></div>'
+        :'<div class="card hintcard">'+ico('bulb')+'<div><p>'+ph('hint1a')+'</p><div class="pairs"><span class="pair q">'+hsvg(1)+'<i>+</i>'+usvg('m-two')+'<i>=</i>'+usvg('m-dump')+'</span></div></div></div>';
+    }else{var h=hintInfo();if(h) s='<div class="card hintcard">'+ico('bulb')+'<p>'+ph(h.key,h.o)+'</p></div>';}
+  }
+  $('#slot').innerHTML=s;
+}
+
+/* ───────── Puzzle map: every situation, in rows by how many chopsticks are in paws ───────── */
+var mapCache={};
+function mapData(m){
+  var mk=m.join(',');if(mapCache[mk]) return mapCache[mk];
+  var G=graph(m),rows=[[],[],[],[],[],[]],nb=G.st.map(function(){return [];}),X={},row={};
+  G.st.forEach(function(s,i){var r=s.reduce(function(a,b){return a+b;},0);rows[r].push(i);row[i]=r;});
+  G.E.forEach(function(e){nb[e[0]].push(e[1]);nb[e[1]].push(e[0]);});
+  function place(){rows.forEach(function(r){r.forEach(function(i,j){X[i]=j-(r.length-1)/2;});});}
+  rows.forEach(function(r){r.sort(function(a,b){var A=key(G.st[a]),B=key(G.st[b]);return A<B?-1:A>B?1:0;});});
+  place();
+  for(var it=0;it<30;it++){
+    (it%2?[5,4,3,2,1]:[1,2,3,4,5]).forEach(function(ri){var r=rows[ri],bc={};
+      r.forEach(function(i){var sx=0;nb[i].forEach(function(j){sx+=X[j];});bc[i]=nb[i].length?sx/nb[i].length:X[i];});
+      r.sort(function(a,b){return bc[a]-bc[b]||a-b;});r.forEach(function(i,j){X[i]=j-(r.length-1)/2;});});
+  }
+  var dead=G.st.map(function(s,i){return isDead(s,m)?i:-1;}).filter(function(i){return i>=0;});
+  dead.forEach(function(i){var r=rows[row[i]];r.splice(r.indexOf(i),1);r.splice(Math.floor(r.length/2),0,i);});
+  place();
+  var P=G.st.map(function(s,i){return [q(720+X[i]*50),66+row[i]*108];});
+  return (mapCache[mk]={G:G,P:P,dead:dead,row:row});
+}
+function glyph(s,m){
+  var g='<circle r="21" fill="#FFFDF7" stroke="#fff" stroke-width="2.5"/><circle r="11.5" fill="#F2C98C" stroke="#D29A5C" stroke-width="1.6"/>',h=holders(s,m);
+  for(var c=0;c<N;c++){if(h[c]>=0) continue;var a=STICK_PHI[c]*Math.PI/180;g+='<path d="M'+q(Math.cos(a)*4)+' '+q(Math.sin(a)*4)+'L'+q(Math.cos(a)*10)+' '+q(Math.sin(a)*10)+'" stroke="#8A5A3A" stroke-width="2.2" stroke-linecap="round"/>';}
+  for(var k=0;k<N;k++){var b=SEAT_PHI[k]*Math.PI/180,x=q(Math.cos(b)*16.5),y=q(Math.sin(b)*16.5),v=s[k];
+    if(v===0) g+='<circle cx="'+x+'" cy="'+y+'" r="4.3" fill="#fff" stroke="#8D87A8" stroke-width="1.7"/>';
+    else if(v===1) g+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#FFD24A" stroke="'+INK+'" stroke-width="1.6"/>';
+    else g+='<circle cx="'+x+'" cy="'+y+'" r="5.8" fill="#3DB37A" stroke="'+INK+'" stroke-width="1.6"/><circle cx="'+x+'" cy="'+y+'" r="1.9" fill="#fff"/>';}
+  return g;
+}
+function pill(label,y,dark){var w=(state.lang==='zh'?label.length*15:label.length*8.4)+20;
+  return '<g transform="translate(0,'+y+')"><rect x="'+q(-w/2)+'" y="-13" width="'+q(w)+'" height="26" rx="13" fill="'+(dark||INK)+'"/><text y="5" text-anchor="middle" font-size="14.5" fill="#fff">'+label+'</text></g>';}
+function viewManners(v){return v==='same'?UNI:(state.won?state.won.m:FLIP0);}
+function viewPath(v){
+  var m=viewManners(v);
+  if(v==='yours'&&state.won) return state.won.path;
+  var run=dinnerRun([0,0,0,0,0],[0,0,0,0,0],m),s=[0,0,0,0,0],path=[s];
+  run.rounds.forEach(function(r){r.forEach(function(mv){path.push(mv.t);});});
+  return path;
+}
+function renderMap(){
+  var v=state.mapView,m=viewManners(v),D=mapData(m),G=D.G,P=D.P,path=viewPath(v),s='';
+  /* row labels */
+  for(var r=0;r<6;r++) s+='<text x="18" y="'+(66+r*108+5)+'" font-size="15" fill="#8D87A8">'+t('rowLbl',{n:r})+'</text>';
+  /* every step */
+  s+='<g fill="none" stroke-linecap="round">';
+  G.E.forEach(function(e){var a=P[e[0]],b=P[e[1]];
+    if(e[2]) s+='<path d="M'+a[0]+' '+a[1]+'Q'+q((a[0]+b[0])/2+(a[0]<=b[0]?-26:26))+' '+q((a[1]+b[1])/2)+' '+b[0]+' '+b[1]+'" stroke="#A8D8B2" stroke-width="1.5" opacity=".75"/>';
+    else s+='<path d="M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]+'" stroke="#9DB8CC" stroke-width="1.5" opacity=".6"/>';});
+  s+='</g>';
+  /* the highlighted dinner */
+  var pts=path.map(function(st){return P[G.idx[key(st)]];});
+  var d='M'+pts.map(function(p){return p.join(' ');}).join('L');
+  s+='<path d="'+d+'" fill="none" stroke="#FF8F3F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>';
+  s+='<path d="'+d+'" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 9"/>';
+  /* situations */
+  var onPath={};path.forEach(function(st){onPath[key(st)]=1;});
+  G.st.forEach(function(st,i){
+    var p=P[i],dead=D.dead.indexOf(i)>=0,start=i===0,g=glyph(st,m),sc2=dead?1.6:start?1.3:1;
+    if(onPath[key(st)]&&!dead) g+='<circle r="21" fill="none" stroke="#FF8F3F" stroke-width="3.5"/>';
+    if(dead){g+='<circle r="23" fill="none" stroke="#EC5A43" stroke-width="3.5" stroke-dasharray="6 4.5" stroke-linecap="round"/>'+
+      '<g transform="translate(18,-18)"><circle r="9" fill="#EC5A43" stroke="#fff" stroke-width="2.4"/><rect x="-1.8" y="-5.6" width="3.6" height="7" rx="1.8" fill="#fff"/><circle cy="4" r="1.9" fill="#fff"/></g>';}
+    s+='<g transform="translate('+p[0]+','+p[1]+') scale('+sc2+')">'+g+'</g>';
+    if(start) s+='<g transform="translate('+p[0]+','+(p[1]-41)+')">'+pill(t('startLbl'),0)+'</g>';
+    if(dead) s+='<g transform="translate('+p[0]+','+(p[1]+50)+')">'+pill(t('stuckLbl'),0,'#EC5A43')+'</g>';
+  });
+  /* step numbers when the path is short */
+  if(path.length-1<=15) for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1];
+    s+='<g transform="translate('+q((a[0]+b[0])/2)+','+q((a[1]+b[1])/2)+')"><circle r="11" fill="#FF8F3F" stroke="#fff" stroke-width="3"/><text y="4.6" text-anchor="middle" font-size="13" fill="'+INK+'">'+(i+1)+'</text></g>';}
+  $('#mapG').innerHTML=s;
+  /* the two views and their counts */
+  ['same','yours'].forEach(function(vw){var DD=mapData(viewManners(vw)),n=DD.G.st.length,dd=DD.dead.length;
+    $('#cnt'+(vw==='same'?'Same':'Yours')).textContent=dd?t('mapCnt',{n:n,d:dd}):t('mapCnt0',{n:n});
+    $('#mapSeg button[data-view="'+vw+'"]').setAttribute('aria-pressed',String(vw===v));});
+  /* legend */
+  var lg='<span class="chip"><svg viewBox="-26 -17 52 34" aria-hidden="true"><g transform="scale(.72)">'+glyph([0,1,0,2,0],UNI)+'</g></svg><span>'+t('legState')+'</span></span>'+
+    '<span class="chip"><svg viewBox="-26 -17 52 34" aria-hidden="true"><circle r="8" fill="#FFD24A" stroke="'+INK+'" stroke-width="2.2"/></svg><span>'+t('legHold')+'</span></span>'+
+    '<span class="chip"><svg viewBox="-26 -17 52 34" aria-hidden="true"><circle r="9" fill="#3DB37A" stroke="'+INK+'" stroke-width="2.2"/><circle r="3" fill="#fff"/></svg><span>'+t('legEat')+'</span></span>';
+  if(D.dead.length) lg+='<span class="chip"><svg viewBox="-26 -17 52 34" aria-hidden="true"><g transform="scale(.66)">'+glyph([1,1,1,1,1],UNI)+'<circle r="23" fill="none" stroke="#EC5A43" stroke-width="4" stroke-dasharray="6 4.5"/></g></svg><span>'+t('legStuck')+'</span></span>';
+  lg+='<span class="chip"><svg viewBox="0 0 52 34" aria-hidden="true"><path d="M5 17h42" stroke="#FF8F3F" stroke-width="9" stroke-linecap="round"/><path d="M5 17h42" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 9"/></svg><span>'+t(D.dead.length?'legRush':'legPath',{n:path.length-1})+'</span></span>';
+  $('#legend').innerHTML=lg;
+}
+
+/* ───────── Chrome: language, screens, buttons ───────── */
+function updateDock(){
+  var go=$('#goBtn'),live=state.play&&!state.busy&&(state.phase==='play'||state.phase==='manners');
+  go.classList.toggle('dim',!live);
+  go.classList.toggle('ready',live&&state.level===2&&!uniform(state.m));
+}
+function applyLang(){
+  document.documentElement.lang=state.lang==='zh'?'zh-CN':'en';
+  document.title=t('docTitle');
+  [].forEach.call(document.querySelectorAll('[data-i18n]'),function(el){el.innerHTML=ph(el.getAttribute('data-i18n'));});
+  [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-lang')===state.lang));});
+  $('#sceneTitle').textContent=t('sceneAlt');$('#mapTitleSvg').textContent=t('mapAlt');
+  $('#muteBtn').setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));
+  ['undo','restart','hint'].forEach(function(k){$('#'+k+'Btn').setAttribute('aria-label',t(k));});
+  $('#goBtn').setAttribute('aria-label',t('dinner'));
+  renderPandas();renderSlot();renderMap();
+}
+function setLang(l){state.lang=l;try{localStorage.setItem('dp-mock-lang',l);}catch(e){} applyLang();}
+function show(screen,keepWin){
+  clearTimers();
+  if(!keepWin) state.won=null;
+  state.screen=screen;state.hint=0;
+  $('#game').setAttribute('data-screen',screen);
+  [].forEach.call(document.querySelectorAll('.mocktabs button'),function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-go')===screen));});
+  loadScene(screen==='map'?'win':screen);
+  if(screen==='map'&&!keepWin) state.mapView='yours';
+  renderScene(true);applyHint();renderMap();
+  try{history.replaceState(null,'','#'+screen+'-'+state.lang);}catch(e){}
+}
+var noteTimer;
+function note(k){var n=$('#mockNote');n.textContent=t(k);n.classList.add('show');clearTimeout(noteTimer);noteTimer=setTimeout(function(){n.classList.remove('show');},2600);}
+
+document.querySelector('.mocktabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b) show(b.getAttribute('data-go'));});
+document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setLang(b.getAttribute('data-lang'));try{history.replaceState(null,'','#'+state.screen+'-'+state.lang);}catch(err){}}});
+$('#muteBtn').addEventListener('click',function(){state.muted=!state.muted;$('#muteIcon').setAttribute('href',state.muted?'#i-mute':'#i-sound');this.setAttribute('aria-pressed',String(state.muted));this.setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));note('mockSound');});
+$('#hintBtn').addEventListener('click',function(){if(!state.play||state.busy||state.phase==='stuck'){note('mockUnwired');return;}state.hint=(state.hint+1)%3;state.msg=null;applyHint();});
+$('#undoBtn').addEventListener('click',undo);
+$('#restartBtn').addEventListener('click',restart);
+$('#goBtn').addEventListener('click',dinner);
+$('#mapBack').addEventListener('click',function(){show('win',true);});
+$('#mapSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(b){state.mapView=b.getAttribute('data-view');renderMap();}});
+$('#slot').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b) return;var a=b.getAttribute('data-act');
+  if(a==='stuckBack'){if(state.level===2) backToManners();else undo();}
+  else if(a==='seeMap'){state.mapView='yours';show('map',true);}
+  else if(a==='next') note('mockNext');
+  else if(a==='again') show('manners');});
+var scene=$('#scene');
+scene.addEventListener('click',function(e){var g=e.target.closest('.panda.tap');if(g) tapPanda(+g.getAttribute('data-p'));});
+scene.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest){var g=e.target.closest('.panda.tap');if(g){e.preventDefault();tapPanda(+g.getAttribute('data-p'));}}});
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey) return;
+  var i='123456'.indexOf(e.key);if(i>=0) show(['start','mid','stuck','manners','win','map'][i]);
+});
+
+/* ───────── Boot ───────── */
+(function(){
+  buildDefs();buildTable();buildPandas();buildSticks();
+  var lang=null,screen='start',h=(location.hash||'').replace('#','').split('-');
+  if(SCENES[h[0]]||h[0]==='map') screen=h[0];
+  if(h[1]==='en'||h[1]==='zh') lang=h[1];
+  if(!lang){try{lang=localStorage.getItem('dp-mock-lang');}catch(e){}}
+  if(lang!=='zh'&&lang!=='en') lang=/^zh/i.test(navigator.language||'')?'zh':'en';
+  state.lang=lang;
+  show(screen);applyLang();
+  /* optional deep links for reviewers: #start-en-h1, #mid-zh-h2, #manners-en-h2, #map-en-same */
+  if(h[2]==='h1'||h[2]==='h2'){state.hint=+h[2].charAt(1);applyHint();}
+  if(screen==='map'&&h[2]==='same'){state.mapView='same';renderMap();}
+})();
+})();
+</script>
+</body>
+</html>

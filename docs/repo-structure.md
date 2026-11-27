@@ -1,8 +1,8 @@
 # Repo structure: `algorithms-for-kids`
 
-Status: **planned, not yet applied.** Written 2026-11-23, simplified 2026-11-27.
+Status: **applied.** Steps 1 and 2 are done: River Crossing and Golden Acorn (take-away) live in `games/`, and `shared/` holds their common code. Written 2026-11-23, simplified 2026-11-27, brought up to date 2026-11-27.
 
-This repo holds small browser games that teach children computer-science ideas. River Crossing (农夫过河) is the first; the take-away game against a robot is next (see [next-game-options.md](next-game-options.md)). This document says where things go and how to get there.
+This repo holds small browser games that teach children computer-science ideas. River Crossing (农夫过河) is the first and Golden Acorn (金橡子, the take-away game against a robot) the second (see [next-game-options.md](next-game-options.md)). This document says where things go and how to get there.
 
 The guiding rule: **one package, plain folders.** No npm workspaces, no per-game `package.json`, no internal packages. Add structure only when a real game needs it.
 
@@ -36,9 +36,12 @@ algorithms-for-kids/
 │  └─ tests/
 │
 ├─ scripts/
-│  └─ build.mjs          builds every game
+│  ├─ build.mjs          builds every game
+│  └─ hub.mjs            writes play/index.html and play/404.html
 │
-├─ play/                 committed builds, ready to double-click
+├─ play/                 committed builds, ready to double-click or upload as a website
+│  ├─ index.html         the hub: pick a game
+│  ├─ 404.html           shown by the web host for a wrong address
 │  ├─ river-crossing/index.html
 │  └─ take-away/index.html
 │
@@ -66,6 +69,8 @@ algorithms-for-kids/
 - Every game builds to **one self-contained HTML file** (script, styles and SVG art inlined) that runs when double-clicked from a shared drive. The `singleFile` plugin in `vite.config.ts` does this, with the older-tablet targets (Safari 14, Chrome 87).
 - There is one `vite.config.ts` for all games. A game folder is passed to it by path.
 - `play/` is committed so nobody needs Node to play. Only `npm run release` writes to it; never edit it by hand. Run it when a version is ready to hand out, not on every commit.
+- `npm run release` also writes `play/index.html`, the hub page that links every game, and `play/404.html` (`scripts/hub.mjs`). It takes each game's name, blurb and icon from the `<title>`, `<meta name="description">` and icon in `games/<slug>/index.html`, so write the title as `English · 中文` and the description as English then Chinese. The hub uses the same `algorithms-for-kids.lang` setting as the games.
+- To deploy, upload the `play/` folder itself (for example by drag and drop to Cloudflare Pages), at the site root. Links between pages are relative, except that `404.html` links home with `/`, because the host serves it at any wrong address, at any depth. That one link only works on the live site.
 - Each game's `dist/` is scratch output and stays git-ignored.
 
 ### Docs
@@ -81,7 +86,7 @@ algorithms-for-kids/
 ### Credit line
 
 - Every game shows the credit as plain text with no links, in its `index.html` inside `#app`: `<div class="kf-foot">© 2026 Ke Yang 杨珂</div>`. Children play these, and a stray tap must not lead out of the game. Its style moves to `shared/` along with the other shared styles.
-- The full credit, with the Home and LinkedIn links, goes only in the READMEs.
+- The full credit, with the Home and LinkedIn links (opening in a new tab), goes in the READMEs and on the two site pages, `play/index.html` and `play/404.html`, which are for grown-ups as much as children.
 
 ## Root files
 
@@ -128,10 +133,15 @@ test: { include: ['games/*/tests/**/*.test.ts', 'shared/tests/**/*.test.ts'], en
 
 ```js
 import { build } from 'vite';
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 
 const release = process.argv.includes('--release');
-for (const slug of readdirSync('games')) {
+// A game joins the build once it has an index.html; a new game can start as docs only.
+const slugs = readdirSync('games', { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && existsSync(`games/${entry.name}/index.html`))
+  .map((entry) => entry.name);
+
+for (const slug of slugs) {
   await build({
     root: `games/${slug}`,
     configFile: 'vite.config.ts',
@@ -142,7 +152,7 @@ for (const slug of readdirSync('games')) {
 
 ## Applying it
 
-### Step 1: move River Crossing into `games/` (before game 2 starts)
+### Step 1: move River Crossing into `games/` (before game 2 starts) — done
 
 1. `git mv` `index.html`, `src/` and `tests/` into `games/river-crossing/`.
 2. `git mv` `docs/river-crossing-build-prompt.md` and `docs/ui-mock/` into `games/river-crossing/docs/`.
@@ -151,7 +161,10 @@ for (const slug of readdirSync('games')) {
 5. Verify: `npm test` and `npm run build` pass, then `npm run release` and double-click `play/river-crossing/index.html`.
 6. Commit the moves on their own, so history shows them as renames.
 
-### Step 2: start game 2 (`take-away`)
+### Step 2: start game 2 (`take-away`) — done
+
+Done 2026-11-27. As well as the table below, `src/ui/fullscreen.ts` moved to `shared/` (it is generic too), and the language setting moved from `river-crossing.lang` to `algorithms-for-kids.lang` (the old key is read once and copied). `shared/` now holds `dom.ts`, `motion.ts`, `fullscreen.ts`, `i18n.ts`, `audio.ts` and `styles.css`, with tests for i18n, audio and full screen in `shared/tests/`. The shared-code move was committed on its own.
+
 
 1. Create `games/take-away/` with `index.html`, `src/logic/`, `tests/` and `docs/`.
 2. When it first needs them, move `src/ui/dom.ts` and `src/ui/motion.ts` into `shared/`. Both are already generic.
@@ -167,9 +180,10 @@ for (const slug of readdirSync('games')) {
 
 ## Later, only when needed
 
-- **A hub page** for children to pick a game: when there are enough games to need it, have `scripts/build.mjs` write `play/index.html` linking each `play/<slug>/index.html`. Until then the root README lists the games.
 - **A 3D game:** see "3D games" below.
 - **CI:** once there is a remote, a job that runs `npm test` and `npm run release` and fails if `play/` changed. The same job can publish `play/` as a website.
+
+The hub page (`play/index.html`) was added 2026-11-27.
 
 ## 3D games
 

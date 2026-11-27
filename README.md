@@ -7,8 +7,9 @@ Small browser games that teach children (about 6 to 10) computer-science ideas b
 | Game | Idea | Play |
 |---|---|---|
 | [River Crossing · 农夫过河](games/river-crossing/README.md) | state-space search (breadth-first search) | [play/river-crossing/index.html](play/river-crossing/index.html) |
+| [Golden Acorn · 金橡子](games/take-away/README.md) | game trees and minimax: "what will I leave them?" | [play/take-away/index.html](play/take-away/index.html) |
 
-To play without installing anything, open a game's file in `play/` (double-click works).
+To play without installing anything, open [play/index.html](play/index.html) and pick a game (double-click works). To put the games on a website, upload the `play/` folder itself (for example drag it into Cloudflare Pages): `index.html` is the home page and `404.html` the not-found page.
 
 ## Run it
 
@@ -16,10 +17,10 @@ You need Node 20 or newer.
 
 ```
 npm install
-npm run dev -- games/river-crossing   # play one game at http://localhost:5173
+npm run dev -- games/river-crossing   # play one game at http://localhost:5173 (or games/take-away)
 npm test                              # every game's tests
 npm run build                         # type-check, build every game to games/<slug>/dist/
-npm run release                       # same, but into play/<slug>/index.html (committed)
+npm run release                       # same, but into play/<slug>/index.html, plus play/index.html and play/404.html (committed)
 ```
 
 ## Layout
@@ -28,7 +29,7 @@ npm run release                       # same, but into play/<slug>/index.html (c
 games/<slug>/   one folder per game: index.html, src/ (logic/ has the rules), tests/, docs/
 shared/         code that two or more games use
 scripts/        build.mjs builds every game
-play/           committed builds, ready to double-click
+play/           committed builds and the hub page, ready to double-click or upload
 docs/           repo-wide docs: repo-structure.md, next-game-options.md
 ```
 
