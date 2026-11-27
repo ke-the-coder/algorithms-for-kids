@@ -1,8 +1,8 @@
 # Repo structure: `algorithms-for-kids`
 
-Status: **applied.** Steps 1 and 2 are done, and game 3 is in: River Crossing, Golden Acorn (take-away) and Turtle Tower (tower-of-hanoi) live in `games/`, and `shared/` holds their common code, including the breadth-first search. Written 2026-11-23, simplified 2026-11-27, brought up to date 2026-11-27.
+Status: **applied.** Steps 1 and 2 are done, and games 3 and 4 are in: River Crossing, Golden Acorn (take-away), Turtle Tower (tower-of-hanoi) and Shy Dragons (n-queens) live in `games/`, and `shared/` holds their common code, including the breadth-first search. Shy Dragons keeps its depth-first search in its own `logic/`: it crosses things out and backtracks rather than looking for a shortest route, so the shared search wasn't bent to fit it. Written 2026-11-23, simplified 2026-11-27, brought up to date 2026-11-27.
 
-This repo holds small browser games that teach children computer-science ideas. River Crossing (农夫过河) is the first, Golden Acorn (金橡子, the take-away game against a robot) the second and Turtle Tower (乌龟搬家, the Tower of Hanoi) the third (see [next-game-options.md](next-game-options.md)). This document says where things go and how to get there.
+This repo holds small browser games that teach children computer-science ideas. River Crossing (农夫过河) is the first, Golden Acorn (金橡子, the take-away game against a robot) the second, Turtle Tower (乌龟搬家, the Tower of Hanoi) the third and Shy Dragons (害羞的小龙, the N-queens puzzle) the fourth (see [next-game-options.md](next-game-options.md)). This document says where things go and how to get there.
 
 The guiding rule: **one package, plain folders.** No npm workspaces, no per-game `package.json`, no internal packages. Add structure only when a real game needs it.
 
@@ -31,7 +31,8 @@ algorithms-for-kids/
 │  │  ├─ tests/
 │  │  └─ docs/           this game's brief and mock
 │  ├─ take-away/         same shape
-│  └─ tower-of-hanoi/    same shape
+│  ├─ tower-of-hanoi/    same shape
+│  └─ n-queens/          same shape
 │
 ├─ shared/               code that two or more games actually use
 │  ├─ search.ts          breadth-first search (River Crossing, Tower of Hanoi)
@@ -46,7 +47,8 @@ algorithms-for-kids/
 │  ├─ 404.html           shown by the web host for a wrong address
 │  ├─ river-crossing/index.html
 │  ├─ take-away/index.html
-│  └─ tower-of-hanoi/index.html
+│  ├─ tower-of-hanoi/index.html
+│  └─ n-queens/index.html
 │
 └─ docs/                 repo-wide docs only: this file, next-game-options.md
 ```
