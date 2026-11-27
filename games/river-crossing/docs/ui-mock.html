@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>River Crossing UI mock</title>
+<style>
+:root {
+  --bg: #F4F7FA; --card: #FFFFFF; --ink: #22324A; --muted: #5B6B80; --line: #D9E1EA; --accent: #22324A; --accent-ink: #FFFFFF;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141B24; --card: #1D2733; --ink: #E6EDF5; --muted: #9AAABD; --line: #2E3B4B; --accent: #E6EDF5; --accent-ink: #141B24; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 36px 0 12px; }
+p.lead { margin: 0 0 16px; color: var(--muted); max-width: 70ch; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; position: sticky; top: 0; z-index: 2; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.controls label, .controls .group-label { color: var(--muted); font-size: 14px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-left: 6px; }
+.seg button { font: inherit; font-size: 14px; padding: 4px 12px; border: 0; background: var(--card); color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+select { font: inherit; font-size: 14px; margin-left: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 20px; }
+figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+figcaption { margin-top: 8px; font-size: 14px; }
+figcaption b { font-weight: 600; }
+figcaption span { color: var(--muted); }
+.frame { position: relative; overflow: hidden; border-radius: 6px; margin: 0 auto; }
+.frame > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.art { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.art figure { padding: 8px; text-align: center; }
+.art img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #EAF6FB; border-radius: 6px; }
+.art figcaption { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+<h1>River Crossing · 农夫过河: UI mock</h1>
+<p class="lead">The approved mock this game was built from: nine screens and the fifteen drawings they use. The buttons do nothing. The screens are reference for what goes where, what it says and which colours; they were drawn before the game existed, so the game itself is the source of truth for exact positions.</p>
+
+<div class="controls">
+  <span class="group-label">Language<span class="seg" id="lang">
+    <button type="button" data-lang="default" aria-pressed="true">Each screen's own</button><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="zh" aria-pressed="false">中文</button>
+  </span></span>
+  <label>Win screen crossings<select id="crossings"><option>7</option><option selected>9</option><option>11</option><option>13</option><option>15</option></select></label>
+</div>
+
+<h2>Screens</h2>
+<div class="grid" id="screens"></div>
+
+<h2>Drawings</h2>
+<p class="lead">Characters are drawn in a 200×200 box with their feet near the bottom edge. The backdrops are 1024×768 (tablet and landscape) and 390×844 (phone held upright).</p>
+<div class="art" id="art"></div>
+</main>
+
+<template id="screen-Main">
+<div style="position: relative; width: 1024px; height: 768px; overflow: hidden; background: #C9ECF8; color: #22324A; font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<img src="../art/bg-land.svg" alt="" style="position: absolute; left: 0; top: 0; width: 1024px; height: 768px; display: block">
+
+<img src="../art/wolf.svg" alt="" style="position: absolute; left: 876px; top: 342px; width: 128px; height: 128px; opacity: 0.28; transform: scaleX(-1)">
+<img src="../art/sheep.svg" alt="" style="position: absolute; left: 736px; top: 362px; width: 128px; height: 128px; opacity: 0.28; transform: scaleX(-1)">
+<img src="../art/cabbage.svg" alt="" style="position: absolute; left: 816px; top: 516px; width: 112px; height: 112px; opacity: 0.28">
+
+<button type="button" aria-label="{{t.wolf}}" style="position: absolute; left: 20px; top: 342px; width: 128px; height: 128px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/wolf.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+<button type="button" aria-label="{{t.sheep}}" style="position: absolute; left: 160px; top: 362px; width: 128px; height: 128px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/sheep.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+<button type="button" aria-label="{{t.cabbage}}" style="position: absolute; left: 96px; top: 516px; width: 112px; height: 112px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/cabbage.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+
+<div aria-hidden="true" style="position: absolute; left: 302px; top: 613px; width: 240px; height: 14px; border-radius: 7px; background: #A8602C"></div>
+<img src="../art/farmer.svg" alt="{{t.farmer}}" style="position: absolute; left: 286px; top: 514px; width: 140px; height: 140px">
+<button type="button" aria-label="{{t.boat}}" style="position: absolute; left: 290px; top: 604px; width: 264px; height: 106px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/boat.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+
+<button type="button" aria-label="{{t.goLabel}}" style="position: absolute; left: 574px; top: 606px; width: 100px; height: 100px; padding: 0; border: 0; border-radius: 50%; background: #FFC83D; color: #22324A; box-shadow: 0 7px 0 #D4941A; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: inherit; font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer">
+<svg aria-hidden="true" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+<span>{{t.go}}</span>
+</button>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 16px; display: flex; align-items: flex-start; gap: 16px">
+<div style="flex: 1 1 0; display: flex; gap: 12px">
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+<span>{{t.undo}}</span>
+</button>
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+<span>{{t.restart}}</span>
+</button>
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.500.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+<span>{{t.hint}}</span>
+</button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; height: 64px; box-sizing: border-box; padding: 0 24px 0 18px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#22324A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h18l-2.200 4.200a1.5 1.5 0 0 1-1.300.8H6.500a1.5 1.5 0 0 1-1.300-.8L3 15z"></path><path d="M12 15V3"></path><path d="M12 4l6 8h-6"></path></svg>
+<span style="font-size: 16px; font-weight: 700; color: #44566C">{{t.crossings}}</span>
+<span style="font-size: 34px; font-weight: 800; line-height: 1">0</span>
+</div>
+<div style="flex: 1 1 0; display: flex; justify-content: flex-end; gap: 12px">
+<div role="group" aria-label="{{t.lang}}" style="display: flex; gap: 4px; height: 64px; box-sizing: border-box; padding: 6px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<button type="button" aria-pressed="{{zhOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{zh.bg}}; color: {{zh.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">中文</button>
+<button type="button" aria-pressed="{{enOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{en.bg}}; color: {{en.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">EN</button>
+</div>
+<button type="button" aria-label="{{t.sound}}" style="width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.540 8.460a5 5 0 0 1 0 7.070"></path><path d="M19.070 4.930a10 10 0 0 1 0 14.140"></path></svg>
+</button>
+</div>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; top: 108px; display: flex; justify-content: center">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 26px 10px 18px; border-radius: 28px; background: #22324A; color: #FFFFFF">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 14a8 8 0 0 1-8 8"></path><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"></path><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"></path><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"></path><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path></svg>
+<p style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25">{{t.intro}}</p>
+</div>
+</div>
+</div>
+</template>
+
+<template id="screen-Boarding">
+<div style="position: relative; width: 1024px; height: 768px; overflow: hidden; background: #C9ECF8; color: #22324A; font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<img src="../art/bg-land.svg" alt="" style="position: absolute; left: 0; top: 0; width: 1024px; height: 768px; display: block">
+
+<img src="../art/wolf.svg" alt="" style="position: absolute; left: 876px; top: 342px; width: 128px; height: 128px; opacity: 0.28; transform: scaleX(-1)">
+<img src="../art/sheep.svg" alt="" style="position: absolute; left: 736px; top: 362px; width: 128px; height: 128px; opacity: 0.28; transform: scaleX(-1)">
+<img src="../art/cabbage.svg" alt="" style="position: absolute; left: 816px; top: 516px; width: 112px; height: 112px; opacity: 0.28">
+
+<button type="button" aria-label="{{t.wolf}}" style="position: absolute; left: 20px; top: 342px; width: 128px; height: 128px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/wolf.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+<button type="button" aria-label="{{t.cabbage}}" style="position: absolute; left: 96px; top: 516px; width: 112px; height: 112px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/cabbage.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+
+<div aria-hidden="true" style="position: absolute; left: 302px; top: 613px; width: 240px; height: 14px; border-radius: 7px; background: #A8602C"></div>
+<img src="../art/farmer.svg" alt="{{t.farmer}}" style="position: absolute; left: 286px; top: 514px; width: 140px; height: 140px">
+<button type="button" aria-label="{{t.sheepOut}}" style="position: absolute; left: 414px; top: 526px; width: 128px; height: 128px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/sheep.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+<button type="button" aria-label="{{t.boat}}" style="position: absolute; left: 290px; top: 604px; width: 264px; height: 106px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/boat.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+
+<div aria-hidden="true" style="position: absolute; left: 558px; top: 590px; width: 132px; height: 132px; border-radius: 50%; background: rgba(255,255,255,0.55)"></div>
+<button type="button" aria-label="{{t.goLabel}}" style="position: absolute; left: 574px; top: 606px; width: 100px; height: 100px; padding: 0; border: 0; border-radius: 50%; background: #FFC83D; color: #22324A; box-shadow: 0 7px 0 #D4941A; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: inherit; font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer">
+<svg aria-hidden="true" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+<span>{{t.go}}</span>
+</button>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 16px; display: flex; align-items: flex-start; gap: 16px">
+<div style="flex: 1 1 0; display: flex; gap: 12px">
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+<span>{{t.undo}}</span>
+</button>
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+<span>{{t.restart}}</span>
+</button>
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5 .7 .7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+<span>{{t.hint}}</span>
+</button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; height: 64px; box-sizing: border-box; padding: 0 24px 0 18px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#22324A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h18l-2.2 4.2a1.5 1.5 0 0 1-1.3 .8H6.5a1.5 1.5 0 0 1-1.3-.8L3 15z"></path><path d="M12 15V3"></path><path d="M12 4l6 8h-6"></path></svg>
+<span style="font-size: 16px; font-weight: 700; color: #44566C">{{t.crossings}}</span>
+<span style="font-size: 34px; font-weight: 800; line-height: 1">0</span>
+</div>
+<div style="flex: 1 1 0; display: flex; justify-content: flex-end; gap: 12px">
+<div role="group" aria-label="{{t.lang}}" style="display: flex; gap: 4px; height: 64px; box-sizing: border-box; padding: 6px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<button type="button" aria-pressed="{{zhOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{zh.bg}}; color: {{zh.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">中文</button>
+<button type="button" aria-pressed="{{enOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{en.bg}}; color: {{en.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">EN</button>
+</div>
+<button type="button" aria-label="{{t.sound}}" style="width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+</button>
+</div>
+</div>
+</div>
+</template>
+
+<template id="screen-UhOh">
+<div style="position: relative; width: 1024px; height: 768px; overflow: hidden; background: #C9ECF8; color: #22324A; font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<img src="../art/bg-land.svg" alt="" style="position: absolute; left: 0; top: 0; width: 1024px; height: 768px; display: block">
+
+<div aria-hidden="true" style="position: absolute; left: 6px; top: 326px; width: 296px; height: 180px; box-sizing: border-box; border: 5px dashed #FFFFFF; border-radius: 90px; background: rgba(255,255,255,0.2)"></div>
+<img src="../art/wolf-cheeky.svg" alt="{{t.wolf}}" style="position: absolute; left: 20px; top: 342px; width: 128px; height: 128px">
+<img src="../art/sheep-worried.svg" alt="{{t.sheep}}" style="position: absolute; left: 160px; top: 362px; width: 128px; height: 128px">
+<div aria-hidden="true" style="position: absolute; left: 264px; top: 304px; width: 52px; height: 52px; box-sizing: border-box; border: 4px solid #FFFFFF; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; line-height: 1">!</div>
+
+<div aria-hidden="true" style="position: absolute; left: 482px; top: 613px; width: 240px; height: 14px; border-radius: 7px; background: #A8602C"></div>
+<img src="../art/farmer.svg" alt="{{t.farmer}}" style="position: absolute; left: 466px; top: 514px; width: 140px; height: 140px">
+<img src="../art/cabbage.svg" alt="{{t.cabbage}}" style="position: absolute; left: 602px; top: 534px; width: 112px; height: 112px">
+<img src="../art/boat.svg" alt="{{t.boat}}" style="position: absolute; left: 470px; top: 604px; width: 264px; height: 106px">
+
+<div style="position: absolute; left: 20px; right: 20px; top: 16px; display: flex; align-items: flex-start; gap: 16px">
+<div style="flex: 1 1 0; display: flex; gap: 12px">
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+<span>{{t.undo}}</span>
+</button>
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+<span>{{t.restart}}</span>
+</button>
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5 .7 .7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+<span>{{t.hint}}</span>
+</button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; height: 64px; box-sizing: border-box; padding: 0 24px 0 18px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#22324A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h18l-2.2 4.2a1.5 1.5 0 0 1-1.3 .8H6.5a1.5 1.5 0 0 1-1.3-.8L3 15z"></path><path d="M12 15V3"></path><path d="M12 4l6 8h-6"></path></svg>
+<span style="font-size: 16px; font-weight: 700; color: #44566C">{{t.crossings}}</span>
+<span style="font-size: 34px; font-weight: 800; line-height: 1">0</span>
+</div>
+<div style="flex: 1 1 0; display: flex; justify-content: flex-end; gap: 12px">
+<div role="group" aria-label="{{t.lang}}" style="display: flex; gap: 4px; height: 64px; box-sizing: border-box; padding: 6px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<button type="button" aria-pressed="{{zhOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{zh.bg}}; color: {{zh.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">中文</button>
+<button type="button" aria-pressed="{{enOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{en.bg}}; color: {{en.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">EN</button>
+</div>
+<button type="button" aria-label="{{t.sound}}" style="width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+</button>
+</div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 316px; top: 392px; width: 30px; height: 30px; border-radius: 6px; background: #FFFFFF; transform: rotate(45deg)"></div>
+<div role="alert" style="position: absolute; left: 330px; top: 116px; width: 396px; box-sizing: border-box; padding: 22px 24px 26px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 6px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 42px; height: 42px; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; line-height: 1">!</span>
+<h2 style="margin: 0; font-size: 34px; font-weight: 800; line-height: 1.1">{{t.uhoh}}</h2>
+</div>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 22px; background: #8FD46A">
+<img src="../art/wolf-cheeky.svg" alt="" style="width: 84px; height: 84px">
+<img src="../art/sheep-worried.svg" alt="" style="width: 84px; height: 84px">
+<span style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 15px; font-weight: 800; line-height: 1; color: #22324A"><span style="position: relative; width: 62px; height: 62px; box-sizing: border-box; border: 4px dashed #FFFFFF; border-radius: 50%; display: flex; align-items: center; justify-content: center"><img src="../art/farmer.svg" alt="" style="width: 50px; height: 50px; opacity: 0.45"><span style="position: absolute; left: 2px; right: 2px; top: 50%; height: 5px; margin-top: -3px; border-radius: 3px; background: #D9480F; transform: rotate(-40deg)"></span></span><span>{{t.away}}</span></span>
+</div>
+<p style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3; text-wrap: balance">{{t.why}}</p>
+<button type="button" style="height: 64px; padding: 0 30px 0 24px; border: 0; border-radius: 32px; background: #FFC83D; color: #22324A; box-shadow: 0 6px 0 #D4941A; display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 22px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+<span>{{t.tryAgain}}</span>
+</button>
+</div>
+</div>
+</template>
+
+<template id="screen-Hint1">
+<div style="position: relative; width: 1024px; height: 768px; overflow: hidden; background: #C9ECF8; color: #22324A; font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<img src="../art/bg-land.svg" alt="" style="position: absolute; left: 0; top: 0; width: 1024px; height: 768px; display: block">
+
+<button type="button" aria-label="{{t.cabbage}}" style="position: absolute; left: 96px; top: 516px; width: 112px; height: 112px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/cabbage.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+<button type="button" aria-label="{{t.wolf}}" style="position: absolute; left: 876px; top: 342px; width: 128px; height: 128px; padding: 0; border: 0; background: none; cursor: pointer; transform: scaleX(-1)"><img src="../art/wolf.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+<button type="button" aria-label="{{t.sheep}}" style="position: absolute; left: 736px; top: 362px; width: 128px; height: 128px; padding: 0; border: 0; background: none; cursor: pointer; transform: scaleX(-1)"><img src="../art/sheep.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+
+<div aria-hidden="true" style="position: absolute; left: 482px; top: 613px; width: 240px; height: 14px; border-radius: 7px; background: #A8602C"></div>
+<img src="../art/farmer.svg" alt="{{t.farmer}}" style="position: absolute; left: 466px; top: 514px; width: 140px; height: 140px">
+<button type="button" aria-label="{{t.boat}}" style="position: absolute; left: 470px; top: 604px; width: 264px; height: 106px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/boat.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+
+<button type="button" aria-label="{{t.goLabel}}" style="position: absolute; left: 350px; top: 606px; width: 100px; height: 100px; padding: 0; border: 0; border-radius: 50%; background: #FFC83D; color: #22324A; box-shadow: 0 7px 0 #D4941A; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: inherit; font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer">
+<svg aria-hidden="true" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+<span>{{t.go}}</span>
+</button>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 16px; display: flex; align-items: flex-start; gap: 16px">
+<div style="flex: 1 1 0; display: flex; gap: 12px">
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+<span>{{t.undo}}</span>
+</button>
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+<span>{{t.restart}}</span>
+</button>
+<button type="button" aria-expanded="true" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFC83D; color: #22324A; box-shadow: 0 5px 0 #D4941A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5 .7 .7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+<span>{{t.hint}}</span>
+</button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; height: 64px; box-sizing: border-box; padding: 0 24px 0 18px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#22324A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h18l-2.2 4.2a1.5 1.5 0 0 1-1.3 .8H6.5a1.5 1.5 0 0 1-1.3-.8L3 15z"></path><path d="M12 15V3"></path><path d="M12 4l6 8h-6"></path></svg>
+<span style="font-size: 16px; font-weight: 700; color: #44566C">{{t.crossings}}</span>
+<span style="font-size: 34px; font-weight: 800; line-height: 1">3</span>
+</div>
+<div style="flex: 1 1 0; display: flex; justify-content: flex-end; gap: 12px">
+<div role="group" aria-label="{{t.lang}}" style="display: flex; gap: 4px; height: 64px; box-sizing: border-box; padding: 6px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<button type="button" aria-pressed="{{zhOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{zh.bg}}; color: {{zh.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">中文</button>
+<button type="button" aria-pressed="{{enOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{en.bg}}; color: {{en.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">EN</button>
+</div>
+<button type="button" aria-label="{{t.sound}}" style="width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+</button>
+</div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 220px; top: 104px; width: 28px; height: 28px; border-radius: 6px; background: #FFFFFF; transform: rotate(45deg)"></div>
+<div role="status" style="position: absolute; left: 20px; top: 114px; width: 476px; box-sizing: border-box; padding: 20px 22px 24px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 6px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span aria-hidden="true" style="flex: none; width: 52px; height: 52px; border-radius: 50%; background: #FFC83D; color: #22324A; display: flex; align-items: center; justify-content: center">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5 .7 .7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+</span>
+<p style="margin: 0; font-size: 26px; font-weight: 800; line-height: 1.25; text-wrap: balance">{{t.question}}</p>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 20px; background: #8FD46A; font-size: 30px; font-weight: 900; color: #22324A; line-height: 1">
+<img src="../art/wolf.svg" alt="" style="width: 60px; height: 60px">
+<span>?</span>
+<img src="../art/sheep.svg" alt="" style="width: 60px; height: 60px">
+<span>?</span>
+<img src="../art/cabbage.svg" alt="" style="width: 60px; height: 60px">
+</div>
+<button type="button" style="flex: none; height: 56px; padding: 0 20px; border: 0; border-radius: 28px; background: #E4EFF6; color: #22324A; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex; align-items: center; gap: 8px; font-family: inherit; font-size: 20px; font-weight: 800; cursor: pointer">
+<span>{{t.showMe}}</span>
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+</button>
+</div>
+</div>
+</div>
+</template>
+
+<template id="screen-Hint2">
+<div style="position: relative; width: 1024px; height: 768px; overflow: hidden; background: #C9ECF8; color: #22324A; font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<img src="../art/bg-land.svg" alt="" style="position: absolute; left: 0; top: 0; width: 1024px; height: 768px; display: block">
+
+<button type="button" aria-label="{{t.cabbage}}" style="position: absolute; left: 96px; top: 516px; width: 112px; height: 112px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/cabbage.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+<button type="button" aria-label="{{t.wolf}}" style="position: absolute; left: 876px; top: 342px; width: 128px; height: 128px; padding: 0; border: 0; background: none; cursor: pointer; transform: scaleX(-1)"><img src="../art/wolf.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+
+<div aria-hidden="true" style="position: absolute; left: 704px; top: 330px; width: 192px; height: 192px; box-sizing: border-box; border: 4px dashed #FFFFFF; border-radius: 50%"></div>
+<div aria-hidden="true" style="position: absolute; left: 722px; top: 348px; width: 156px; height: 156px; box-sizing: border-box; border: 6px solid #FFFFFF; border-radius: 50%; background: rgba(255,255,255,0.35); box-shadow: 0 0 0 5px #FFC83D"></div>
+<button type="button" aria-label="{{t.sheepHint}}" style="position: absolute; left: 736px; top: 362px; width: 128px; height: 128px; padding: 0; border: 0; background: none; cursor: pointer; transform: scaleX(-1)"><img src="../art/sheep.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+<div aria-hidden="true" style="position: absolute; left: 772px; top: 262px; width: 56px; height: 56px; border-radius: 50%; background: #FFC83D; color: #22324A; box-shadow: 0 5px 0 #D4941A; display: flex; align-items: center; justify-content: center">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
+</div>
+
+<svg aria-hidden="true" width="170" height="110" viewBox="0 0 170 110" style="position: absolute; left: 640px; top: 474px; width: 170px; height: 110px; overflow: visible; fill: none; stroke: #FFFFFF; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round"><path d="M150 22 C146 70 100 96 44 94" stroke-dasharray="1 14"></path><path d="M58 80 L40 94 L60 106"></path></svg>
+<div aria-hidden="true" style="position: absolute; left: 604px; top: 538px; width: 108px; height: 86px; box-sizing: border-box; border: 4px dashed #FFFFFF; border-radius: 50%; background: rgba(255,255,255,0.3)"></div>
+
+<div aria-hidden="true" style="position: absolute; left: 482px; top: 613px; width: 240px; height: 14px; border-radius: 7px; background: #A8602C"></div>
+<img src="../art/farmer.svg" alt="{{t.farmer}}" style="position: absolute; left: 466px; top: 514px; width: 140px; height: 140px">
+<button type="button" aria-label="{{t.boat}}" style="position: absolute; left: 470px; top: 604px; width: 264px; height: 106px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/boat.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+
+<button type="button" aria-label="{{t.goLabel}}" style="position: absolute; left: 350px; top: 606px; width: 100px; height: 100px; padding: 0; border: 0; border-radius: 50%; background: #FFC83D; color: #22324A; box-shadow: 0 7px 0 #D4941A; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: inherit; font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer">
+<svg aria-hidden="true" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+<span>{{t.go}}</span>
+</button>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 16px; display: flex; align-items: flex-start; gap: 16px">
+<div style="flex: 1 1 0; display: flex; gap: 12px">
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+<span>{{t.undo}}</span>
+</button>
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+<span>{{t.restart}}</span>
+</button>
+<button type="button" aria-expanded="true" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFC83D; color: #22324A; box-shadow: 0 5px 0 #D4941A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5 .7 .7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+<span>{{t.hint}}</span>
+</button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; height: 64px; box-sizing: border-box; padding: 0 24px 0 18px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#22324A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h18l-2.2 4.2a1.5 1.5 0 0 1-1.3 .8H6.5a1.5 1.5 0 0 1-1.3-.8L3 15z"></path><path d="M12 15V3"></path><path d="M12 4l6 8h-6"></path></svg>
+<span style="font-size: 16px; font-weight: 700; color: #44566C">{{t.crossings}}</span>
+<span style="font-size: 34px; font-weight: 800; line-height: 1">3</span>
+</div>
+<div style="flex: 1 1 0; display: flex; justify-content: flex-end; gap: 12px">
+<div role="group" aria-label="{{t.lang}}" style="display: flex; gap: 4px; height: 64px; box-sizing: border-box; padding: 6px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<button type="button" aria-pressed="{{zhOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{zh.bg}}; color: {{zh.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">中文</button>
+<button type="button" aria-pressed="{{enOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{en.bg}}; color: {{en.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">EN</button>
+</div>
+<button type="button" aria-label="{{t.sound}}" style="width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+</button>
+</div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 220px; top: 104px; width: 28px; height: 28px; border-radius: 6px; background: #FFFFFF; transform: rotate(45deg)"></div>
+<div role="status" style="position: absolute; left: 20px; top: 114px; box-sizing: border-box; padding: 12px 26px 12px 12px; border-radius: 38px; background: #FFFFFF; box-shadow: 0 6px 0 rgba(34,50,74,0.22); display: flex; align-items: center; gap: 14px">
+<span aria-hidden="true" style="flex: none; width: 52px; height: 52px; border-radius: 50%; background: #FFC83D; color: #22324A; display: flex; align-items: center; justify-content: center">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5 .7 .7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+</span>
+<p style="margin: 0; font-size: 26px; font-weight: 800; line-height: 1.25; white-space: nowrap">{{t.tryThis}}</p>
+</div>
+</div>
+</template>
+
+<template id="screen-Win">
+<div style="position: relative; width: 1024px; height: 768px; overflow: hidden; background: #C9ECF8; color: #22324A; font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<img src="../art/bg-land.svg" alt="" style="position: absolute; left: 0; top: 0; width: 1024px; height: 768px; display: block">
+
+<img src="../art/wolf-happy.svg" alt="{{t.wolf}}" style="position: absolute; left: 876px; top: 342px; width: 128px; height: 128px; transform: scaleX(-1)">
+<img src="../art/sheep-happy.svg" alt="{{t.sheep}}" style="position: absolute; left: 736px; top: 362px; width: 128px; height: 128px; transform: scaleX(-1)">
+<img src="../art/cabbage-happy.svg" alt="{{t.cabbage}}" style="position: absolute; left: 816px; top: 516px; width: 112px; height: 112px">
+
+<div aria-hidden="true" style="position: absolute; left: 482px; top: 613px; width: 240px; height: 14px; border-radius: 7px; background: #A8602C"></div>
+<img src="../art/farmer-cheer.svg" alt="{{t.farmer}}" style="position: absolute; left: 466px; top: 514px; width: 140px; height: 140px">
+<img src="../art/boat.svg" alt="{{t.boat}}" style="position: absolute; left: 470px; top: 604px; width: 264px; height: 106px">
+
+<svg aria-hidden="true" width="1024" height="768" viewBox="0 0 1024 768" style="position: absolute; left: 0; top: 0; width: 1024px; height: 768px">
+<g fill="#FFC83D">
+<rect x="96" y="150" width="18" height="10" rx="2" transform="rotate(24 105 155)"></rect>
+<rect x="232" y="246" width="18" height="10" rx="2" transform="rotate(-36 241 251)"></rect>
+<rect x="742" y="196" width="18" height="10" rx="2" transform="rotate(50 751 201)"></rect>
+<rect x="150" y="470" width="18" height="10" rx="2" transform="rotate(-18 159 475)"></rect>
+<rect x="936" y="290" width="18" height="10" rx="2" transform="rotate(30 945 295)"></rect>
+<circle cx="560" cy="110" r="7"></circle>
+<circle cx="60" cy="380" r="7"></circle>
+</g>
+<g fill="#F0705A">
+<rect x="180" y="190" width="18" height="10" rx="2" transform="rotate(-50 189 195)"></rect>
+<rect x="800" y="130" width="18" height="10" rx="2" transform="rotate(16 809 135)"></rect>
+<rect x="216" y="560" width="18" height="10" rx="2" transform="rotate(40 225 565)"></rect>
+<rect x="716" y="300" width="18" height="10" rx="2" transform="rotate(-24 725 305)"></rect>
+<circle cx="130" cy="300" r="7"></circle>
+<circle cx="890" cy="210" r="7"></circle>
+<circle cx="440" cy="104" r="6"></circle>
+</g>
+<g fill="#3E7CC9">
+<rect x="50" y="230" width="18" height="10" rx="2" transform="rotate(60 59 235)"></rect>
+<rect x="200" y="380" width="18" height="10" rx="2" transform="rotate(12 209 385)"></rect>
+<rect x="660" y="120" width="18" height="10" rx="2" transform="rotate(-40 669 125)"></rect>
+<rect x="980" y="400" width="18" height="10" rx="2" transform="rotate(-10 989 405)"></rect>
+<circle cx="250" cy="130" r="7"></circle>
+<circle cx="110" cy="560" r="6"></circle>
+</g>
+<g fill="#FFFFFF">
+<rect x="130" y="210" width="18" height="10" rx="2" transform="rotate(-12 139 215)"></rect>
+<rect x="60" y="500" width="18" height="10" rx="2" transform="rotate(34 69 505)"></rect>
+<rect x="720" y="250" width="18" height="10" rx="2" transform="rotate(70 729 255)"></rect>
+<rect x="846" y="320" width="18" height="10" rx="2" transform="rotate(-30 855 325)"></rect>
+<circle cx="210" cy="320" r="6"></circle>
+<circle cx="972" cy="216" r="6"></circle>
+</g>
+<g fill="#F4A6AE">
+<rect x="20" y="320" width="18" height="10" rx="2" transform="rotate(-44 29 325)"></rect>
+<rect x="176" y="640" width="18" height="10" rx="2" transform="rotate(20 185 645)"></rect>
+<rect x="760" y="150" width="18" height="10" rx="2" transform="rotate(-8 769 155)"></rect>
+<circle cx="236" cy="460" r="7"></circle>
+<circle cx="720" cy="350" r="6"></circle>
+</g>
+</svg>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 16px; display: flex; align-items: flex-start; gap: 16px">
+<div style="flex: 1 1 0; display: flex; gap: 12px">
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+<span>{{t.undo}}</span>
+</button>
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+<span>{{t.restart}}</span>
+</button>
+<button type="button" style="width: 76px; height: 76px; padding: 0; border: 0; border-radius: 22px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5 .7 .7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+<span>{{t.hint}}</span>
+</button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; height: 64px; box-sizing: border-box; padding: 0 24px 0 18px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#22324A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h18l-2.2 4.2a1.5 1.5 0 0 1-1.3 .8H6.5a1.5 1.5 0 0 1-1.3-.8L3 15z"></path><path d="M12 15V3"></path><path d="M12 4l6 8h-6"></path></svg>
+<span style="font-size: 16px; font-weight: 700; color: #44566C">{{t.crossings}}</span>
+<span style="font-size: 34px; font-weight: 800; line-height: 1">{{n}}</span>
+</div>
+<div style="flex: 1 1 0; display: flex; justify-content: flex-end; gap: 12px">
+<div role="group" aria-label="{{t.lang}}" style="display: flex; gap: 4px; height: 64px; box-sizing: border-box; padding: 6px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22)">
+<button type="button" aria-pressed="{{zhOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{zh.bg}}; color: {{zh.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">中文</button>
+<button type="button" aria-pressed="{{enOn}}" style="min-width: 64px; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: {{en.bg}}; color: {{en.fg}}; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer">EN</button>
+</div>
+<button type="button" aria-label="{{t.sound}}" style="width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+</button>
+</div>
+</div>
+
+<div role="status" style="position: absolute; left: 262px; top: 126px; width: 440px; box-sizing: border-box; padding: 24px 28px 30px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 7px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; text-align: center">
+<div role="img" aria-label="{{starsLabel}}" style="display: flex; align-items: flex-end; gap: 6px">
+<svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="{{s1.fill}}" stroke="{{s1.stroke}}" stroke-width="1.6" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"></polygon></svg>
+<svg aria-hidden="true" width="80" height="80" viewBox="0 0 24 24" fill="{{s2.fill}}" stroke="{{s2.stroke}}" stroke-width="1.6" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"></polygon></svg>
+<svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="{{s3.fill}}" stroke="{{s3.stroke}}" stroke-width="1.6" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"></polygon></svg>
+</div>
+<h2 style="margin: 8px 0 0; font-size: 42px; font-weight: 800; line-height: 1.15">{{t.youDidIt}}</h2>
+<p style="margin: 6px 0 0; font-size: 24px; font-weight: 700; line-height: 1.2; display: flex; align-items: baseline; gap: 8px"><span>{{t.countPre}}</span><b style="font-size: 44px; font-weight: 800; line-height: 1">{{n}}</b><span>{{t.countPost}}</span></p>
+<p style="margin: 6px 0 0; font-size: 22px; font-weight: 700; line-height: 1.3; color: #44566C">{{msg}}</p>
+<div style="margin-top: 20px; display: flex; gap: 14px">
+<button type="button" style="height: 64px; padding: 0 26px 0 20px; border: 0; border-radius: 32px; background: #FFC83D; color: #22324A; box-shadow: 0 6px 0 #D4941A; display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 21px; font-weight: 800; white-space: nowrap; cursor: pointer">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+<span>{{t.playAgain}}</span>
+</button>
+<button type="button" style="height: 64px; padding: 0 26px 0 20px; border: 0; border-radius: 32px; background: #E4EFF6; color: #22324A; box-shadow: 0 6px 0 rgba(34,50,74,0.22); display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 21px; font-weight: 800; white-space: nowrap; cursor: pointer">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"></circle><circle cx="19" cy="5" r="2.5"></circle><circle cx="19" cy="19" r="2.5"></circle><path d="M7.3 10.9 16.7 6.1"></path><path d="M7.3 13.1 16.7 17.9"></path></svg>
+<span>{{t.seeMap}}</span>
+</button>
+</div>
+</div>
+</div>
+</template>
+
+<template id="screen-Map">
+<div style="position: relative; width: 1024px; height: 768px; overflow: hidden; background: #EAF6FB; color: #22324A; font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+
+<svg role="img" aria-label="From Start to the dead end where the farmer crosses alone" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 142px; top: 368px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #7F95A8; stroke-width: 4; stroke-dasharray: 1 8; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg role="img" aria-label="From Start to the dead end where the cabbage goes first" width="8" height="96" viewBox="0 0 8 96" preserveAspectRatio="none" style="position: absolute; left: 228px; top: 244px; width: 8px; height: 96px; overflow: visible; fill: none; stroke: #7F95A8; stroke-width: 4; stroke-dasharray: 1 8; stroke-linecap: round"><path d="M 4 0 L 4 96"></path></svg>
+<svg role="img" aria-label="From Start to the dead end where the wolf goes first" width="8" height="96" viewBox="0 0 8 96" preserveAspectRatio="none" style="position: absolute; left: 228px; top: 404px; width: 8px; height: 96px; overflow: visible; fill: none; stroke: #7F95A8; stroke-width: 4; stroke-dasharray: 1 8; stroke-linecap: round"><path d="M 4 0 L 4 96"></path></svg>
+<svg role="img" aria-label="From Wolf across to the dead end where the farmer rows back alone" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 422px; top: 208px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #7F95A8; stroke-width: 4; stroke-dasharray: 1 8; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg role="img" aria-label="From Cabbage across to the dead end where the farmer rows back alone" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 422px; top: 528px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #7F95A8; stroke-width: 4; stroke-dasharray: 1 8; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg role="img" aria-label="From Sheep back, wolf over, to the dead end where the farmer crosses alone" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 702px; top: 208px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #7F95A8; stroke-width: 4; stroke-dasharray: 1 8; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg role="img" aria-label="From Sheep back, cabbage over, to the dead end where the farmer crosses alone" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 702px; top: 528px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #7F95A8; stroke-width: 4; stroke-dasharray: 1 8; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+
+<svg role="img" aria-label="From Wolf across to Sheep back, wolf over" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 562px; top: 208px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #7F95A8; stroke-width: 4; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg role="img" aria-label="From Sheep back, wolf over, to Only the sheep left" width="8" height="96" viewBox="0 0 8 96" preserveAspectRatio="none" style="position: absolute; left: 648px; top: 244px; width: 8px; height: 96px; overflow: visible; fill: none; stroke: #7F95A8; stroke-width: 4; stroke-linecap: round"><path d="M 4 0 L 4 96"></path></svg>
+
+<svg role="img" aria-label="Step 1, from Start to Sheep across, on your path and the shortest path" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 282px; top: 361px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #D9480F; stroke-width: 6; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg aria-hidden="true" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 282px; top: 377px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #22324A; stroke-width: 4; stroke-dasharray: 6 7; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg role="img" aria-label="Step 2, from Sheep across to Farmer back, on your path and the shortest path" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 422px; top: 361px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #D9480F; stroke-width: 6; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg aria-hidden="true" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 422px; top: 377px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #22324A; stroke-width: 4; stroke-dasharray: 6 7; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg role="img" aria-label="Step 3, from Farmer back to Wolf across, on your path only" width="8" height="96" viewBox="0 0 8 96" preserveAspectRatio="none" style="position: absolute; left: 499px; top: 244px; width: 8px; height: 96px; overflow: visible; fill: none; stroke: #D9480F; stroke-width: 6; stroke-linecap: round"><path d="M 4 0 L 4 96"></path></svg>
+<svg role="img" aria-label="Step 4, from Wolf across back to Farmer back, on your path only" width="8" height="96" viewBox="0 0 8 96" preserveAspectRatio="none" style="position: absolute; left: 517px; top: 244px; width: 8px; height: 96px; overflow: visible; fill: none; stroke: #D9480F; stroke-width: 6; stroke-linecap: round"><path d="M 4 0 L 4 96"></path></svg>
+<svg role="img" aria-label="Step 5, from Farmer back to Cabbage across, on your path and the shortest path" width="8" height="96" viewBox="0 0 8 96" preserveAspectRatio="none" style="position: absolute; left: 501px; top: 404px; width: 8px; height: 96px; overflow: visible; fill: none; stroke: #D9480F; stroke-width: 6; stroke-linecap: round"><path d="M 4 0 L 4 96"></path></svg>
+<svg aria-hidden="true" width="8" height="96" viewBox="0 0 8 96" preserveAspectRatio="none" style="position: absolute; left: 517px; top: 404px; width: 8px; height: 96px; overflow: visible; fill: none; stroke: #22324A; stroke-width: 4; stroke-dasharray: 6 7; stroke-linecap: round"><path d="M 4 0 L 4 96"></path></svg>
+<svg role="img" aria-label="Step 6, from Cabbage across to Sheep back, cabbage over, on your path and the shortest path" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 562px; top: 521px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #D9480F; stroke-width: 6; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg aria-hidden="true" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 562px; top: 537px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #22324A; stroke-width: 4; stroke-dasharray: 6 7; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg role="img" aria-label="Step 7, from Sheep back, cabbage over, to Only the sheep left, on your path and the shortest path" width="8" height="96" viewBox="0 0 8 96" preserveAspectRatio="none" style="position: absolute; left: 641px; top: 404px; width: 8px; height: 96px; overflow: visible; fill: none; stroke: #D9480F; stroke-width: 6; stroke-linecap: round"><path d="M 4 0 L 4 96"></path></svg>
+<svg aria-hidden="true" width="8" height="96" viewBox="0 0 8 96" preserveAspectRatio="none" style="position: absolute; left: 657px; top: 404px; width: 8px; height: 96px; overflow: visible; fill: none; stroke: #22324A; stroke-width: 4; stroke-dasharray: 6 7; stroke-linecap: round"><path d="M 4 0 L 4 96"></path></svg>
+<svg role="img" aria-label="Step 8, from Only the sheep left to Farmer back for the sheep, on your path and the shortest path" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 702px; top: 361px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #D9480F; stroke-width: 6; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg aria-hidden="true" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 702px; top: 377px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #22324A; stroke-width: 4; stroke-dasharray: 6 7; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg role="img" aria-label="Step 9, from Farmer back for the sheep to Home, on your path and the shortest path" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 842px; top: 361px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #D9480F; stroke-width: 6; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg aria-hidden="true" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 842px; top: 377px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #22324A; stroke-width: 4; stroke-dasharray: 6 7; stroke-linecap: round"><path d="M 0 4 L 40 4"></path></svg>
+
+<div role="img" aria-label="Not safe. Left bank: wolf, sheep, cabbage. Right bank: farmer." style="position: absolute; left: 42px; top: 340px; width: 100px; height: 64px; box-sizing: border-box; border: 3px dashed #22324A; border-radius: 16px; overflow: hidden; background: #D5DDE3; display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><span style="grid-area: 1 / 2 / 3 / 3; box-sizing: border-box; border: 2px dashed #D9480F; border-radius: 10px; background: rgba(217,72,15,0.22)"></span><span style="grid-area: 2 / 1 / 3 / 3; box-sizing: border-box; border: 2px dashed #D9480F; border-radius: 10px; background: rgba(217,72,15,0.22)"></span><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #9FB3C2"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Start. Left bank: farmer, wolf, sheep, cabbage. Right bank: empty." style="position: absolute; left: 182px; top: 340px; width: 100px; height: 64px; box-sizing: border-box; border: 4px solid #D9480F; border-radius: 16px; overflow: hidden; background: #A5DD86; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #58B7E8"></span><span style="flex: 1 1 0"></span></div>
+
+<div role="img" aria-label="Not safe. Left bank: wolf, sheep. Right bank: farmer, cabbage." style="position: absolute; left: 182px; top: 180px; width: 100px; height: 64px; box-sizing: border-box; border: 3px dashed #22324A; border-radius: 16px; overflow: hidden; background: #D5DDE3; display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><span style="grid-area: 1 / 2 / 3 / 3; box-sizing: border-box; border: 2px dashed #D9480F; border-radius: 10px; background: rgba(217,72,15,0.22)"></span><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #9FB3C2"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Not safe. Left bank: sheep, cabbage. Right bank: farmer, wolf." style="position: absolute; left: 182px; top: 500px; width: 100px; height: 64px; box-sizing: border-box; border: 3px dashed #22324A; border-radius: 16px; overflow: hidden; background: #D5DDE3; display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><span style="grid-area: 2 / 1 / 3 / 3; box-sizing: border-box; border: 2px dashed #D9480F; border-radius: 10px; background: rgba(217,72,15,0.22)"></span><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #9FB3C2"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Sheep across. Left bank: wolf, cabbage. Right bank: farmer, sheep." style="position: absolute; left: 322px; top: 340px; width: 100px; height: 64px; box-sizing: border-box; border: 4px solid #D9480F; border-radius: 16px; overflow: hidden; background: #A5DD86; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #58B7E8"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Not safe. Left bank: farmer, cabbage. Right bank: wolf, sheep." style="position: absolute; left: 322px; top: 180px; width: 100px; height: 64px; box-sizing: border-box; border: 3px dashed #22324A; border-radius: 16px; overflow: hidden; background: #D5DDE3; display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #9FB3C2"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><span style="grid-area: 1 / 2 / 3 / 3; box-sizing: border-box; border: 2px dashed #D9480F; border-radius: 10px; background: rgba(217,72,15,0.22)"></span><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Not safe. Left bank: farmer, wolf. Right bank: sheep, cabbage." style="position: absolute; left: 322px; top: 500px; width: 100px; height: 64px; box-sizing: border-box; border: 3px dashed #22324A; border-radius: 16px; overflow: hidden; background: #D5DDE3; display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #9FB3C2"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><span style="grid-area: 2 / 1 / 3 / 3; box-sizing: border-box; border: 2px dashed #D9480F; border-radius: 10px; background: rgba(217,72,15,0.22)"></span><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Farmer back. Left bank: farmer, wolf, cabbage. Right bank: sheep." style="position: absolute; left: 462px; top: 340px; width: 100px; height: 64px; box-sizing: border-box; border: 4px solid #D9480F; border-radius: 16px; overflow: hidden; background: #A5DD86; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #58B7E8"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Wolf across. Left bank: cabbage. Right bank: farmer, wolf, sheep." style="position: absolute; left: 462px; top: 180px; width: 100px; height: 64px; box-sizing: border-box; border: 4px solid #D9480F; border-radius: 16px; overflow: hidden; background: #A5DD86; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #58B7E8"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Cabbage across. Left bank: wolf. Right bank: farmer, sheep, cabbage." style="position: absolute; left: 462px; top: 500px; width: 100px; height: 64px; box-sizing: border-box; border: 4px solid #D9480F; border-radius: 16px; overflow: hidden; background: #A5DD86; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #58B7E8"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Sheep back, wolf over. Left bank: farmer, sheep, cabbage. Right bank: wolf." style="position: absolute; left: 602px; top: 180px; width: 100px; height: 64px; box-sizing: border-box; border: 4px solid #FFFFFF; border-radius: 16px; overflow: hidden; background: #A5DD86; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #58B7E8"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Only the sheep left. Left bank: sheep. Right bank: farmer, wolf, cabbage." style="position: absolute; left: 602px; top: 340px; width: 100px; height: 64px; box-sizing: border-box; border: 4px solid #D9480F; border-radius: 16px; overflow: hidden; background: #A5DD86; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #58B7E8"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Sheep back, cabbage over. Left bank: farmer, wolf, sheep. Right bank: cabbage." style="position: absolute; left: 602px; top: 500px; width: 100px; height: 64px; box-sizing: border-box; border: 4px solid #D9480F; border-radius: 16px; overflow: hidden; background: #A5DD86; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #58B7E8"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Not safe. Left bank: sheep, cabbage. Right bank: farmer, wolf." style="position: absolute; left: 742px; top: 180px; width: 100px; height: 64px; box-sizing: border-box; border: 3px dashed #22324A; border-radius: 16px; overflow: hidden; background: #D5DDE3; display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><span style="grid-area: 2 / 1 / 3 / 3; box-sizing: border-box; border: 2px dashed #D9480F; border-radius: 10px; background: rgba(217,72,15,0.22)"></span><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #9FB3C2"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Farmer back for the sheep. Left bank: farmer, sheep. Right bank: wolf, cabbage." style="position: absolute; left: 742px; top: 340px; width: 100px; height: 64px; box-sizing: border-box; border: 4px solid #D9480F; border-radius: 16px; overflow: hidden; background: #A5DD86; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #58B7E8"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Not safe. Left bank: wolf, sheep. Right bank: farmer, cabbage." style="position: absolute; left: 742px; top: 500px; width: 100px; height: 64px; box-sizing: border-box; border: 3px dashed #22324A; border-radius: 16px; overflow: hidden; background: #D5DDE3; display: flex"><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><span style="grid-area: 1 / 2 / 3 / 3; box-sizing: border-box; border: 2px dashed #D9480F; border-radius: 10px; background: rgba(217,72,15,0.22)"></span><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span><span style="flex: none; width: 10px; background: #9FB3C2"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div role="img" aria-label="Home. Left bank: empty. Right bank: farmer, wolf, sheep, cabbage." style="position: absolute; left: 882px; top: 340px; width: 100px; height: 64px; box-sizing: border-box; border: 4px solid #D9480F; border-radius: 16px; overflow: hidden; background: #A5DD86; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex"><span style="flex: 1 1 0"></span><span style="flex: none; width: 10px; background: #58B7E8"></span><span style="flex: 1 1 0; display: grid; grid-template-columns: 20px 20px; grid-template-rows: 22px 22px; justify-content: center; align-content: center"><img src="../art/farmer.svg" alt="" style="grid-area: 1 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/wolf.svg" alt="" style="grid-area: 1 / 2; width: 20px; height: 20px; align-self: center"><img src="../art/cabbage.svg" alt="" style="grid-area: 2 / 1; width: 20px; height: 20px; align-self: center"><img src="../art/sheep.svg" alt="" style="grid-area: 2 / 2; width: 20px; height: 20px; align-self: center"></span></div>
+
+<div aria-hidden="true" style="position: absolute; left: 128px; top: 327px; width: 26px; height: 26px; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; line-height: 1">!</div>
+<div aria-hidden="true" style="position: absolute; left: 268px; top: 167px; width: 26px; height: 26px; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; line-height: 1">!</div>
+<div aria-hidden="true" style="position: absolute; left: 268px; top: 487px; width: 26px; height: 26px; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; line-height: 1">!</div>
+<div aria-hidden="true" style="position: absolute; left: 408px; top: 167px; width: 26px; height: 26px; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; line-height: 1">!</div>
+<div aria-hidden="true" style="position: absolute; left: 408px; top: 487px; width: 26px; height: 26px; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; line-height: 1">!</div>
+<div aria-hidden="true" style="position: absolute; left: 828px; top: 167px; width: 26px; height: 26px; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; line-height: 1">!</div>
+<div aria-hidden="true" style="position: absolute; left: 828px; top: 487px; width: 26px; height: 26px; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; line-height: 1">!</div>
+
+<div aria-hidden="true" style="position: absolute; left: 290px; top: 353px; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid #D9480F; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1">1</div>
+<div aria-hidden="true" style="position: absolute; left: 430px; top: 353px; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid #D9480F; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1">2</div>
+<div aria-hidden="true" style="position: absolute; left: 491px; top: 300px; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid #D9480F; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1">3</div>
+<div aria-hidden="true" style="position: absolute; left: 509px; top: 260px; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid #D9480F; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1">4</div>
+<div aria-hidden="true" style="position: absolute; left: 493px; top: 440px; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid #D9480F; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1">5</div>
+<div aria-hidden="true" style="position: absolute; left: 570px; top: 513px; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid #D9480F; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1">6</div>
+<div aria-hidden="true" style="position: absolute; left: 633px; top: 440px; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid #D9480F; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1">7</div>
+<div aria-hidden="true" style="position: absolute; left: 710px; top: 353px; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid #D9480F; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1">8</div>
+<div aria-hidden="true" style="position: absolute; left: 850px; top: 353px; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid #D9480F; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1">9</div>
+
+<div style="position: absolute; left: 170px; top: 310px; height: 24px; padding: 0 10px; border-radius: 12px; background: #22324A; color: #FFFFFF; font-size: 13px; font-weight: 800; line-height: 24px; white-space: nowrap">{{t.start}}</div>
+<div style="position: absolute; left: 896px; top: 310px; height: 24px; padding: 0 10px; border-radius: 12px; background: #22324A; color: #FFFFFF; font-size: 13px; font-weight: 800; line-height: 24px; white-space: nowrap">{{t.home}}</div>
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="#FFC83D" stroke="#D4941A" stroke-width="1.6" stroke-linejoin="round" style="position: absolute; left: 964px; top: 324px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"></polygon></svg>
+
+<h1 style="position: absolute; left: 42px; top: 24px; margin: 0; font-size: 36px; font-weight: 800; line-height: 1.15">{{t.title}}</h1>
+<p style="position: absolute; left: 42px; top: 74px; width: 700px; margin: 0; font-size: 19px; font-weight: 600; line-height: 1.35; color: #44566C; text-wrap: pretty">{{t.sub}}</p>
+<button type="button" style="position: absolute; right: 42px; top: 28px; height: 60px; padding: 0 26px 0 18px; border: 0; border-radius: 30px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; align-items: center; gap: 8px; font-family: inherit; font-size: 20px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+<span>{{t.back}}</span>
+</button>
+
+<div style="position: absolute; left: 42px; top: 652px; width: 940px; height: 72px; box-sizing: border-box; padding: 0 28px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 19px; font-weight: 700">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="position: relative; width: 56px; height: 24px; display: flex; align-items: center; justify-content: center"><span style="position: absolute; left: 0; right: 0; top: 9px; height: 6px; border-radius: 3px; background: #D9480F"></span><span style="position: relative; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid #D9480F; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1">1</span></span>
+<span>{{t.yourPath}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 0; border-top: 4px dashed #22324A"></span>
+<span>{{t.shortest}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 40px; height: 26px; box-sizing: border-box; border: 3px dashed #22324A; border-radius: 8px; background: #D5DDE3"></span>
+<span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; line-height: 1">!</span>
+<span>{{t.notSafe}}</span>
+</div>
+</div>
+</div>
+</template>
+
+<template id="screen-PhoneLandscape">
+<div style="position: relative; width: 844px; height: 390px; overflow: hidden; background: #8FD46A; color: #22324A; font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<img src="../art/bg-land.svg" alt="" style="position: absolute; left: 0; top: 0; width: 844px; height: 390px; display: block; object-fit: cover; object-position: 50% 85%">
+
+<div aria-hidden="true" style="position: absolute; left: 62px; top: 82px; width: 192px; height: 240px; box-sizing: border-box; border: 4px dashed #FFFFFF; border-radius: 96px; background: rgba(255,255,255,0.2)"></div>
+<img src="../art/sheep-hungry.svg" alt="{{t.sheep}}" style="position: absolute; left: 132px; top: 92px; width: 105px; height: 105px; transform: scaleX(-1)">
+<img src="../art/cabbage-worried.svg" alt="{{t.cabbage}}" style="position: absolute; left: 79px; top: 219px; width: 92px; height: 92px">
+<div aria-hidden="true" style="position: absolute; left: 226px; top: 68px; width: 42px; height: 42px; box-sizing: border-box; border: 3px solid #FFFFFF; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; line-height: 1">!</div>
+
+<div aria-hidden="true" style="position: absolute; left: 397px; top: 299px; width: 198px; height: 12px; border-radius: 6px; background: #A8602C"></div>
+<img src="../art/farmer.svg" alt="{{t.farmer}}" style="position: absolute; left: 384px; top: 218px; width: 115px; height: 115px">
+<img src="../art/wolf.svg" alt="{{t.wolf}}" style="position: absolute; left: 489px; top: 228px; width: 105px; height: 105px">
+<img src="../art/boat.svg" alt="{{t.boat}}" style="position: absolute; left: 387px; top: 292px; width: 218px; height: 87px">
+
+<div style="position: absolute; left: 12px; right: 12px; top: 10px; display: flex; align-items: flex-start; gap: 12px">
+<div style="flex: 1 1 0; display: flex; gap: 8px">
+<button type="button" aria-label="{{t.undo}}" style="width: 48px; height: 48px; padding: 0; border: 0; border-radius: 16px; background: #FFFFFF; color: #22324A; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+</button>
+<button type="button" aria-label="{{t.restart}}" style="width: 48px; height: 48px; padding: 0; border: 0; border-radius: 16px; background: #FFFFFF; color: #22324A; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+</button>
+<button type="button" aria-label="{{t.hint}}" style="width: 48px; height: 48px; padding: 0; border: 0; border-radius: 16px; background: #FFFFFF; color: #22324A; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5 .7 .7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+</button>
+</div>
+<div role="img" aria-label="{{t.crossingsLabel}}" style="display: flex; align-items: center; gap: 8px; height: 48px; box-sizing: border-box; padding: 0 18px 0 14px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 4px 0 rgba(34,50,74,0.22)">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22324A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h18l-2.2 4.2a1.5 1.5 0 0 1-1.3 .8H6.5a1.5 1.5 0 0 1-1.3-.8L3 15z"></path><path d="M12 15V3"></path><path d="M12 4l6 8h-6"></path></svg>
+<span style="font-size: 26px; font-weight: 800; line-height: 1">0</span>
+</div>
+<div style="flex: 1 1 0; display: flex; justify-content: flex-end; gap: 8px">
+<div role="group" aria-label="{{t.lang}}" style="display: flex; gap: 2px; height: 48px; box-sizing: border-box; padding: 4px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 4px 0 rgba(34,50,74,0.22)">
+<button type="button" aria-pressed="{{zhOn}}" style="min-width: 52px; height: 40px; padding: 0 10px; border: 0; border-radius: 20px; background: {{zh.bg}}; color: {{zh.fg}}; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">中文</button>
+<button type="button" aria-pressed="{{enOn}}" style="min-width: 52px; height: 40px; padding: 0 10px; border: 0; border-radius: 20px; background: {{en.bg}}; color: {{en.fg}}; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">EN</button>
+</div>
+<button type="button" aria-label="{{t.sound}}" style="width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #FFFFFF; color: #22324A; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+</button>
+</div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 258px; top: 116px; width: 22px; height: 22px; border-radius: 5px; background: #FFFFFF; transform: rotate(45deg)"></div>
+<div role="alert" style="position: absolute; left: 268px; top: 68px; width: 396px; box-sizing: border-box; padding: 12px 16px 16px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; text-wrap: pretty"><b style="font-weight: 900">{{t.uhoh}}</b> {{t.why}}</p>
+<div style="display: flex; align-items: center; gap: 12px">
+<div aria-hidden="true" style="flex: none; display: flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 16px; background: #8FD46A">
+<img src="../art/sheep-hungry.svg" alt="" style="width: 46px; height: 46px">
+<img src="../art/cabbage-worried.svg" alt="" style="width: 44px; height: 44px">
+<span style="position: relative; width: 42px; height: 42px; box-sizing: border-box; border: 3px dashed #FFFFFF; border-radius: 50%; display: flex; align-items: center; justify-content: center"><img src="../art/farmer.svg" alt="" style="width: 34px; height: 34px; opacity: 0.45"><span style="position: absolute; left: 1px; right: 1px; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: #D9480F; transform: rotate(-40deg)"></span></span>
+</div>
+<button type="button" style="flex: 1 1 0; height: 48px; padding: 0 16px; border: 0; border-radius: 24px; background: #FFC83D; color: #22324A; box-shadow: 0 5px 0 #D4941A; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; font-size: 18px; font-weight: 800; white-space: nowrap; cursor: pointer">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+<span>{{t.tryAgain}}</span>
+</button>
+</div>
+</div>
+</div>
+</template>
+
+<template id="screen-PhonePortrait">
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #C9ECF8; color: #22324A; font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<img src="../art/bg-port.svg" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; display: block">
+
+<img src="../art/wolf.svg" alt="" style="position: absolute; left: 30px; top: 250px; width: 88px; height: 88px; opacity: 0.28">
+<img src="../art/sheep.svg" alt="" style="position: absolute; left: 151px; top: 250px; width: 88px; height: 88px; opacity: 0.28">
+<img src="../art/cabbage.svg" alt="" style="position: absolute; left: 276px; top: 258px; width: 80px; height: 80px; opacity: 0.28">
+
+<button type="button" aria-label="{{t.wolf}}" style="position: absolute; left: 30px; top: 596px; width: 88px; height: 88px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/wolf.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+<button type="button" aria-label="{{t.cabbage}}" style="position: absolute; left: 276px; top: 604px; width: 80px; height: 80px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/cabbage.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+
+<div aria-hidden="true" style="position: absolute; left: 108px; top: 504px; width: 174px; height: 10px; border-radius: 5px; background: #A8602C"></div>
+<img src="../art/farmer.svg" alt="{{t.farmer}}" style="position: absolute; left: 96px; top: 434px; width: 100px; height: 100px">
+<button type="button" aria-label="{{t.sheepOut}}" style="position: absolute; left: 192px; top: 446px; width: 88px; height: 88px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/sheep.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+<button type="button" aria-label="{{t.boat}}" style="position: absolute; left: 100px; top: 498px; width: 190px; height: 76px; padding: 0; border: 0; background: none; cursor: pointer"><img src="../art/boat.svg" alt="" style="display: block; width: 100%; height: 100%"></button>
+
+<div aria-hidden="true" style="position: absolute; left: 292px; top: 482px; width: 96px; height: 96px; border-radius: 50%; background: rgba(255,255,255,0.55)"></div>
+<button type="button" aria-label="{{t.goLabel}}" style="position: absolute; left: 302px; top: 492px; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%; background: #FFC83D; color: #22324A; box-shadow: 0 6px 0 #D4941A; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: inherit; font-size: 15px; font-weight: 800; line-height: 1; cursor: pointer">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
+<span>{{t.go}}</span>
+</button>
+
+<div style="position: absolute; left: 12px; right: 12px; top: 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div role="img" aria-label="{{t.crossingsLabel}}" style="display: flex; align-items: center; gap: 8px; height: 48px; box-sizing: border-box; padding: 0 18px 0 14px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 4px 0 rgba(34,50,74,0.22)">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22324A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h18l-2.2 4.2a1.5 1.5 0 0 1-1.3 .8H6.5a1.5 1.5 0 0 1-1.3-.8L3 15z"></path><path d="M12 15V3"></path><path d="M12 4l6 8h-6"></path></svg>
+<span style="font-size: 26px; font-weight: 800; line-height: 1">0</span>
+</div>
+<div style="display: flex; gap: 8px">
+<div role="group" aria-label="{{t.lang}}" style="display: flex; gap: 2px; height: 48px; box-sizing: border-box; padding: 4px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 4px 0 rgba(34,50,74,0.22)">
+<button type="button" aria-pressed="{{zhOn}}" style="min-width: 52px; height: 40px; padding: 0 10px; border: 0; border-radius: 20px; background: {{zh.bg}}; color: {{zh.fg}}; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">中文</button>
+<button type="button" aria-pressed="{{enOn}}" style="min-width: 52px; height: 40px; padding: 0 10px; border: 0; border-radius: 20px; background: {{en.bg}}; color: {{en.fg}}; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">EN</button>
+</div>
+<button type="button" aria-label="{{t.sound}}" style="width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #FFFFFF; color: #22324A; box-shadow: 0 4px 0 rgba(34,50,74,0.22); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+</button>
+</div>
+</div>
+
+<div style="position: absolute; left: 16px; right: 16px; top: 760px; display: flex; gap: 10px">
+<button type="button" style="flex: 1 1 0; height: 64px; padding: 0; border: 0; border-radius: 20px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+<span>{{t.undo}}</span>
+</button>
+<button type="button" style="flex: 1 1 0; height: 64px; padding: 0; border: 0; border-radius: 20px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+<span>{{t.restart}}</span>
+</button>
+<button type="button" style="flex: 1 1 0; height: 64px; padding: 0; border: 0; border-radius: 20px; background: #FFFFFF; color: #22324A; box-shadow: 0 5px 0 rgba(34,50,74,0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5 .7 .7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+<span>{{t.hint}}</span>
+</button>
+</div>
+</div>
+</template>
+
+<script>
+// The drawings, one copy each. Screens refer to them as ../art/<name>.svg.
+const ART = {"bg-land":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"768\" viewBox=\"0 0 1024 768\">\r\n<rect width=\"1024\" height=\"768\" fill=\"#C9ECF8\"/>\r\n<circle cx=\"770\" cy=\"176\" r=\"72\" fill=\"#FFF3C2\" opacity=\"0.7\"/>\r\n<circle cx=\"770\" cy=\"176\" r=\"46\" fill=\"#FFD96A\"/>\r\n<g fill=\"#FFFFFF\">\r\n<ellipse cx=\"150\" cy=\"170\" rx=\"60\" ry=\"18\"/><ellipse cx=\"128\" cy=\"158\" rx=\"28\" ry=\"20\"/><ellipse cx=\"170\" cy=\"150\" rx=\"34\" ry=\"24\"/>\r\n<ellipse cx=\"470\" cy=\"150\" rx=\"52\" ry=\"15\"/><ellipse cx=\"452\" cy=\"140\" rx=\"24\" ry=\"17\"/><ellipse cx=\"486\" cy=\"134\" rx=\"28\" ry=\"20\"/>\r\n<ellipse cx=\"950\" cy=\"132\" rx=\"46\" ry=\"14\"/><ellipse cx=\"936\" cy=\"122\" rx=\"22\" ry=\"16\"/><ellipse cx=\"964\" cy=\"118\" rx=\"24\" ry=\"17\"/>\r\n</g>\r\n<path d=\"M0 262 C90 200 210 194 330 250 C430 200 560 190 680 246 C790 200 930 204 1024 248 V340 H0 Z\" fill=\"#B7E3BE\"/>\r\n<path d=\"M0 304 C140 252 300 262 430 300 C560 256 780 252 1024 296 V360 H0 Z\" fill=\"#9AD9A4\"/>\r\n<rect x=\"66\" y=\"270\" width=\"8\" height=\"34\" fill=\"#9A6B3F\"/>\r\n<circle cx=\"70\" cy=\"258\" r=\"25\" fill=\"#5DB572\"/>\r\n<circle cx=\"62\" cy=\"250\" r=\"10\" fill=\"#74C485\"/>\r\n<rect x=\"236\" y=\"262\" width=\"7\" height=\"30\" fill=\"#9A6B3F\"/>\r\n<circle cx=\"239.500\" cy=\"252\" r=\"19\" fill=\"#5DB572\"/>\r\n<circle cx=\"234\" cy=\"246\" r=\"8\" fill=\"#74C485\"/>\r\n<rect x=\"596\" y=\"262\" width=\"7\" height=\"28\" fill=\"#9A6B3F\"/>\r\n<circle cx=\"599.500\" cy=\"252\" r=\"20\" fill=\"#5DB572\"/>\r\n<circle cx=\"593\" cy=\"245\" r=\"8\" fill=\"#74C485\"/>\r\n<rect x=\"716\" y=\"258\" width=\"6\" height=\"26\" fill=\"#9A6B3F\"/>\r\n<circle cx=\"719\" cy=\"250\" r=\"15\" fill=\"#5DB572\"/>\r\n<path d=\"M0 322 C180 302 380 304 512 308 C660 302 860 300 1024 318 V768 H0 Z\" fill=\"#8FD46A\"/>\r\n<rect x=\"872\" y=\"268\" width=\"92\" height=\"60\" fill=\"#E2574C\"/>\r\n<path d=\"M862 272 L918 230 L974 272 Z\" fill=\"#B8433A\"/>\r\n<circle cx=\"918\" cy=\"258\" r=\"7\" fill=\"#FBE9D0\"/>\r\n<rect x=\"904\" y=\"292\" width=\"28\" height=\"36\" rx=\"3\" fill=\"#FBE9D0\"/>\r\n<path d=\"M904 292 L932 328 M932 292 L904 328\" fill=\"none\" stroke=\"#E2574C\" stroke-width=\"3\"/>\r\n<path d=\"M346 308 C340 430 304 600 262 768 H762 C720 600 684 430 678 308 Z\" fill=\"#F0DCA4\"/>\r\n<path d=\"M362 308 C356 430 322 600 280 768 H744 C702 600 668 430 662 308 Z\" fill=\"#58B7E8\"/>\r\n<path d=\"M470 308 C468 430 452 600 436 768 H588 C572 600 556 430 554 308 Z\" fill=\"#6BC3EE\" opacity=\"0.7\"/>\r\n<g fill=\"none\" stroke=\"#A6E0F8\" stroke-width=\"5\" stroke-linecap=\"round\">\r\n<path d=\"M410 372 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M566 356 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M486 428 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M392 478 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M600 470 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M452 548 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M640 566 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M350 566 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M372 738 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M508 724 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M650 742 q9 -7 18 0 t18 0\"/>\r\n</g>\r\n<g fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\"0.75\">\r\n<path d=\"M520 388 q7 -5 14 0\"/>\r\n<path d=\"M430 440 q7 -5 14 0\"/>\r\n<path d=\"M574 520 q7 -5 14 0\"/>\r\n<path d=\"M412 610 q7 -5 14 0\"/>\r\n</g>\r\n<ellipse cx=\"326\" cy=\"524\" rx=\"10\" ry=\"6\" fill=\"#B9C4CC\"/>\r\n<ellipse cx=\"698\" cy=\"524\" rx=\"10\" ry=\"6\" fill=\"#B9C4CC\"/>\r\n<ellipse cx=\"342\" cy=\"388\" rx=\"8\" ry=\"5\" fill=\"#B9C4CC\"/>\r\n<g fill=\"none\" stroke=\"#5DA24A\" stroke-width=\"3\" stroke-linecap=\"round\">\r\n<path d=\"M350 440 l-3 -36 M360 446 l2 -30\"/>\r\n<path d=\"M674 440 l3 -36 M664 446 l-2 -30\"/>\r\n</g>\r\n<rect x=\"343.500\" y=\"392\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#8A5A33\"/>\r\n<rect x=\"358.500\" y=\"404\" width=\"7\" height=\"15\" rx=\"3.500\" fill=\"#8A5A33\"/>\r\n<rect x=\"673.500\" y=\"392\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#8A5A33\"/>\r\n<rect x=\"658.500\" y=\"404\" width=\"7\" height=\"15\" rx=\"3.500\" fill=\"#8A5A33\"/>\r\n<g fill=\"#7DC75C\">\r\n<ellipse cx=\"84\" cy=\"462\" rx=\"56\" ry=\"13\"/>\r\n<ellipse cx=\"224\" cy=\"482\" rx=\"56\" ry=\"13\"/>\r\n<ellipse cx=\"152\" cy=\"620\" rx=\"52\" ry=\"13\"/>\r\n<ellipse cx=\"940\" cy=\"462\" rx=\"56\" ry=\"13\"/>\r\n<ellipse cx=\"800\" cy=\"482\" rx=\"56\" ry=\"13\"/>\r\n<ellipse cx=\"872\" cy=\"620\" rx=\"52\" ry=\"13\"/>\r\n</g>\r\n<rect x=\"272\" y=\"572\" width=\"14\" height=\"36\" rx=\"5\" fill=\"#9A6B3F\"/>\r\n<ellipse cx=\"279\" cy=\"574\" rx=\"7\" ry=\"3.5\" fill=\"#C08A55\"/>\r\n<rect x=\"738\" y=\"572\" width=\"14\" height=\"36\" rx=\"5\" fill=\"#9A6B3F\"/>\r\n<ellipse cx=\"745\" cy=\"574\" rx=\"7\" ry=\"3.5\" fill=\"#C08A55\"/>\r\n<g fill=\"none\" stroke=\"#6FBF4E\" stroke-width=\"3\" stroke-linecap=\"round\">\r\n<path d=\"M36 696 l-5 -12 M38 696 l1 -15 M40 696 l6 -11\"/>\r\n<path d=\"M238 716 l-5 -12 M240 716 l1 -15 M242 716 l6 -11\"/>\r\n<path d=\"M286 372 l-5 -12 M288 372 l1 -15 M290 372 l6 -11\"/>\r\n<path d=\"M30 520 l-5 -12 M32 520 l1 -15 M34 520 l6 -11\"/>\r\n<path d=\"M986 700 l-5 -12 M988 700 l1 -15 M990 700 l6 -11\"/>\r\n<path d=\"M782 718 l-5 -12 M784 718 l1 -15 M786 718 l6 -11\"/>\r\n<path d=\"M736 372 l-5 -12 M738 372 l1 -15 M740 372 l6 -11\"/>\r\n<path d=\"M996 524 l-5 -12 M998 524 l1 -15 M1000 524 l6 -11\"/>\r\n</g>\r\n<g fill=\"#FFFFFF\">\r\n<circle cx=\"58\" cy=\"734\" r=\"5\"/><circle cx=\"252\" cy=\"668\" r=\"5\"/><circle cx=\"968\" cy=\"742\" r=\"5\"/><circle cx=\"772\" cy=\"672\" r=\"5\"/><circle cx=\"22\" cy=\"610\" r=\"5\"/><circle cx=\"1002\" cy=\"612\" r=\"5\"/>\r\n</g>\r\n<g fill=\"#FFD96A\">\r\n<circle cx=\"58\" cy=\"734\" r=\"2.2\"/><circle cx=\"252\" cy=\"668\" r=\"2.2\"/><circle cx=\"968\" cy=\"742\" r=\"2.2\"/><circle cx=\"772\" cy=\"672\" r=\"2.2\"/><circle cx=\"22\" cy=\"610\" r=\"2.2\"/><circle cx=\"1002\" cy=\"612\" r=\"2.2\"/>\r\n</g>\r\n<ellipse cx=\"764\" cy=\"606\" rx=\"13\" ry=\"4\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<rect x=\"761\" y=\"496\" width=\"6\" height=\"110\" rx=\"3\" fill=\"#9A6B3F\"/>\r\n<circle cx=\"764\" cy=\"494\" r=\"6\" fill=\"#FFD96A\"/>\r\n<path d=\"M767 502 L810 517 L767 534 Z\" fill=\"#F0705A\"/>\r\n<path d=\"M781 510 L783 515.25 L788.61 515.53 L784.23 519.05 L785.7 524.47 L781 521.4 L776.3 524.47 L777.77 519.05 L773.39 515.53 L779 515.25 Z\" fill=\"#FFF8E6\"/>\r\n</svg>","bg-port":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"390\" height=\"844\" viewBox=\"0 0 390 844\">\r\n<rect width=\"390\" height=\"844\" fill=\"#C9ECF8\"/>\r\n<circle cx=\"70\" cy=\"134\" r=\"30\" fill=\"#FFD96A\"/>\r\n<g fill=\"#FFFFFF\">\r\n<ellipse cx=\"236\" cy=\"112\" rx=\"40\" ry=\"12\"/><ellipse cx=\"224\" cy=\"104\" rx=\"18\" ry=\"13\"/><ellipse cx=\"248\" cy=\"100\" rx=\"20\" ry=\"14\"/>\r\n</g>\r\n<path d=\"M0 162 C60 120 130 122 200 154 C260 124 330 122 390 152 V232 H0 Z\" fill=\"#B7E3BE\"/>\r\n<rect x=\"42\" y=\"176\" width=\"6\" height=\"20\" fill=\"#9A6B3F\"/>\r\n<circle cx=\"45\" cy=\"168\" r=\"17\" fill=\"#5DB572\"/>\r\n<circle cx=\"40\" cy=\"162\" r=\"7\" fill=\"#74C485\"/>\r\n<path d=\"M0 192 C100 174 290 174 390 192 V430 H0 Z\" fill=\"#8FD46A\"/>\r\n<rect x=\"300\" y=\"166\" width=\"56\" height=\"38\" fill=\"#E2574C\"/>\r\n<path d=\"M294 169 L328 144 L362 169 Z\" fill=\"#B8433A\"/>\r\n<rect x=\"319\" y=\"182\" width=\"18\" height=\"22\" rx=\"2\" fill=\"#FBE9D0\"/>\r\n<rect y=\"540\" width=\"390\" height=\"304\" fill=\"#8FD46A\"/>\r\n<path d=\"M0 354 C65 346 130 362 195 354 C260 346 325 362 390 354 V580 C325 588 260 572 195 580 C130 588 65 572 0 580 Z\" fill=\"#F0DCA4\"/>\r\n<path d=\"M0 368 C65 360 130 376 195 368 C260 360 325 376 390 368 V566 C325 574 260 558 195 566 C130 574 65 558 0 566 Z\" fill=\"#58B7E8\"/>\r\n<path d=\"M0 430 C65 424 130 436 195 430 C260 424 325 436 390 430 V504 C325 510 260 498 195 504 C130 510 65 498 0 504 Z\" fill=\"#6BC3EE\" opacity=\"0.7\"/>\r\n<g fill=\"none\" stroke=\"#A6E0F8\" stroke-width=\"5\" stroke-linecap=\"round\">\r\n<path d=\"M24 396 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M300 404 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M150 392 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M30 520 q9 -7 18 0 t18 0\"/>\r\n<path d=\"M330 536 q9 -7 18 0 t18 0\"/>\r\n</g>\r\n<g fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\"0.75\">\r\n<path d=\"M90 452 q7 -5 14 0\"/>\r\n<path d=\"M240 420 q7 -5 14 0\"/>\r\n<path d=\"M330 470 q7 -5 14 0\"/>\r\n</g>\r\n<g fill=\"#7DC75C\">\r\n<ellipse cx=\"74\" cy=\"334\" rx=\"40\" ry=\"9\"/>\r\n<ellipse cx=\"195\" cy=\"334\" rx=\"40\" ry=\"9\"/>\r\n<ellipse cx=\"316\" cy=\"334\" rx=\"40\" ry=\"9\"/>\r\n<ellipse cx=\"74\" cy=\"680\" rx=\"40\" ry=\"9\"/>\r\n<ellipse cx=\"195\" cy=\"680\" rx=\"40\" ry=\"9\"/>\r\n<ellipse cx=\"316\" cy=\"680\" rx=\"40\" ry=\"9\"/>\r\n</g>\r\n<g fill=\"none\" stroke=\"#6FBF4E\" stroke-width=\"3\" stroke-linecap=\"round\">\r\n<path d=\"M22 240 l-5 -12 M24 240 l1 -15 M26 240 l6 -11\"/>\r\n<path d=\"M352 250 l-5 -12 M354 250 l1 -15 M356 250 l6 -11\"/>\r\n<path d=\"M24 730 l-5 -12 M26 730 l1 -15 M28 730 l6 -11\"/>\r\n<path d=\"M350 720 l-5 -12 M352 720 l1 -15 M354 720 l6 -11\"/>\r\n</g>\r\n<g fill=\"#FFFFFF\">\r\n<circle cx=\"140\" cy=\"232\" r=\"4.500\"/><circle cx=\"262\" cy=\"724\" r=\"4.500\"/><circle cx=\"130\" cy=\"736\" r=\"4.500\"/>\r\n</g>\r\n<g fill=\"#FFD96A\">\r\n<circle cx=\"140\" cy=\"232\" r=\"2\"/><circle cx=\"262\" cy=\"724\" r=\"2\"/><circle cx=\"130\" cy=\"736\" r=\"2\"/>\r\n</g>\r\n<ellipse cx=\"200\" cy=\"250\" rx=\"10\" ry=\"3\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<rect x=\"197.5\" y=\"196\" width=\"5\" height=\"54\" rx=\"2.5\" fill=\"#9A6B3F\"/>\r\n<circle cx=\"200\" cy=\"194\" r=\"5\" fill=\"#FFD96A\"/>\r\n<path d=\"M202.5 200 L236 211.5 L202.5 224 Z\" fill=\"#F0705A\"/>\r\n<path d=\"M213 206 L214.53 209.9 L218.71 210.15 L215.47 212.8 L216.53 216.85 L213 214.6 L209.47 216.85 L210.53 212.8 L207.29 210.15 L211.47 209.9 Z\" fill=\"#FFF8E6\"/>\r\n</svg>","boat":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"120\" viewBox=\"0 0 300 120\">\r\n<ellipse cx=\"150\" cy=\"108\" rx=\"142\" ry=\"10\" fill=\"#A6E0F8\" opacity=\"0.9\"/>\r\n<path d=\"M12 30 H288 C280 76 250 106 206 106 H94 C50 106 20 76 12 30 Z\" fill=\"#C97B3F\"/>\r\n<path d=\"M24 58 C62 64 238 64 276 58\" fill=\"none\" stroke=\"#A8602C\" stroke-width=\"4\" stroke-linecap=\"round\"/>\r\n<path d=\"M44 83 C82 89 218 89 256 83\" fill=\"none\" stroke=\"#A8602C\" stroke-width=\"4\" stroke-linecap=\"round\"/>\r\n<rect x=\"4\" y=\"20\" width=\"292\" height=\"18\" rx=\"9\" fill=\"#E5A261\"/>\r\n<path d=\"M28 112 q12 -7 24 0 M138 115 q12 -7 24 0 M246 112 q12 -7 24 0\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\"0.9\"/>\r\n</svg>","farmer":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"100\" cy=\"188\" rx=\"48\" ry=\"8\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<rect x=\"66\" y=\"172\" width=\"32\" height=\"15\" rx=\"7.5\" fill=\"#6B4A32\"/>\r\n<rect x=\"102\" y=\"172\" width=\"32\" height=\"15\" rx=\"7.5\" fill=\"#6B4A32\"/>\r\n<rect x=\"73\" y=\"140\" width=\"24\" height=\"40\" rx=\"8\" fill=\"#3E7CC9\"/>\r\n<rect x=\"103\" y=\"140\" width=\"24\" height=\"40\" rx=\"8\" fill=\"#3E7CC9\"/>\r\n<rect x=\"52\" y=\"100\" width=\"20\" height=\"46\" rx=\"10\" transform=\"rotate(14 62 104)\" fill=\"#F0705A\"/>\r\n<rect x=\"128\" y=\"100\" width=\"20\" height=\"46\" rx=\"10\" transform=\"rotate(-14 138 104)\" fill=\"#F0705A\"/>\r\n<circle cx=\"52\" cy=\"146\" r=\"9\" fill=\"#F7CFA9\"/>\r\n<circle cx=\"148\" cy=\"146\" r=\"9\" fill=\"#F7CFA9\"/>\r\n<rect x=\"66\" y=\"96\" width=\"68\" height=\"60\" rx=\"20\" fill=\"#F0705A\"/>\r\n<rect x=\"70\" y=\"138\" width=\"60\" height=\"20\" rx=\"8\" fill=\"#3E7CC9\"/>\r\n<rect x=\"78\" y=\"116\" width=\"44\" height=\"36\" rx=\"6\" fill=\"#3E7CC9\"/>\r\n<path d=\"M82 118 L78 99 M118 118 L122 99\" fill=\"none\" stroke=\"#3E7CC9\" stroke-width=\"8\" stroke-linecap=\"round\"/>\r\n<circle cx=\"83\" cy=\"121\" r=\"3.5\" fill=\"#FFD96A\"/>\r\n<circle cx=\"117\" cy=\"121\" r=\"3.5\" fill=\"#FFD96A\"/>\r\n<rect x=\"90\" y=\"129\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#3470B8\"/>\r\n<circle cx=\"68\" cy=\"70\" r=\"7\" fill=\"#F7CFA9\"/>\r\n<circle cx=\"132\" cy=\"70\" r=\"7\" fill=\"#F7CFA9\"/>\r\n<circle cx=\"100\" cy=\"66\" r=\"32\" fill=\"#F7CFA9\"/>\r\n<circle cx=\"88\" cy=\"72\" r=\"4\" fill=\"#1E2330\"/>\r\n<circle cx=\"112\" cy=\"72\" r=\"4\" fill=\"#1E2330\"/>\r\n<circle cx=\"79\" cy=\"82\" r=\"6\" fill=\"#F4A6AE\" opacity=\"0.65\"/>\r\n<circle cx=\"121\" cy=\"82\" r=\"6\" fill=\"#F4A6AE\" opacity=\"0.65\"/>\r\n<path d=\"M90 84 Q100 93 110 84\" fill=\"none\" stroke=\"#1E2330\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n<ellipse cx=\"100\" cy=\"46\" rx=\"56\" ry=\"11\" fill=\"#E9BC45\"/>\r\n<path d=\"M70 46 C70 4 130 4 130 46 Z\" fill=\"#F6CF57\"/>\r\n<path d=\"M70.4 36 C86 43 114 43 129.6 36 L130 46 C114 52 86 52 70 46 Z\" fill=\"#E2574C\"/>\r\n</svg>","farmer-cheer":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"100\" cy=\"188\" rx=\"48\" ry=\"8\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<rect x=\"66\" y=\"172\" width=\"32\" height=\"15\" rx=\"7.5\" fill=\"#6B4A32\"/>\r\n<rect x=\"102\" y=\"172\" width=\"32\" height=\"15\" rx=\"7.5\" fill=\"#6B4A32\"/>\r\n<rect x=\"73\" y=\"140\" width=\"24\" height=\"40\" rx=\"8\" fill=\"#3E7CC9\"/>\r\n<rect x=\"103\" y=\"140\" width=\"24\" height=\"40\" rx=\"8\" fill=\"#3E7CC9\"/>\r\n<path d=\"M72 108 Q42 102 35 66\" fill=\"none\" stroke=\"#F0705A\" stroke-width=\"18\" stroke-linecap=\"round\"/>\r\n<path d=\"M128 108 Q158 102 165 66\" fill=\"none\" stroke=\"#F0705A\" stroke-width=\"18\" stroke-linecap=\"round\"/>\r\n<rect x=\"66\" y=\"96\" width=\"68\" height=\"60\" rx=\"20\" fill=\"#F0705A\"/>\r\n<rect x=\"70\" y=\"138\" width=\"60\" height=\"20\" rx=\"8\" fill=\"#3E7CC9\"/>\r\n<rect x=\"78\" y=\"116\" width=\"44\" height=\"36\" rx=\"6\" fill=\"#3E7CC9\"/>\r\n<path d=\"M82 118 L78 99 M118 118 L122 99\" fill=\"none\" stroke=\"#3E7CC9\" stroke-width=\"8\" stroke-linecap=\"round\"/>\r\n<circle cx=\"83\" cy=\"121\" r=\"3.5\" fill=\"#FFD96A\"/>\r\n<circle cx=\"117\" cy=\"121\" r=\"3.5\" fill=\"#FFD96A\"/>\r\n<rect x=\"90\" y=\"129\" width=\"20\" height=\"14\" rx=\"4\" fill=\"#3470B8\"/>\r\n<circle cx=\"68\" cy=\"70\" r=\"7\" fill=\"#F7CFA9\"/>\r\n<circle cx=\"132\" cy=\"70\" r=\"7\" fill=\"#F7CFA9\"/>\r\n<circle cx=\"100\" cy=\"66\" r=\"32\" fill=\"#F7CFA9\"/>\r\n<circle cx=\"79\" cy=\"82\" r=\"6\" fill=\"#F4A6AE\" opacity=\"0.65\"/>\r\n<circle cx=\"121\" cy=\"82\" r=\"6\" fill=\"#F4A6AE\" opacity=\"0.65\"/>\r\n<path d=\"M82 75 Q88 66 94 75\" fill=\"none\" stroke=\"#1E2330\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\r\n<path d=\"M106 75 Q112 66 118 75\" fill=\"none\" stroke=\"#1E2330\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\r\n<path d=\"M89 82 Q100 98 111 82 Z\" fill=\"#7A2E2E\" stroke=\"#7A2E2E\" stroke-width=\"2\" stroke-linejoin=\"round\"/>\r\n<ellipse cx=\"100\" cy=\"46\" rx=\"56\" ry=\"11\" fill=\"#E9BC45\"/>\r\n<path d=\"M70 46 C70 4 130 4 130 46 Z\" fill=\"#F6CF57\"/>\r\n<path d=\"M70.4 36 C86 43 114 43 129.6 36 L130 46 C114 52 86 52 70 46 Z\" fill=\"#E2574C\"/>\r\n<circle cx=\"34\" cy=\"60\" r=\"9.5\" fill=\"#F7CFA9\"/>\r\n<circle cx=\"166\" cy=\"60\" r=\"9.5\" fill=\"#F7CFA9\"/>\r\n</svg>","wolf":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"100\" cy=\"187\" rx=\"58\" ry=\"8\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<path d=\"M70 178 C34 188 10 160 20 128 C22 120 31 120 33 128 C36 146 50 156 72 154 Z\" fill=\"#6E7A8E\"/>\r\n<ellipse cx=\"26.5\" cy=\"131\" rx=\"6.5\" ry=\"9\" fill=\"#E9EDF3\"/>\r\n<path d=\"M62 186 C52 150 64 110 100 108 C136 110 148 150 138 186 Z\" fill=\"#8A96A8\"/>\r\n<path d=\"M82 186 C76 160 84 136 100 134 C116 136 124 160 118 186 Z\" fill=\"#E9EDF3\"/>\r\n<ellipse cx=\"80\" cy=\"182\" rx=\"15\" ry=\"8\" fill=\"#6E7A8E\"/>\r\n<ellipse cx=\"120\" cy=\"182\" rx=\"15\" ry=\"8\" fill=\"#6E7A8E\"/>\r\n<path d=\"M52 62 L46 10 L94 38 Z\" fill=\"#6E7A8E\"/>\r\n<path d=\"M148 62 L154 10 L106 38 Z\" fill=\"#6E7A8E\"/>\r\n<path d=\"M60 50 L56 26 L80 40 Z\" fill=\"#F4A6AE\"/>\r\n<path d=\"M140 50 L144 26 L120 40 Z\" fill=\"#F4A6AE\"/>\r\n<path d=\"M50 78 L28 102 L62 108 Z\" fill=\"#8A96A8\"/>\r\n<path d=\"M150 78 L172 102 L138 108 Z\" fill=\"#8A96A8\"/>\r\n<ellipse cx=\"100\" cy=\"78\" rx=\"56\" ry=\"46\" fill=\"#8A96A8\"/>\r\n<ellipse cx=\"100\" cy=\"99\" rx=\"34\" ry=\"24\" fill=\"#E9EDF3\"/>\r\n<ellipse cx=\"78\" cy=\"68\" rx=\"10\" ry=\"11\" fill=\"#FFFFFF\"/>\r\n<ellipse cx=\"122\" cy=\"68\" rx=\"10\" ry=\"11\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"80\" cy=\"70\" r=\"5.5\" fill=\"#1E2330\"/>\r\n<circle cx=\"120\" cy=\"70\" r=\"5.5\" fill=\"#1E2330\"/>\r\n<circle cx=\"82\" cy=\"68\" r=\"1.8\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"122\" cy=\"68\" r=\"1.8\" fill=\"#FFFFFF\"/>\r\n<path d=\"M66 53 Q77 46 89 53\" fill=\"none\" stroke=\"#566176\" stroke-width=\"4\" stroke-linecap=\"round\"/>\r\n<path d=\"M112 55 L134 50\" fill=\"none\" stroke=\"#566176\" stroke-width=\"4\" stroke-linecap=\"round\"/>\r\n<ellipse cx=\"100\" cy=\"89\" rx=\"9\" ry=\"6.5\" fill=\"#2A2E3A\"/>\r\n<path d=\"M86 104 Q100 115 116 101\" fill=\"none\" stroke=\"#2A2E3A\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>\r\n<path d=\"M106 108 L110 116 L113 106 Z\" fill=\"#FFFFFF\" stroke=\"#2A2E3A\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/>\r\n</svg>","wolf-cheeky":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"100\" cy=\"187\" rx=\"58\" ry=\"8\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<path d=\"M70 182 C40 192 14 178 16 152 C28 165 46 167 70 160 Z\" fill=\"#6E7A8E\"/>\r\n<path d=\"M62 186 C52 150 64 110 100 108 C136 110 148 150 138 186 Z\" fill=\"#8A96A8\"/>\r\n<path d=\"M82 186 C76 160 84 136 100 134 C116 136 124 160 118 186 Z\" fill=\"#E9EDF3\"/>\r\n<ellipse cx=\"80\" cy=\"182\" rx=\"15\" ry=\"8\" fill=\"#6E7A8E\"/>\r\n<ellipse cx=\"120\" cy=\"182\" rx=\"15\" ry=\"8\" fill=\"#6E7A8E\"/>\r\n<path d=\"M72 146 Q46 150 26 128\" fill=\"none\" stroke=\"#8A96A8\" stroke-width=\"13\" stroke-linecap=\"round\"/>\r\n<path d=\"M128 146 Q154 150 174 128\" fill=\"none\" stroke=\"#8A96A8\" stroke-width=\"13\" stroke-linecap=\"round\"/>\r\n<path d=\"M74 118 Q100 134 126 118 L120 160 Q100 170 80 160 Z\" fill=\"#FFFFFF\"/>\r\n<path d=\"M80 141 Q100 151 120 141 M82 152 Q100 161 118 152\" fill=\"none\" stroke=\"#7CCBF2\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n<path d=\"M52 62 L46 10 L94 38 Z\" fill=\"#6E7A8E\"/>\r\n<path d=\"M148 62 L154 10 L106 38 Z\" fill=\"#6E7A8E\"/>\r\n<path d=\"M60 50 L56 26 L80 40 Z\" fill=\"#F4A6AE\"/>\r\n<path d=\"M140 50 L144 26 L120 40 Z\" fill=\"#F4A6AE\"/>\r\n<path d=\"M50 78 L28 102 L62 108 Z\" fill=\"#8A96A8\"/>\r\n<path d=\"M150 78 L172 102 L138 108 Z\" fill=\"#8A96A8\"/>\r\n<ellipse cx=\"100\" cy=\"78\" rx=\"56\" ry=\"46\" fill=\"#8A96A8\"/>\r\n<ellipse cx=\"100\" cy=\"99\" rx=\"34\" ry=\"24\" fill=\"#E9EDF3\"/>\r\n<ellipse cx=\"78\" cy=\"68\" rx=\"10\" ry=\"11\" fill=\"#FFFFFF\"/>\r\n<ellipse cx=\"122\" cy=\"68\" rx=\"10\" ry=\"11\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"82.5\" cy=\"70\" r=\"5.5\" fill=\"#1E2330\"/>\r\n<circle cx=\"126.5\" cy=\"70\" r=\"5.5\" fill=\"#1E2330\"/>\r\n<circle cx=\"84.5\" cy=\"68\" r=\"1.8\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"128.5\" cy=\"68\" r=\"1.8\" fill=\"#FFFFFF\"/>\r\n<path d=\"M66 52 Q77 43 89 51\" fill=\"none\" stroke=\"#566176\" stroke-width=\"4\" stroke-linecap=\"round\"/>\r\n<path d=\"M111 51 Q123 43 134 52\" fill=\"none\" stroke=\"#566176\" stroke-width=\"4\" stroke-linecap=\"round\"/>\r\n<ellipse cx=\"100\" cy=\"89\" rx=\"9\" ry=\"6.5\" fill=\"#2A2E3A\"/>\r\n<path d=\"M84 102 Q100 122 118 100 Q100 109 84 102 Z\" fill=\"#2A2E3A\" stroke=\"#2A2E3A\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/>\r\n<path d=\"M100 109 C99 125 115 127 115 110 Z\" fill=\"#F4A6AE\" stroke=\"#E07F8B\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/>\r\n<path d=\"M89 105 L92 112 L95 107 Z\" fill=\"#FFFFFF\"/>\r\n<path d=\"M24 126 V90 M15 90 V74 M24 90 V72 M33 90 V74 M15 90 H33\" fill=\"none\" stroke=\"#5F6B7D\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\r\n<path d=\"M176 126 V102\" fill=\"none\" stroke=\"#5F6B7D\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>\r\n<path d=\"M171 104 H181 V72 Q171 80 171 104 Z\" fill=\"#E9EDF3\" stroke=\"#5F6B7D\" stroke-width=\"2\" stroke-linejoin=\"round\"/>\r\n<circle cx=\"25\" cy=\"128\" r=\"8.5\" fill=\"#DCE2EA\"/>\r\n<circle cx=\"175\" cy=\"128\" r=\"8.5\" fill=\"#DCE2EA\"/>\r\n</svg>","wolf-happy":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"100\" cy=\"187\" rx=\"58\" ry=\"8\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<path d=\"M70 178 C34 188 10 160 20 128 C22 120 31 120 33 128 C36 146 50 156 72 154 Z\" fill=\"#6E7A8E\"/>\r\n<ellipse cx=\"26.5\" cy=\"131\" rx=\"6.5\" ry=\"9\" fill=\"#E9EDF3\"/>\r\n<path d=\"M62 186 C52 150 64 110 100 108 C136 110 148 150 138 186 Z\" fill=\"#8A96A8\"/>\r\n<path d=\"M82 186 C76 160 84 136 100 134 C116 136 124 160 118 186 Z\" fill=\"#E9EDF3\"/>\r\n<ellipse cx=\"80\" cy=\"182\" rx=\"15\" ry=\"8\" fill=\"#6E7A8E\"/>\r\n<ellipse cx=\"120\" cy=\"182\" rx=\"15\" ry=\"8\" fill=\"#6E7A8E\"/>\r\n<path d=\"M52 62 L46 10 L94 38 Z\" fill=\"#6E7A8E\"/>\r\n<path d=\"M148 62 L154 10 L106 38 Z\" fill=\"#6E7A8E\"/>\r\n<path d=\"M60 50 L56 26 L80 40 Z\" fill=\"#F4A6AE\"/>\r\n<path d=\"M140 50 L144 26 L120 40 Z\" fill=\"#F4A6AE\"/>\r\n<path d=\"M50 78 L28 102 L62 108 Z\" fill=\"#8A96A8\"/>\r\n<path d=\"M150 78 L172 102 L138 108 Z\" fill=\"#8A96A8\"/>\r\n<ellipse cx=\"100\" cy=\"78\" rx=\"56\" ry=\"46\" fill=\"#8A96A8\"/>\r\n<ellipse cx=\"100\" cy=\"99\" rx=\"34\" ry=\"24\" fill=\"#E9EDF3\"/>\r\n<circle cx=\"60\" cy=\"88\" r=\"6.5\" fill=\"#F4A6AE\" opacity=\"0.55\"/>\r\n<circle cx=\"140\" cy=\"88\" r=\"6.5\" fill=\"#F4A6AE\" opacity=\"0.55\"/>\r\n<path d=\"M68 72 Q78 59 88 72\" fill=\"none\" stroke=\"#1E2330\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>\r\n<path d=\"M112 72 Q122 59 132 72\" fill=\"none\" stroke=\"#1E2330\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>\r\n<ellipse cx=\"100\" cy=\"89\" rx=\"9\" ry=\"6.5\" fill=\"#2A2E3A\"/>\r\n<path d=\"M84 101 Q100 124 116 101 Z\" fill=\"#7A2E2E\" stroke=\"#7A2E2E\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\r\n<path d=\"M93 108 Q100 114 107 108 Q100 105 93 108 Z\" fill=\"#F4A6AE\"/>\r\n</svg>","sheep":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"98\" cy=\"187\" rx=\"60\" ry=\"8\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<rect x=\"60\" y=\"146\" width=\"13\" height=\"40\" rx=\"6.5\" fill=\"#4B4B5A\"/>\r\n<rect x=\"80\" y=\"150\" width=\"13\" height=\"36\" rx=\"6.5\" fill=\"#3D3D4A\"/>\r\n<rect x=\"106\" y=\"150\" width=\"13\" height=\"36\" rx=\"6.5\" fill=\"#3D3D4A\"/>\r\n<rect x=\"126\" y=\"146\" width=\"13\" height=\"40\" rx=\"6.5\" fill=\"#4B4B5A\"/>\r\n<circle cx=\"30\" cy=\"116\" r=\"12\" fill=\"#E6E0D4\"/>\r\n<circle cx=\"30\" cy=\"112\" r=\"12\" fill=\"#FFFFFF\"/>\r\n<g fill=\"#E6E0D4\">\r\n<circle cx=\"62\" cy=\"122\" r=\"32\"/><circle cx=\"98\" cy=\"110\" r=\"40\"/><circle cx=\"132\" cy=\"124\" r=\"30\"/><circle cx=\"80\" cy=\"142\" r=\"26\"/><circle cx=\"116\" cy=\"144\" r=\"26\"/>\r\n</g>\r\n<g fill=\"#FFFFFF\">\r\n<circle cx=\"62\" cy=\"116\" r=\"32\"/><circle cx=\"98\" cy=\"104\" r=\"40\"/><circle cx=\"132\" cy=\"118\" r=\"30\"/><circle cx=\"80\" cy=\"136\" r=\"26\"/><circle cx=\"116\" cy=\"138\" r=\"26\"/><circle cx=\"78\" cy=\"88\" r=\"22\"/><circle cx=\"112\" cy=\"84\" r=\"22\"/>\r\n</g>\r\n<ellipse cx=\"124\" cy=\"86\" rx=\"13\" ry=\"7\" transform=\"rotate(-20 124 86)\" fill=\"#4B4B5A\"/>\r\n<ellipse cx=\"176\" cy=\"86\" rx=\"13\" ry=\"7\" transform=\"rotate(20 176 86)\" fill=\"#4B4B5A\"/>\r\n<ellipse cx=\"150\" cy=\"94\" rx=\"27\" ry=\"31\" fill=\"#4B4B5A\"/>\r\n<circle cx=\"138\" cy=\"66\" r=\"12\" fill=\"#FFFFFF\"/><circle cx=\"152\" cy=\"60\" r=\"13\" fill=\"#FFFFFF\"/><circle cx=\"165\" cy=\"67\" r=\"11\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"141\" cy=\"92\" r=\"7.5\" fill=\"#FFFFFF\"/><circle cx=\"160\" cy=\"92\" r=\"7.5\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"142.5\" cy=\"93\" r=\"3.8\" fill=\"#1E2330\"/><circle cx=\"161.5\" cy=\"93\" r=\"3.8\" fill=\"#1E2330\"/>\r\n<ellipse cx=\"150.5\" cy=\"108\" rx=\"6\" ry=\"4\" fill=\"#F4A6AE\"/>\r\n<path d=\"M145 114 Q150.5 119 156 114\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\r\n</svg>","sheep-worried":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"98\" cy=\"187\" rx=\"60\" ry=\"8\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<rect x=\"60\" y=\"146\" width=\"13\" height=\"40\" rx=\"6.5\" fill=\"#4B4B5A\"/>\r\n<rect x=\"80\" y=\"150\" width=\"13\" height=\"36\" rx=\"6.5\" fill=\"#3D3D4A\"/>\r\n<rect x=\"106\" y=\"150\" width=\"13\" height=\"36\" rx=\"6.5\" fill=\"#3D3D4A\"/>\r\n<rect x=\"126\" y=\"146\" width=\"13\" height=\"40\" rx=\"6.5\" fill=\"#4B4B5A\"/>\r\n<circle cx=\"30\" cy=\"116\" r=\"12\" fill=\"#E6E0D4\"/>\r\n<circle cx=\"30\" cy=\"112\" r=\"12\" fill=\"#FFFFFF\"/>\r\n<g fill=\"#E6E0D4\">\r\n<circle cx=\"62\" cy=\"122\" r=\"32\"/><circle cx=\"98\" cy=\"110\" r=\"40\"/><circle cx=\"132\" cy=\"124\" r=\"30\"/><circle cx=\"80\" cy=\"142\" r=\"26\"/><circle cx=\"116\" cy=\"144\" r=\"26\"/>\r\n</g>\r\n<g fill=\"#FFFFFF\">\r\n<circle cx=\"62\" cy=\"116\" r=\"32\"/><circle cx=\"98\" cy=\"104\" r=\"40\"/><circle cx=\"132\" cy=\"118\" r=\"30\"/><circle cx=\"80\" cy=\"136\" r=\"26\"/><circle cx=\"116\" cy=\"138\" r=\"26\"/><circle cx=\"78\" cy=\"88\" r=\"22\"/><circle cx=\"112\" cy=\"84\" r=\"22\"/>\r\n</g>\r\n<ellipse cx=\"124\" cy=\"86\" rx=\"13\" ry=\"7\" transform=\"rotate(-32 124 86)\" fill=\"#4B4B5A\"/>\r\n<ellipse cx=\"176\" cy=\"86\" rx=\"13\" ry=\"7\" transform=\"rotate(32 176 86)\" fill=\"#4B4B5A\"/>\r\n<ellipse cx=\"150\" cy=\"94\" rx=\"27\" ry=\"31\" fill=\"#4B4B5A\"/>\r\n<circle cx=\"138\" cy=\"66\" r=\"12\" fill=\"#FFFFFF\"/><circle cx=\"152\" cy=\"60\" r=\"13\" fill=\"#FFFFFF\"/><circle cx=\"165\" cy=\"67\" r=\"11\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"141\" cy=\"93\" r=\"9\" fill=\"#FFFFFF\"/><circle cx=\"160\" cy=\"93\" r=\"9\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"137\" cy=\"93\" r=\"3\" fill=\"#1E2330\"/><circle cx=\"156\" cy=\"93\" r=\"3\" fill=\"#1E2330\"/>\r\n<path d=\"M132 81 L145 77\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\r\n<path d=\"M156 77 L169 81\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\r\n<ellipse cx=\"150.5\" cy=\"109\" rx=\"6\" ry=\"4\" fill=\"#F4A6AE\"/>\r\n<path d=\"M144 117 q3.2 -4 6.5 0 t6.5 0\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\r\n<path d=\"M118 46 C111 57 111 64 118 64 C125 64 125 57 118 46 Z\" fill=\"#7CCBF2\"/>\r\n</svg>","sheep-hungry":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"98\" cy=\"187\" rx=\"60\" ry=\"8\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<rect x=\"60\" y=\"146\" width=\"13\" height=\"40\" rx=\"6.5\" fill=\"#4B4B5A\"/>\r\n<rect x=\"80\" y=\"150\" width=\"13\" height=\"36\" rx=\"6.5\" fill=\"#3D3D4A\"/>\r\n<rect x=\"106\" y=\"150\" width=\"13\" height=\"36\" rx=\"6.5\" fill=\"#3D3D4A\"/>\r\n<rect x=\"126\" y=\"146\" width=\"13\" height=\"40\" rx=\"6.5\" fill=\"#4B4B5A\"/>\r\n<circle cx=\"30\" cy=\"116\" r=\"12\" fill=\"#E6E0D4\"/>\r\n<circle cx=\"30\" cy=\"112\" r=\"12\" fill=\"#FFFFFF\"/>\r\n<g fill=\"#E6E0D4\">\r\n<circle cx=\"62\" cy=\"122\" r=\"32\"/><circle cx=\"98\" cy=\"110\" r=\"40\"/><circle cx=\"132\" cy=\"124\" r=\"30\"/><circle cx=\"80\" cy=\"142\" r=\"26\"/><circle cx=\"116\" cy=\"144\" r=\"26\"/>\r\n</g>\r\n<g fill=\"#FFFFFF\">\r\n<circle cx=\"62\" cy=\"116\" r=\"32\"/><circle cx=\"98\" cy=\"104\" r=\"40\"/><circle cx=\"132\" cy=\"118\" r=\"30\"/><circle cx=\"80\" cy=\"136\" r=\"26\"/><circle cx=\"116\" cy=\"138\" r=\"26\"/><circle cx=\"78\" cy=\"88\" r=\"22\"/><circle cx=\"112\" cy=\"84\" r=\"22\"/>\r\n</g>\r\n<ellipse cx=\"124\" cy=\"84\" rx=\"13\" ry=\"7\" transform=\"rotate(-8 124 84)\" fill=\"#4B4B5A\"/>\r\n<ellipse cx=\"176\" cy=\"84\" rx=\"13\" ry=\"7\" transform=\"rotate(8 176 84)\" fill=\"#4B4B5A\"/>\r\n<ellipse cx=\"150\" cy=\"94\" rx=\"27\" ry=\"31\" fill=\"#4B4B5A\"/>\r\n<circle cx=\"138\" cy=\"66\" r=\"12\" fill=\"#FFFFFF\"/><circle cx=\"152\" cy=\"60\" r=\"13\" fill=\"#FFFFFF\"/><circle cx=\"165\" cy=\"67\" r=\"11\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"141\" cy=\"92\" r=\"8\" fill=\"#FFFFFF\"/><circle cx=\"160\" cy=\"92\" r=\"8\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"144\" cy=\"95\" r=\"4\" fill=\"#1E2330\"/><circle cx=\"163\" cy=\"95\" r=\"4\" fill=\"#1E2330\"/>\r\n<ellipse cx=\"150.5\" cy=\"108\" rx=\"6\" ry=\"4\" fill=\"#F4A6AE\"/>\r\n<path d=\"M143 113 Q150.5 121 158 113\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\r\n<path d=\"M148 117 C148 128 158 128 157 116 Z\" fill=\"#F4A6AE\"/>\r\n<path d=\"M186 48 L188.5 55.5 L196 58 L188.5 60.5 L186 68 L183.5 60.5 L176 58 L183.5 55.5 Z\" fill=\"#FFD96A\"/>\r\n</svg>","sheep-happy":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"98\" cy=\"187\" rx=\"60\" ry=\"8\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<rect x=\"60\" y=\"146\" width=\"13\" height=\"40\" rx=\"6.5\" fill=\"#4B4B5A\"/>\r\n<rect x=\"80\" y=\"150\" width=\"13\" height=\"36\" rx=\"6.5\" fill=\"#3D3D4A\"/>\r\n<rect x=\"106\" y=\"150\" width=\"13\" height=\"36\" rx=\"6.5\" fill=\"#3D3D4A\"/>\r\n<rect x=\"126\" y=\"146\" width=\"13\" height=\"40\" rx=\"6.5\" fill=\"#4B4B5A\"/>\r\n<circle cx=\"30\" cy=\"116\" r=\"12\" fill=\"#E6E0D4\"/>\r\n<circle cx=\"30\" cy=\"112\" r=\"12\" fill=\"#FFFFFF\"/>\r\n<g fill=\"#E6E0D4\">\r\n<circle cx=\"62\" cy=\"122\" r=\"32\"/><circle cx=\"98\" cy=\"110\" r=\"40\"/><circle cx=\"132\" cy=\"124\" r=\"30\"/><circle cx=\"80\" cy=\"142\" r=\"26\"/><circle cx=\"116\" cy=\"144\" r=\"26\"/>\r\n</g>\r\n<g fill=\"#FFFFFF\">\r\n<circle cx=\"62\" cy=\"116\" r=\"32\"/><circle cx=\"98\" cy=\"104\" r=\"40\"/><circle cx=\"132\" cy=\"118\" r=\"30\"/><circle cx=\"80\" cy=\"136\" r=\"26\"/><circle cx=\"116\" cy=\"138\" r=\"26\"/><circle cx=\"78\" cy=\"88\" r=\"22\"/><circle cx=\"112\" cy=\"84\" r=\"22\"/>\r\n</g>\r\n<ellipse cx=\"124\" cy=\"84\" rx=\"13\" ry=\"7\" transform=\"rotate(-8 124 84)\" fill=\"#4B4B5A\"/>\r\n<ellipse cx=\"176\" cy=\"84\" rx=\"13\" ry=\"7\" transform=\"rotate(8 176 84)\" fill=\"#4B4B5A\"/>\r\n<ellipse cx=\"150\" cy=\"94\" rx=\"27\" ry=\"31\" fill=\"#4B4B5A\"/>\r\n<circle cx=\"138\" cy=\"66\" r=\"12\" fill=\"#FFFFFF\"/><circle cx=\"152\" cy=\"60\" r=\"13\" fill=\"#FFFFFF\"/><circle cx=\"165\" cy=\"67\" r=\"11\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"132\" cy=\"103\" r=\"4.5\" fill=\"#F4A6AE\" opacity=\"0.6\"/>\r\n<circle cx=\"169\" cy=\"103\" r=\"4.5\" fill=\"#F4A6AE\" opacity=\"0.6\"/>\r\n<path d=\"M134.5 94 Q141 85 147.5 94\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.8\" stroke-linecap=\"round\"/>\r\n<path d=\"M153.5 94 Q160 85 166.5 94\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.8\" stroke-linecap=\"round\"/>\r\n<ellipse cx=\"150.5\" cy=\"107\" rx=\"6\" ry=\"4\" fill=\"#F4A6AE\"/>\r\n<path d=\"M143 113 Q150.5 122 158 113\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\r\n</svg>","cabbage":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"100\" cy=\"186\" rx=\"62\" ry=\"9\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<path d=\"M100 186 C40 198 10 150 28 94 C62 104 96 136 100 186 Z\" fill=\"#2F7F4F\"/>\r\n<path d=\"M100 186 C160 198 190 150 172 94 C138 104 104 136 100 186 Z\" fill=\"#2F7F4F\"/>\r\n<path d=\"M84 174 C58 162 42 136 34 106\" fill=\"none\" stroke=\"#56B065\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n<path d=\"M116 174 C142 162 158 136 166 106\" fill=\"none\" stroke=\"#56B065\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n<circle cx=\"100\" cy=\"122\" r=\"56\" fill=\"#4FA85A\"/>\r\n<path d=\"M156 122 C156 152 132 176 100 178 C130 166 146 146 148 104 C153 109 156 115 156 122 Z\" fill=\"#3F9450\"/>\r\n<path d=\"M44 122 C46 72 110 46 144 88 C116 70 72 82 60 152 C50 144 44 134 44 122 Z\" fill=\"#C8EE9C\"/>\r\n<path d=\"M56 134 C64 100 92 78 126 80\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\"0.6\"/>\r\n<path d=\"M94 68 C86 52 106 46 112 60 C110 65 102 68 94 68 Z\" fill=\"#7CC86A\"/>\r\n<circle cx=\"76\" cy=\"139\" r=\"6.5\" fill=\"#F4A6AE\" opacity=\"0.6\"/>\r\n<circle cx=\"132\" cy=\"139\" r=\"6.5\" fill=\"#F4A6AE\" opacity=\"0.6\"/>\r\n<ellipse cx=\"88\" cy=\"126\" rx=\"5\" ry=\"6\" fill=\"#1E2330\"/>\r\n<ellipse cx=\"120\" cy=\"126\" rx=\"5\" ry=\"6\" fill=\"#1E2330\"/>\r\n<circle cx=\"89.6\" cy=\"124\" r=\"1.8\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"121.6\" cy=\"124\" r=\"1.8\" fill=\"#FFFFFF\"/>\r\n<path d=\"M97 138 Q104 146 111 138\" fill=\"none\" stroke=\"#1E2330\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n</svg>","cabbage-worried":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"100\" cy=\"186\" rx=\"62\" ry=\"9\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<path d=\"M100 186 C40 198 10 150 28 94 C62 104 96 136 100 186 Z\" fill=\"#2F7F4F\"/>\r\n<path d=\"M100 186 C160 198 190 150 172 94 C138 104 104 136 100 186 Z\" fill=\"#2F7F4F\"/>\r\n<path d=\"M84 174 C58 162 42 136 34 106\" fill=\"none\" stroke=\"#56B065\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n<path d=\"M116 174 C142 162 158 136 166 106\" fill=\"none\" stroke=\"#56B065\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n<circle cx=\"100\" cy=\"122\" r=\"56\" fill=\"#4FA85A\"/>\r\n<path d=\"M156 122 C156 152 132 176 100 178 C130 166 146 146 148 104 C153 109 156 115 156 122 Z\" fill=\"#3F9450\"/>\r\n<path d=\"M44 122 C46 72 110 46 144 88 C116 70 72 82 60 152 C50 144 44 134 44 122 Z\" fill=\"#C8EE9C\"/>\r\n<path d=\"M56 134 C64 100 92 78 126 80\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\"0.6\"/>\r\n<path d=\"M94 68 C86 52 106 46 112 60 C110 65 102 68 94 68 Z\" fill=\"#7CC86A\"/>\r\n<ellipse cx=\"88\" cy=\"127\" rx=\"7.5\" ry=\"8.5\" fill=\"#FFFFFF\"/>\r\n<ellipse cx=\"120\" cy=\"127\" rx=\"7.5\" ry=\"8.5\" fill=\"#FFFFFF\"/>\r\n<circle cx=\"90.5\" cy=\"124.5\" r=\"3\" fill=\"#1E2330\"/>\r\n<circle cx=\"122.5\" cy=\"124.5\" r=\"3\" fill=\"#1E2330\"/>\r\n<path d=\"M79 114 L94 110\" fill=\"none\" stroke=\"#1E2330\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n<path d=\"M114 110 L129 114\" fill=\"none\" stroke=\"#1E2330\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n<ellipse cx=\"104\" cy=\"145\" rx=\"4\" ry=\"5\" fill=\"#1F5A36\"/>\r\n<path d=\"M152 70 C145 81 145 88 152 88 C159 88 159 81 152 70 Z\" fill=\"#7CCBF2\"/>\r\n</svg>","cabbage-happy":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\" viewBox=\"0 0 200 200\">\r\n<ellipse cx=\"100\" cy=\"186\" rx=\"62\" ry=\"9\" fill=\"#22324A\" opacity=\"0.15\"/>\r\n<path d=\"M100 186 C40 198 10 150 28 94 C62 104 96 136 100 186 Z\" fill=\"#2F7F4F\"/>\r\n<path d=\"M100 186 C160 198 190 150 172 94 C138 104 104 136 100 186 Z\" fill=\"#2F7F4F\"/>\r\n<path d=\"M84 174 C58 162 42 136 34 106\" fill=\"none\" stroke=\"#56B065\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n<path d=\"M116 174 C142 162 158 136 166 106\" fill=\"none\" stroke=\"#56B065\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n<circle cx=\"100\" cy=\"122\" r=\"56\" fill=\"#4FA85A\"/>\r\n<path d=\"M156 122 C156 152 132 176 100 178 C130 166 146 146 148 104 C153 109 156 115 156 122 Z\" fill=\"#3F9450\"/>\r\n<path d=\"M44 122 C46 72 110 46 144 88 C116 70 72 82 60 152 C50 144 44 134 44 122 Z\" fill=\"#C8EE9C\"/>\r\n<path d=\"M56 134 C64 100 92 78 126 80\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\"0.6\"/>\r\n<path d=\"M94 68 C86 52 106 46 112 60 C110 65 102 68 94 68 Z\" fill=\"#7CC86A\"/>\r\n<circle cx=\"76\" cy=\"139\" r=\"6.5\" fill=\"#F4A6AE\" opacity=\"0.6\"/>\r\n<circle cx=\"132\" cy=\"139\" r=\"6.5\" fill=\"#F4A6AE\" opacity=\"0.6\"/>\r\n<path d=\"M81 129 Q88 119 95 129\" fill=\"none\" stroke=\"#1E2330\" stroke-width=\"3.6\" stroke-linecap=\"round\"/>\r\n<path d=\"M113 129 Q120 119 127 129\" fill=\"none\" stroke=\"#1E2330\" stroke-width=\"3.6\" stroke-linecap=\"round\"/>\r\n<path d=\"M95 137 Q104 152 113 137 Z\" fill=\"#1F5A36\" stroke=\"#1F5A36\" stroke-width=\"2\" stroke-linejoin=\"round\"/>\r\n</svg>"};
+
+// The screens were written for a design-canvas tool: markup with {{holes}},
+// filled from what each screen's Component.renderVals() returns.
+class DCLogic { constructor(props) { this.props = props; } }
+
+const SCREENS = [
+{ name: "Main", title: "start", caption: "Start, tablet", width: 1024, height: 768, defaults: {"lang":"en"},
+  Component: class extends DCLogic {
+renderVals() {
+const lang = this.props.lang === 'zh' ? 'zh' : 'en';
+const S = {
+en: { undo: 'Undo', restart: 'Restart', hint: 'Hint', crossings: 'Crossings', sound: 'Sound', lang: 'Language', go: 'Go!', goLabel: 'Go across', wolf: 'Wolf', sheep: 'Sheep', cabbage: 'Cabbage', farmer: 'Farmer', boat: 'Boat', intro: 'Tap someone to put them in the boat. Get everyone across!' },
+zh: { undo: '撤销', restart: '重来', hint: '提示', crossings: '过河次数', sound: '声音', lang: '语言', go: '出发', goLabel: '过河', wolf: '狼', sheep: '羊', cabbage: '白菜', farmer: '农夫', boat: '小船', intro: '点一点谁，谁就上船。把大家都送到对岸！' }
+};
+const on = { bg: '#22324A', fg: '#FFFFFF' };
+const off = { bg: 'transparent', fg: '#22324A' };
+return { t: S[lang], zh: lang === 'zh' ? on : off, en: lang === 'en' ? on : off, zhOn: lang === 'zh', enOn: lang === 'en' };
+}
+} },
+{ name: "Boarding", title: "sheep on board", caption: "Sheep in the boat, Go button highlighted", width: 1024, height: 768, defaults: {"lang":"en"},
+  Component: class extends DCLogic {
+renderVals() {
+const lang = this.props.lang === 'zh' ? 'zh' : 'en';
+const S = {
+en: { undo: 'Undo', restart: 'Restart', hint: 'Hint', crossings: 'Crossings', sound: 'Sound', lang: 'Language', go: 'Go!', goLabel: 'Go across', wolf: 'Wolf', sheepOut: 'Sheep, in the boat. Tap to take out', cabbage: 'Cabbage', farmer: 'Farmer', boat: 'Boat' },
+zh: { undo: '撤销', restart: '重来', hint: '提示', crossings: '过河次数', sound: '声音', lang: '语言', go: '出发', goLabel: '过河', wolf: '狼', sheepOut: '羊，在船上。点一下让它下船', cabbage: '白菜', farmer: '农夫', boat: '小船' }
+};
+const on = { bg: '#22324A', fg: '#FFFFFF' };
+const off = { bg: 'transparent', fg: '#22324A' };
+return { t: S[lang], zh: lang === 'zh' ? on : off, en: lang === 'en' ? on : off, zhOn: lang === 'zh', enOn: lang === 'en' };
+}
+} },
+{ name: "UhOh", title: "wrong move, wolf and sheep", caption: "Wrong move: wolf and sheep left alone", width: 1024, height: 768, defaults: {"lang":"en"},
+  Component: class extends DCLogic {
+renderVals() {
+const lang = this.props.lang === 'zh' ? 'zh' : 'en';
+const S = {
+en: { undo: 'Undo', restart: 'Restart', hint: 'Hint', crossings: 'Crossings', sound: 'Sound', lang: 'Language', wolf: 'Wolf, eyeing the sheep', sheep: 'Sheep, looking worried', cabbage: 'Cabbage', farmer: 'Farmer', boat: 'Boat', uhoh: 'Uh-oh!', why: 'Without the farmer, the wolf can’t be left with the sheep.', tryAgain: 'Go back a step', away: 'away' },
+zh: { undo: '撤销', restart: '重来', hint: '提示', crossings: '过河次数', sound: '声音', lang: '语言', wolf: '狼，正盯着羊', sheep: '羊，有点担心', cabbage: '白菜', farmer: '农夫', boat: '小船', uhoh: '哎呀！', why: '农夫不在，狼和羊不能单独待在一起。', tryAgain: '回到上一步', away: '不在' }
+};
+const on = { bg: '#22324A', fg: '#FFFFFF' };
+const off = { bg: 'transparent', fg: '#22324A' };
+return { t: S[lang], zh: lang === 'zh' ? on : off, en: lang === 'en' ? on : off, zhOn: lang === 'zh', enOn: lang === 'en' };
+}
+} },
+{ name: "Hint1", title: "first hint, a question", caption: "Hint, first ask: a question", width: 1024, height: 768, defaults: {"lang":"en"},
+  Component: class extends DCLogic {
+renderVals() {
+const lang = this.props.lang === 'zh' ? 'zh' : 'en';
+const S = {
+en: { undo: 'Undo', restart: 'Restart', hint: 'Hint', crossings: 'Crossings', sound: 'Sound', lang: 'Language', go: 'Go!', goLabel: 'Go back across', wolf: 'Wolf', sheep: 'Sheep', cabbage: 'Cabbage', farmer: 'Farmer', boat: 'Boat', question: 'Who can’t be left alone together?', showMe: 'Show me' },
+zh: { undo: '撤销', restart: '重来', hint: '提示', crossings: '过河次数', sound: '声音', lang: '语言', go: '出发', goLabel: '划回去', wolf: '狼', sheep: '羊', cabbage: '白菜', farmer: '农夫', boat: '小船', question: '谁和谁不能单独待在一起？', showMe: '告诉我' }
+};
+const on = { bg: '#22324A', fg: '#FFFFFF' };
+const off = { bg: 'transparent', fg: '#22324A' };
+return { t: S[lang], zh: lang === 'zh' ? on : off, en: lang === 'en' ? on : off, zhOn: lang === 'zh', enOn: lang === 'en' };
+}
+} },
+{ name: "Hint2", title: "second hint, the next move", caption: "Hint, second ask: the next move highlighted", width: 1024, height: 768, defaults: {"lang":"en"},
+  Component: class extends DCLogic {
+renderVals() {
+const lang = this.props.lang === 'zh' ? 'zh' : 'en';
+const S = {
+en: { undo: 'Undo', restart: 'Restart', hint: 'Hint', crossings: 'Crossings', sound: 'Sound', lang: 'Language', go: 'Go!', goLabel: 'Go back across', wolf: 'Wolf', sheepHint: 'Sheep. Hint: put the sheep in the boat', cabbage: 'Cabbage', farmer: 'Farmer', boat: 'Boat', tryThis: 'Try taking the sheep back.' },
+zh: { undo: '撤销', restart: '重来', hint: '提示', crossings: '过河次数', sound: '声音', lang: '语言', go: '出发', goLabel: '划回去', wolf: '狼', sheepHint: '羊。提示：让羊上船', cabbage: '白菜', farmer: '农夫', boat: '小船', tryThis: '试试把羊带回去。' }
+};
+const on = { bg: '#22324A', fg: '#FFFFFF' };
+const off = { bg: 'transparent', fg: '#22324A' };
+return { t: S[lang], zh: lang === 'zh' ? on : off, en: lang === 'en' ? on : off, zhOn: lang === 'zh', enOn: lang === 'en' };
+}
+} },
+{ name: "Win", title: "win", caption: "Win (stars depend on the crossings setting above)", width: 1024, height: 768, defaults: {"lang":"en","crossings":9},
+  Component: class extends DCLogic {
+renderVals() {
+const lang = this.props.lang === 'zh' ? 'zh' : 'en';
+const raw = Number(this.props.crossings ?? 9);
+const n = Number.isFinite(raw) ? Math.max(7, Math.round(raw)) : 9;
+const S = {
+en: { undo: 'Undo', restart: 'Restart', hint: 'Hint', crossings: 'Crossings', sound: 'Sound', lang: 'Language', wolf: 'Wolf', sheep: 'Sheep', cabbage: 'Cabbage', farmer: 'Farmer', boat: 'Boat', youDidIt: 'You did it!', countPre: '', countPost: 'crossings', best: 'That’s the fewest possible!', invite: 'Can you do it in 7?', playAgain: 'Play again', seeMap: 'See the map', stars: ' out of 3 stars' },
+zh: { undo: '撤销', restart: '重来', hint: '提示', crossings: '过河次数', sound: '声音', lang: '语言', wolf: '狼', sheep: '羊', cabbage: '白菜', farmer: '农夫', boat: '小船', youDidIt: '成功啦！', countPre: '过河', countPost: '次', best: '这是最少的次数！', invite: '能只用 7 次吗？', playAgain: '再玩一次', seeMap: '看地图', stars: ' 颗星（共 3 颗）' }
+};
+const t = S[lang];
+const stars = n <= 7 ? 3 : n <= 11 ? 2 : 1;
+const full = { fill: '#FFC83D', stroke: '#D4941A' };
+const empty = { fill: '#FFFFFF', stroke: '#9FB3C2' };
+const on = { bg: '#22324A', fg: '#FFFFFF' };
+const off = { bg: 'transparent', fg: '#22324A' };
+return {
+t, n,
+msg: n <= 7 ? t.best : t.invite,
+starsLabel: stars + t.stars,
+s1: full, s2: stars >= 2 ? full : empty, s3: stars >= 3 ? full : empty,
+zh: lang === 'zh' ? on : off, en: lang === 'en' ? on : off, zhOn: lang === 'zh', enOn: lang === 'en'
+};
+}
+} },
+{ name: "Map", title: "the puzzle map", caption: "The puzzle map", width: 1024, height: 768, defaults: {"lang":"en"},
+  Component: class extends DCLogic {
+renderVals() {
+const lang = this.props.lang === 'zh' ? 'zh' : 'en';
+const S = {
+en: { title: 'The puzzle map', sub: 'Each picture is one situation. Solving the puzzle means finding a path from Start to Home.', back: 'Back', start: 'Start', home: 'Home', yourPath: 'Your path: 9 crossings', shortest: 'Shortest path: 7 crossings', notSafe: 'Not safe: a dead end' },
+zh: { title: '谜题地图', sub: '每张小图是一种情况。解开谜题，就是找到一条从起点走到家的路。', back: '返回', start: '起点', home: '到家', yourPath: '你的路线：9 次', shortest: '最短路线：7 次', notSafe: '不安全：此路不通' }
+};
+return { t: S[lang] };
+}
+} },
+{ name: "PhoneLandscape", title: "phone landscape, wrong move, sheep and cabbage", caption: "Phone landscape: wrong move, sheep and cabbage", width: 844, height: 390, defaults: {"lang":"zh"},
+  Component: class extends DCLogic {
+renderVals() {
+const lang = this.props.lang === 'en' ? 'en' : 'zh';
+const S = {
+en: { undo: 'Undo', restart: 'Restart', hint: 'Hint', crossingsLabel: 'Crossings: 0', sound: 'Sound', lang: 'Language', wolf: 'Wolf', sheep: 'Sheep, eyeing the cabbage', cabbage: 'Cabbage', farmer: 'Farmer', boat: 'Boat', uhoh: 'Uh-oh!', why: 'Without the farmer, the sheep can’t be left with the cabbage.', tryAgain: 'Go back a step' },
+zh: { undo: '撤销', restart: '重来', hint: '提示', crossingsLabel: '过河次数：0', sound: '声音', lang: '语言', wolf: '狼', sheep: '羊，正盯着白菜', cabbage: '白菜', farmer: '农夫', boat: '小船', uhoh: '哎呀！', why: '农夫不在，羊和白菜不能单独待在一起。', tryAgain: '回到上一步' }
+};
+const on = { bg: '#22324A', fg: '#FFFFFF' };
+const off = { bg: 'transparent', fg: '#22324A' };
+return { t: S[lang], zh: lang === 'zh' ? on : off, en: lang === 'en' ? on : off, zhOn: lang === 'zh', enOn: lang === 'en' };
+}
+} },
+{ name: "PhonePortrait", title: "phone portrait", caption: "Phone portrait", width: 390, height: 844, defaults: {"lang":"zh"},
+  Component: class extends DCLogic {
+renderVals() {
+const lang = this.props.lang === 'en' ? 'en' : 'zh';
+const S = {
+en: { undo: 'Undo', restart: 'Restart', hint: 'Hint', crossingsLabel: 'Crossings: 0', sound: 'Sound', lang: 'Language', go: 'Go!', goLabel: 'Go across', wolf: 'Wolf', sheepOut: 'Sheep, in the boat. Tap to take out', cabbage: 'Cabbage', farmer: 'Farmer', boat: 'Boat' },
+zh: { undo: '撤销', restart: '重来', hint: '提示', crossingsLabel: '过河次数：0', sound: '声音', lang: '语言', go: '出发', goLabel: '过河', wolf: '狼', sheepOut: '羊，在船上。点一下让它下船', cabbage: '白菜', farmer: '农夫', boat: '小船' }
+};
+const on = { bg: '#22324A', fg: '#FFFFFF' };
+const off = { bg: 'transparent', fg: '#22324A' };
+return { t: S[lang], zh: lang === 'zh' ? on : off, en: lang === 'en' ? on : off, zhOn: lang === 'zh', enOn: lang === 'en' };
+}
+} }
+];
+
+const artUrl = (name) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ART[name]);
+const escapeHtml = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const lookup = (vals, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), vals);
+
+function fill(markup, vals) {
+  return markup
+    .replace(/\.\.\/art\/([\w-]+)\.svg/g, (_, name) => artUrl(name))
+    .replace(/\{\{\s*([\w.$]+)\s*\}\}/g, (_, path) => {
+      const v = lookup(vals, path);
+      return v === undefined ? '' : escapeHtml(v);
+    });
+}
+
+const state = { lang: 'default', crossings: 9 };
+const views = [];
+
+for (const s of SCREENS) {
+  const fig = document.createElement('figure');
+  const frame = document.createElement('div');
+  frame.className = 'frame';
+  frame.style.maxWidth = s.width + 'px';
+  frame.style.aspectRatio = s.width + ' / ' + s.height;
+  const host = document.createElement('div');
+  host.style.width = s.width + 'px';
+  host.style.height = s.height + 'px';
+  const root = host.attachShadow({ mode: 'open' });
+  frame.appendChild(host);
+  const cap = document.createElement('figcaption');
+  cap.innerHTML = '<b>' + escapeHtml(s.caption) + '</b> <span>· ' + s.width + '×' + s.height + ' · ' + escapeHtml(s.name) + '.dc.html</span>';
+  fig.append(frame, cap);
+  document.getElementById('screens').appendChild(fig);
+  new ResizeObserver(() => { host.style.transform = 'scale(' + frame.clientWidth / s.width + ')'; }).observe(frame);
+  views.push({ s, root, markup: document.getElementById('screen-' + s.name).innerHTML });
+}
+
+function render() {
+  for (const { s, root, markup } of views) {
+    const props = { ...s.defaults };
+    if (state.lang !== 'default') props.lang = state.lang;
+    if ('crossings' in props) props.crossings = state.crossings;
+    const vals = new s.Component(props).renderVals();
+    root.innerHTML = fill(markup, vals);
+  }
+}
+
+document.getElementById('lang').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  state.lang = b.dataset.lang;
+  for (const x of document.querySelectorAll('#lang button')) x.setAttribute('aria-pressed', String(x === b));
+  render();
+});
+document.getElementById('crossings').addEventListener('change', (e) => { state.crossings = Number(e.target.value); render(); });
+
+for (const name of Object.keys(ART)) {
+  const fig = document.createElement('figure');
+  fig.innerHTML = '<img alt="' + name + '" src="' + artUrl(name) + '"><figcaption>' + name + '.svg</figcaption>';
+  document.getElementById('art').appendChild(fig);
+}
+
+render();
+</script>
+</body>
+</html>

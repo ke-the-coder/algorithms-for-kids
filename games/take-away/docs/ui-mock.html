@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden Acorn UI mock</title>
+<style>
+:root {
+  --bg: #F4F7FA; --card: #FFFFFF; --ink: #22324A; --muted: #5B6B80; --line: #D9E1EA; --accent: #22324A; --accent-ink: #FFFFFF;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141B24; --card: #1D2733; --ink: #E6EDF5; --muted: #9AAABD; --line: #2E3B4B; --accent: #E6EDF5; --accent-ink: #141B24; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 36px 0 12px; }
+p.lead { margin: 0 0 16px; color: var(--muted); max-width: 75ch; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; position: sticky; top: 0; z-index: 2; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.controls .group-label { color: var(--muted); font-size: 14px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-left: 6px; }
+.seg button { font: inherit; font-size: 14px; padding: 4px 12px; border: 0; background: var(--card); color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 20px; }
+figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+figcaption { margin-top: 8px; font-size: 14px; }
+figcaption b { font-weight: 600; }
+figcaption span { color: var(--muted); }
+.frame { position: relative; overflow: hidden; border-radius: 6px; margin: 0 auto; }
+.frame > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; color: var(--muted); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.art { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.art figure { padding: 8px; text-align: center; }
+.art img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #EAF6FB; border-radius: 6px; }
+.art figcaption { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Golden Acorn · 金橡子 (take-away): UI mock</h1>
+<p class="lead">The mock for game 2: a take-away game against a robot. A child (a squirrel) and Beep the robot take turns taking acorns from a row; whoever takes the golden acorn at the end wins. Below are fourteen screens, the six levels, and the drawings. The buttons do nothing. Beep's thought bubbles, the magic stones on the map and the look-ahead tree are worked out by a small minimax in this file, so they are right for the rules shown. Positions, sizes and wording are proposals.</p>
+
+<div class="controls">
+  <span class="group-label">Language<span class="seg" id="lang">
+    <button type="button" data-lang="default" aria-pressed="true">Each screen's own</button><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="zh" aria-pressed="false">中文</button>
+  </span></span>
+</div>
+
+<h2>Screens</h2>
+<div class="grid" id="screens"></div>
+
+<h2>Levels</h2>
+<p class="lead">Rules as data: how many acorns, how many you may take, whether the last one wins, and how far Beep looks. A "magic" pile is one to leave for Beep: whoever has to move from it loses if the other player never slips. The last two columns are computed from the rules.</p>
+<div class="tablewrap"><table id="levels"></table></div>
+
+<h2>Drawings</h2>
+<p class="lead">Characters are drawn in a 200×200 box with their feet near the bottom edge, as in River Crossing. Acorns are 100×100, the basket 120×80, the backdrops 1024×768 and 390×844. Beep's antenna has three lights: how many are lit is how far it looks ahead.</p>
+<div class="art" id="art"></div>
+</main>
+
+<script>
+'use strict';
+const FONT = "ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+
+/* ================================================================
+   Rules and Beep's search. The game's logic module will do the same.
+   ================================================================ */
+
+// depth is how many moves (yours and Beep's) Beep looks ahead.
+const LEVELS = [
+  { n: 1, pile: 7, take: [1, 2], lastWins: true, depth: 1, first: 'you', finds: 'Grab the golden acorn when you can, and never leave Beep 1 or 2.' },
+  { n: 2, pile: 8, take: [1, 2], lastWins: true, depth: 2, first: 'choose', finds: 'Leave Beep 3: whatever Beep takes, the golden acorn is yours.' },
+  { n: 3, pile: 10, take: [1, 2], lastWins: true, depth: Infinity, first: 'choose', finds: 'Leave 9, 6, 3 every time. Against a Beep that sees to the end, one slip loses.' },
+  { n: 4, pile: 12, take: [1, 2, 3], lastWins: true, depth: Infinity, first: 'choose', finds: 'Now it is 4, 8, 12, so from 12 the winning move is to let Beep go first.' },
+  { n: 5, pile: 10, take: [1, 2], lastWins: false, depth: Infinity, first: 'choose', finds: 'A prickly chestnut at the end, and nobody wants it: now 1, 4, 7, 10 are the piles to leave.' },
+  { n: 6, pile: 13, take: [1, 3, 4], lastWins: true, depth: Infinity, first: 'choose', finds: 'No simple step any more (0, 2, 7, 9…). The map shows the pattern.' },
+];
+const lightsFor = (depth) => (depth === 1 ? 1 : depth === 2 ? 2 : 3);
+const moves = (pile, take) => take.filter((k) => k <= pile);
+
+// The pile is 0: whoever just moved took the last one.
+function endValue(maxToMove, lastWins) {
+  return !maxToMove === lastWins ? 1 : -1; // +1: Beep (MAX) wins
+}
+function minimax(pile, lv, depth, maxToMove) {
+  if (pile === 0) return endValue(maxToMove, lv.lastWins);
+  if (depth === 0) return 0; // past the horizon: Beep can't tell
+  const vals = moves(pile, lv.take).map((k) => minimax(pile - k, lv, depth - 1, !maxToMove));
+  return maxToMove ? Math.max(...vals) : Math.min(...vals);
+}
+// Each move Beep could make from `pile`, scored as far as Beep can see.
+function beepOptions(pile, lv) {
+  const opts = moves(pile, lv.take).map((k) => ({ take: k, left: pile - k, val: minimax(pile - k, lv, lv.depth - 1, false) }));
+  const best = Math.max(...opts.map((o) => o.val));
+  const chosen = opts.find((o) => o.val === best);
+  for (const o of opts) o.chosen = o === chosen;
+  return opts;
+}
+// Magic: whoever has to move from this pile loses against perfect play.
+const isMagic = (pile, lv) => minimax(pile, lv, Infinity, true) === -1;
+const winningTake = (pile, lv) => moves(pile, lv.take).find((k) => isMagic(pile - k, lv));
+
+function gameTree(pile, lv, maxToMove, depth = 0) {
+  const node = { pile, max: maxToMove, depth, kids: [] };
+  if (pile > 0) {
+    for (const k of moves(pile, lv.take)) {
+      const kid = gameTree(pile - k, lv, !maxToMove, depth + 1);
+      kid.take = k;
+      node.kids.push(kid);
+    }
+  }
+  return node;
+}
+// Alpha-beta over the whole tree. Scores are only ever -1 or +1, so the window starts there.
+function alphaBeta(node, alpha, beta, lv) {
+  node.seen = true;
+  if (node.pile === 0) return (node.val = endValue(node.max, lv.lastWins));
+  let v = node.max ? -Infinity : Infinity;
+  for (const kid of node.kids) {
+    const kv = alphaBeta(kid, alpha, beta, lv);
+    if (node.max ? kv > v : kv < v) { v = kv; node.best = kid; }
+    if (node.max) alpha = Math.max(alpha, v); else beta = Math.min(beta, v);
+    if (alpha >= beta) break;
+  }
+  return (node.val = v);
+}
+
+/* ================================================================
+   Drawings
+   ================================================================ */
+
+const doc = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">\n${body}\n</svg>`;
+const shadow = (cx, cy, rx, ry = 8) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#22324A" opacity="0.15"/>`;
+const sparkle = (x, y, r) => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z" fill="#FFF6C8" stroke="#E9A923" stroke-width="1.4" stroke-linejoin="round"/>`;
+
+// In a 100×100 box.
+function acornParts(gold) {
+  const c = gold
+    ? { nut: '#FFC83D', shade: '#EFA62A', hi: '#FFEBA0', cap: '#C98A2E', dot: '#E6B24C', stem: '#8F6234' }
+    : { nut: '#C98A4B', shade: '#AE7135', hi: '#E4B37A', cap: '#7A5230', dot: '#95693F', stem: '#6B4A32' };
+  let dots = '';
+  for (const [x, y] of [[29, 41], [40, 38], [50, 37], [60, 38], [71, 41], [34, 31], [45, 28], [55, 28], [66, 31]]) dots += `<circle cx="${x}" cy="${y}" r="2.6" fill="${c.dot}"/>`;
+  return `<path d="M26 44 C26 70 40 88 50 93 C60 88 74 70 74 44 Z" fill="${c.nut}"/>
+<path d="M61 46 C64 66 60 80 50 93 C60 88 74 70 74 44 Z" fill="${c.shade}"/>
+<ellipse cx="38" cy="61" rx="5" ry="11" transform="rotate(-12 38 61)" fill="${c.hi}"/>
+<path d="M19 46 C19 28 33 19 50 19 C67 19 81 28 81 46 C70 52 30 52 19 46 Z" fill="${c.cap}"/>
+${dots}
+<path d="M50 21 C50 14 52 9 57 5" fill="none" stroke="${c.stem}" stroke-width="5" stroke-linecap="round"/>`;
+}
+const acornArt = () => doc(100, 100, shadow(50, 95, 20, 3.5) + acornParts(false));
+const goldArt = () => doc(100, 100, shadow(50, 95, 20, 3.5) + acornParts(true) + sparkle(14, 30, 8) + sparkle(88, 62, 6) + sparkle(84, 16, 5));
+
+function chestnutArt() {
+  let spikes = '';
+  for (let a = 0; a < 360; a += 15) {
+    const r = (a * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
+    spikes += `M${(50 + 26 * c).toFixed(1)} ${(56 + 26 * s).toFixed(1)} L${(50 + 41 * c).toFixed(1)} ${(56 + 41 * s).toFixed(1)} `;
+  }
+  let inner = '';
+  for (const [x, y] of [[36, 62], [50, 70], [63, 58], [42, 78], [58, 80], [30, 50], [68, 46]]) inner += `M${x} ${y} l3 -6 l3 6 `;
+  return doc(100, 100, `${shadow(50, 96, 26, 3.5)}
+<path d="${spikes}" stroke="#4F8A2C" stroke-width="3" stroke-linecap="round"/>
+<circle cx="50" cy="56" r="30" fill="#7DBA4A"/>
+<path d="${inner}" fill="none" stroke="#5E9A34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 40 Q50 28 64 40 Q50 50 36 40 Z" fill="#8A4F24"/>
+<ellipse cx="46" cy="38" rx="5" ry="2.2" fill="#B0703A"/>`);
+}
+
+function basketArt() {
+  return doc(120, 80, `<ellipse cx="60" cy="76" rx="48" ry="4" fill="#22324A" opacity="0.15"/>
+<path d="M12 30 H108 L97 69 Q95 76 88 76 H32 Q25 76 23 69 Z" fill="#C98A4B"/>
+<path d="M15 44 H105 M19 58 H101 M36 32 L39 76 M60 32 V76 M84 32 L81 76" stroke="#A8743F" stroke-width="3" fill="none"/>
+<rect x="6" y="22" width="108" height="14" rx="7" fill="#A8743F"/>`);
+}
+
+// The child's side: a squirrel facing right, in a 200×200 box.
+function squirrelArt(pose) {
+  const F = '#E58B3A', T = '#D27731', D = '#B5622A', CR = '#FCE6C4', P = '#F4A6AE', K = '#1E2330';
+  const limb = (d) => `<path d="${d}" fill="none" stroke="${T}" stroke-width="11" stroke-linecap="round"/>`;
+  const paw = (x, y, r = 7.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${D}"/>`;
+  let s = shadow(110, 189, 56);
+  // tail, behind
+  s += `<path d="M92 180 C40 184 12 150 16 112 C20 80 42 70 38 46 C35 26 50 8 72 10 C94 12 100 38 88 54 C78 66 64 72 64 94 C64 120 84 138 100 152 Z" fill="${T}"/>`;
+  s += `<path d="M84 170 C48 170 28 146 30 114 C32 90 50 80 50 56 C50 42 58 28 71 25" fill="none" stroke="#F2AA66" stroke-width="7" stroke-linecap="round"/>`;
+  // feet, body, belly
+  s += `<ellipse cx="102" cy="183" rx="18" ry="7.5" fill="${D}"/><ellipse cx="138" cy="183" rx="18" ry="7.5" fill="${D}"/>`;
+  s += `<ellipse cx="118" cy="144" rx="38" ry="41" fill="${F}"/>`;
+  s += `<ellipse cx="125" cy="150" rx="23" ry="29" fill="${CR}"/>`;
+  s += `<ellipse cx="97" cy="165" rx="17" ry="19" fill="${T}"/>`;
+  // arms
+  if (pose === 'cheer') {
+    s += limb('M100 120 Q78 98 72 62') + paw(72, 57, 8.5) + limb('M150 120 Q170 98 170 66') + paw(170, 61, 8.5);
+  } else if (pose === 'think') {
+    s += limb('M100 120 Q108 132 120 134') + paw(123, 133) + limb('M152 124 Q164 114 146 112') + paw(141, 111);
+  } else if (pose === 'oops') {
+    s += limb('M100 120 Q104 114 110 112') + paw(112, 111) + limb('M152 122 Q150 114 142 112') + paw(139, 111);
+  } else {
+    s += limb('M100 120 Q108 132 120 134') + paw(123, 133) + limb('M152 124 Q150 134 140 135') + paw(137, 133);
+  }
+  // ears and head
+  s += `<path d="M86 58 C78 42 76 24 84 12 C96 18 106 30 110 44 Z" fill="${F}"/><path d="M90 50 C86 40 85 30 88 22 C95 27 100 34 103 42 Z" fill="${P}"/>`;
+  s += `<path d="M128 44 C134 30 144 18 156 12 C162 26 160 42 154 58 Z" fill="${F}"/><path d="M134 43 C138 34 144 27 151 23 C154 31 153 40 150 49 Z" fill="${P}"/>`;
+  s += `<path d="M84 13 l-5 -7 M84 13 l1 -9 M156 13 l-1 -9 M156 13 l5 -7" stroke="${D}" stroke-width="3" stroke-linecap="round"/>`;
+  s += `<circle cx="120" cy="76" r="40" fill="${F}"/>`;
+  s += `<ellipse cx="124" cy="95" rx="22" ry="15" fill="${CR}"/>`;
+  if (pose !== 'oops') s += `<circle cx="97" cy="92" r="6.5" fill="${P}" opacity="0.65"/><circle cx="151" cy="90" r="6.5" fill="${P}" opacity="0.65"/>`;
+  const nose = `<ellipse cx="124" cy="89" rx="5.5" ry="4" fill="#5A3A2E"/>`;
+  const line = `fill="none" stroke="${K}" stroke-linecap="round"`;
+  if (pose === 'cheer') {
+    s += `<path d="M99 79 Q106 69 113 79 M133 79 Q140 69 147 79" ${line} stroke-width="3.4"/>`;
+    s += nose + `<path d="M113 95 Q124 113 135 95 Z" fill="#7A2E2E"/><rect x="120" y="95" width="8" height="5" rx="1.5" fill="#FFFFFF"/>`;
+    s += `<g transform="translate(149 18) scale(0.42)">${acornParts(true)}</g>`;
+  } else if (pose === 'think') {
+    s += `<circle cx="109" cy="73" r="6.5" fill="${K}"/><circle cx="141" cy="73" r="6.5" fill="${K}"/><circle cx="111" cy="70.5" r="2.3" fill="#FFFFFF"/><circle cx="143" cy="70.5" r="2.3" fill="#FFFFFF"/>`;
+    s += `<path d="M99 61 Q106 57 113 60 M133 59 Q140 56 147 60" ${line} stroke-width="3"/>`;
+    s += nose + `<path d="M118 99 Q124 97 130 100" ${line} stroke-width="2.6"/>`;
+  } else if (pose === 'oops') {
+    s += `<circle cx="107" cy="77" r="7.5" fill="${K}"/><circle cx="141" cy="77" r="7.5" fill="${K}"/><circle cx="109.5" cy="74" r="2.8" fill="#FFFFFF"/><circle cx="143.5" cy="74" r="2.8" fill="#FFFFFF"/>`;
+    s += `<path d="M97 64 L111 59 M137 59 L151 64" ${line} stroke-width="3"/>`;
+    s += nose + `<ellipse cx="124" cy="101" rx="4" ry="5" fill="#7A2E2E"/>`;
+    s += `<path d="M166 38 C160 48 160 54 166 54 C172 54 172 48 166 38 Z" fill="#7FC8F0"/>`;
+  } else {
+    s += `<circle cx="107" cy="76" r="7" fill="${K}"/><circle cx="141" cy="76" r="7" fill="${K}"/><circle cx="109.5" cy="73.5" r="2.4" fill="#FFFFFF"/><circle cx="143.5" cy="73.5" r="2.4" fill="#FFFFFF"/>`;
+    s += nose + `<rect x="120" y="97" width="8" height="6.5" rx="1.6" fill="#FFFFFF"/><path d="M115 95 Q119.5 99.5 124 95 Q128.5 99.5 133 95" ${line} stroke-width="2.4"/>`;
+  }
+  return doc(200, 200, s);
+}
+
+// Beep's face, drawn on its screen (x 56–144, y 46–104 of the 200×200 box).
+function beepFace(kind) {
+  const G = '#8FF5E6', P = '#F4A6AE';
+  const cheeks = `<ellipse cx="68" cy="91" rx="5.5" ry="3.6" fill="${P}" opacity="0.85"/><ellipse cx="132" cy="91" rx="5.5" ry="3.6" fill="${P}" opacity="0.85"/>`;
+  const st = `fill="none" stroke="${G}" stroke-linecap="round" stroke-linejoin="round"`;
+  switch (kind) {
+    case 'happy': return cheeks + `<path d="M74 75 Q83 63 92 75 M108 75 Q117 63 126 75" ${st} stroke-width="4.4"/><path d="M87 84 Q100 100 113 84 Z" fill="${G}"/>`;
+    case 'worried': return `<path d="M73 63 L90 57 M110 57 L127 63" ${st} stroke-width="3.4"/><ellipse cx="84" cy="75" rx="6.5" ry="8.5" fill="${G}"/><ellipse cx="116" cy="75" rx="6.5" ry="8.5" fill="${G}"/><path d="M84 93 q4 -4.5 8 0 t8 0 t8 0 t8 0" ${st} stroke-width="3.4"/>`;
+    case 'think': return cheeks + `<ellipse cx="80" cy="68" rx="6.5" ry="9" fill="${G}"/><ellipse cx="112" cy="68" rx="6.5" ry="9" fill="${G}"/><path d="M93 90 L109 87" ${st} stroke-width="3.6"/>`;
+    case 'unknown': return `<path d="M88 66 Q88 56 100 56 Q112 56 112 66 Q112 73 103 77 Q100 79 100 84" ${st} stroke-width="5.5"/><circle cx="100" cy="94" r="3.6" fill="${G}"/>`;
+    default: return cheeks + `<ellipse cx="84" cy="71" rx="7.5" ry="10" fill="${G}"/><ellipse cx="116" cy="71" rx="7.5" ry="10" fill="${G}"/><path d="M90 87 Q100 95 110 87" ${st} stroke-width="3.8"/>`;
+  }
+}
+
+// The robot, in a 200×200 box. `lights` is how many of its three antenna lights are on.
+function beepArt(pose, lights) {
+  const T = '#5CC6BA', TD = '#3C9A90', TL = '#A6E8DF';
+  const arm = (d) => `<path d="${d}" fill="none" stroke="${TD}" stroke-width="10" stroke-linecap="round"/>`;
+  const hand = (x, y) => `<circle cx="${x}" cy="${y}" r="9.5" fill="${TD}"/>`;
+  const armL = arm('M64 126 C50 132 46 144 48 154') + hand(48, 157);
+  const armR = arm('M136 126 C150 132 154 144 152 154') + hand(152, 157);
+  let s = shadow(100, 189, 50);
+  s += `<rect x="96" y="22" width="8" height="16" rx="3" fill="${TD}"/><rect x="64" y="5" width="72" height="24" rx="12" fill="${TD}"/>`;
+  for (let i = 0; i < 3; i++) {
+    const cx = 80 + i * 20;
+    s += i < lights
+      ? `<circle cx="${cx}" cy="17" r="9.5" fill="#FFF3C2"/><circle cx="${cx}" cy="17" r="6.5" fill="#FFC83D"/>`
+      : `<circle cx="${cx}" cy="17" r="6" fill="#2A5F59" stroke="#A6E8DF" stroke-width="1.6"/>`;
+  }
+  s += `<rect x="68" y="170" width="28" height="16" rx="8" fill="${TD}"/><rect x="104" y="170" width="28" height="16" rx="8" fill="${TD}"/>`;
+  s += `<rect x="60" y="108" width="80" height="68" rx="26" fill="${T}"/>`;
+  s += `<rect x="76" y="124" width="48" height="32" rx="11" fill="#E9FBF8"/><circle cx="90" cy="140" r="5.5" fill="#FFC83D"/><circle cx="110" cy="140" r="5.5" fill="#F0705A"/>`;
+  s += `<circle cx="42" cy="74" r="11" fill="${TD}"/><circle cx="158" cy="74" r="11" fill="${TD}"/>`;
+  s += `<rect x="44" y="34" width="112" height="80" rx="32" fill="${T}"/>`;
+  s += `<path d="M64 41 Q74 38 90 38" fill="none" stroke="${TL}" stroke-width="4" stroke-linecap="round"/>`;
+  s += `<rect x="56" y="46" width="88" height="58" rx="22" fill="#22324A"/>`;
+  const face = { think: 'think', happy: 'happy', worried: 'worried', clap: 'happy', win: 'happy' }[pose] || 'idle';
+  s += beepFace(face);
+  if (pose === 'think') s += armL + arm('M136 126 C158 124 162 110 152 104') + hand(148, 104);
+  else if (pose === 'clap') {
+    s += arm('M64 128 C64 142 78 150 90 150') + hand(93, 148) + arm('M136 128 C136 142 122 150 110 150') + hand(107, 148);
+    s += `<path d="M80 134 l-8 -5 M78 160 l-8 4 M120 134 l8 -5 M122 160 l8 4" stroke="#FFC83D" stroke-width="3.4" stroke-linecap="round"/>`;
+  } else if (pose === 'win') {
+    s += armL + `<g transform="translate(147 6) scale(0.44)">${acornParts(true)}</g>` + arm('M136 124 C158 112 170 82 168 54') + hand(168, 50);
+  } else s += armL + armR;
+  if (pose === 'worried') s += `<path d="M168 36 C162 46 162 52 168 52 C174 52 174 46 168 36 Z" fill="#7FC8F0"/>`;
+  return doc(200, 200, s);
+}
+
+function bgLand() {
+  let tufts = '';
+  for (const [x, y] of [[300, 420], [470, 380], [720, 400], [960, 470], [40, 640], [620, 730], [880, 720], [380, 740]]) tufts += `M${x} ${y} q3 -12 6 0 q3 -14 6 0 q3 -11 6 0 `;
+  let flowers = '';
+  for (const [x, y] of [[372, 470], [650, 404], [990, 560], [200, 720], [760, 744]]) {
+    flowers += `<g><circle cx="${x - 5}" cy="${y}" r="4.5" fill="#FFFFFF"/><circle cx="${x + 5}" cy="${y}" r="4.5" fill="#FFFFFF"/><circle cx="${x}" cy="${y - 5}" r="4.5" fill="#FFFFFF"/><circle cx="${x}" cy="${y + 5}" r="4.5" fill="#FFFFFF"/><circle cx="${x}" cy="${y}" r="3.5" fill="#FFC83D"/></g>`;
+  }
+  let hanging = '';
+  for (const [x, y] of [[96, 196], [196, 206], [240, 150], [70, 128]]) hanging += `<g transform="translate(${x} ${y}) scale(0.16)">${acornParts(false)}</g>`;
+  return doc(1024, 768, `<rect width="1024" height="768" fill="#C9ECF8"/>
+<circle cx="580" cy="166" r="70" fill="#FFF3C2" opacity="0.7"/><circle cx="580" cy="166" r="44" fill="#FFD96A"/>
+<g fill="#FFFFFF">
+<ellipse cx="400" cy="178" rx="56" ry="16"/><ellipse cx="380" cy="167" rx="26" ry="18"/><ellipse cx="418" cy="160" rx="30" ry="21"/>
+<ellipse cx="790" cy="128" rx="50" ry="15"/><ellipse cx="772" cy="118" rx="24" ry="17"/><ellipse cx="806" cy="112" rx="27" ry="19"/>
+<ellipse cx="960" cy="214" rx="40" ry="12"/><ellipse cx="948" cy="205" rx="20" ry="14"/>
+</g>
+<path d="M0 270 C110 214 240 210 350 254 C460 206 590 200 700 250 C810 208 930 212 1024 252 V350 H0 Z" fill="#B7E3BE"/>
+<path d="M0 306 C150 262 310 270 440 302 C570 262 790 258 1024 298 V370 H0 Z" fill="#9AD9A4"/>
+<rect x="676" y="276" width="7" height="30" fill="#9A6B3F"/><circle cx="679.5" cy="266" r="20" fill="#5DB572"/><circle cx="673" cy="259" r="8" fill="#74C485"/>
+<rect x="896" y="282" width="6" height="26" fill="#9A6B3F"/><circle cx="899" cy="274" r="15" fill="#5DB572"/>
+<path d="M118 336 C132 300 134 250 126 196 L172 196 C164 250 168 300 186 336 Z" fill="#9A6B3F"/>
+<path d="M134 236 C120 226 104 224 90 228" fill="none" stroke="#9A6B3F" stroke-width="10" stroke-linecap="round"/>
+<ellipse cx="152" cy="262" rx="8" ry="11" fill="#6B4A32"/>
+<g fill="#5DB572"><circle cx="150" cy="150" r="88"/><circle cx="74" cy="188" r="54"/><circle cx="232" cy="186" r="56"/><circle cx="94" cy="104" r="60"/><circle cx="212" cy="98" r="64"/><circle cx="150" cy="58" r="62"/><circle cx="270" cy="128" r="40"/></g>
+<g fill="#74C485"><circle cx="116" cy="84" r="26"/><circle cx="196" cy="68" r="22"/><circle cx="88" cy="166" r="18"/><circle cx="214" cy="150" r="20"/><circle cx="268" cy="118" r="14"/></g>
+${hanging}
+<path d="M0 330 C180 310 380 312 512 316 C660 310 860 308 1024 326 V768 H0 Z" fill="#8FD46A"/>
+<ellipse cx="560" cy="652" rx="470" ry="72" fill="#84CB5F"/>
+<path d="M0 718 C220 706 420 716 620 710 C820 704 930 712 1024 706 V768 H0 Z" fill="#7DC25A"/>
+<path d="${tufts}" fill="none" stroke="#6DB84C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+${flowers}
+<rect x="990" y="686" width="10" height="18" rx="4" fill="#FBE9D0"/><path d="M978 690 Q995 664 1012 690 Z" fill="#E2574C"/><circle cx="990" cy="681" r="3" fill="#FFFFFF"/><circle cx="1000" cy="676" r="2.5" fill="#FFFFFF"/>`);
+}
+
+function bgPort() {
+  let tufts = '';
+  for (const [x, y] of [[40, 330], [330, 360], [26, 600], [350, 560], [180, 740]]) tufts += `M${x} ${y} q3 -12 6 0 q3 -14 6 0 q3 -11 6 0 `;
+  return doc(390, 844, `<rect width="390" height="844" fill="#C9ECF8"/>
+<circle cx="76" cy="176" r="44" fill="#FFF3C2" opacity="0.7"/><circle cx="76" cy="176" r="28" fill="#FFD96A"/>
+<g fill="#FFFFFF"><ellipse cx="180" cy="150" rx="40" ry="12"/><ellipse cx="166" cy="141" rx="20" ry="14"/><ellipse cx="194" cy="137" rx="22" ry="15"/></g>
+<path d="M0 238 C70 204 150 202 220 228 C280 204 350 206 390 224 V310 H0 Z" fill="#B7E3BE"/>
+<path d="M0 262 C100 238 200 244 270 262 C320 250 360 252 390 258 V320 H0 Z" fill="#9AD9A4"/>
+<rect x="46" y="234" width="7" height="30" fill="#9A6B3F"/><circle cx="49.5" cy="224" r="22" fill="#5DB572"/><circle cx="43" cy="217" r="9" fill="#74C485"/>
+<path d="M0 270 C120 262 260 264 390 270 V844 H0 Z" fill="#8FD46A"/>
+<ellipse cx="195" cy="520" rx="210" ry="124" fill="#84CB5F"/>
+<path d="M0 760 C120 752 260 758 390 750 V844 H0 Z" fill="#7DC25A"/>
+<path d="${tufts}" fill="none" stroke="#6DB84C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`);
+}
+
+const ART = {
+  'squirrel': () => squirrelArt('idle'),
+  'squirrel-think': () => squirrelArt('think'),
+  'squirrel-cheer': () => squirrelArt('cheer'),
+  'squirrel-oops': () => squirrelArt('oops'),
+  'beep': (l) => beepArt('idle', l),
+  'beep-think': (l) => beepArt('think', l),
+  'beep-happy': (l) => beepArt('happy', l),
+  'beep-worried': (l) => beepArt('worried', l),
+  'beep-clap': (l) => beepArt('clap', l),
+  'beep-win': (l) => beepArt('win', l),
+  'acorn': acornArt,
+  'acorn-gold': goldArt,
+  'chestnut': chestnutArt,
+  'basket': basketArt,
+  'bg-land': bgLand,
+  'bg-port': bgPort,
+};
+const artCache = new Map();
+function art(name, lights = 3) {
+  const key = name + ':' + lights;
+  if (!artCache.has(key)) artCache.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ART[name](lights)));
+  return artCache.get(key);
+}
+
+/* ================================================================
+   Words, in English and 简体中文
+   ================================================================ */
+
+const orList = (ks, sep, or) => (ks.length === 1 ? String(ks[0]) : ks.slice(0, -1).join(sep) + or + ks[ks.length - 1]);
+const S = {
+  en: {
+    undo: 'Undo', restart: 'Restart', hint: 'Hint', sound: 'Sound', lang: 'Language', levels: 'Levels', back: 'Back', game: 'Game',
+    you: 'You, the squirrel', beep: 'Beep the robot',
+    yourTurn: 'Your turn', beepTurn: 'Beep’s turn',
+    take: 'Take!', takeLabel: 'Take the acorns you picked',
+    acorns: (n) => `${n} acorn${n === 1 ? '' : 's'}`,
+    leftFor: (n) => `${n} left for Beep`,
+    looks: (d) => (d === 1 ? 'Looks 1 move ahead' : d === 2 ? 'Looks 2 moves ahead' : 'Sees to the end'),
+    looksShort: (d) => (d === 1 ? '1 move ahead' : d === 2 ? '2 moves ahead' : 'to the end'),
+    beat: (d) => `You beat Beep, who ${d === 1 ? 'looks 1 move ahead' : d === 2 ? 'looks 2 moves ahead' : 'sees to the end'}.`,
+    intro: 'Tap 1 or 2 acorns, then Take. Get the golden acorn to win!',
+    takeList: (ks) => 'take ' + orList(ks, ', ', ' or '),
+    goldWins: 'Get the golden acorn', pricklyLoses: 'Don’t get the prickly one',
+    endWin: 'golden acorn wins', endLose: 'prickly one loses',
+    whoFirst: 'Who goes first?', meFirst: 'Me', beepFirst: 'Beep',
+    thinking: 'Beep is thinking…', takeN: (k) => `take ${k}`,
+    leftHtml: (n) => `<span class="num">${n}</span><small>left</small>`,
+    canWin: 'I can win from here!', cantSee: 'I can’t see past your next turn.',
+    uhoh: 'Uh-oh!', uhohWhy: (n) => `From ${n}, Beep can see a way to win.`, takeBack: 'Take my move back', playOn: 'Play on',
+    hintQ: 'After your turn, how many will Beep have?', showMe: 'Show me',
+    hintMove: (k, n) => `Take ${k}, and leave Beep ${n}.`,
+    youWin: 'You got the golden acorn!', nextStar: 'Win again with a new pile for the next star.', stars: (n) => `${n} out of 3 stars`,
+    nextLevel: 'Next level', playAgain: 'Play again', seeMap: 'See the map',
+    beepWins: 'Beep got the golden acorn', goodGame: 'Good game! Want to try that bit again?', backToTurn: 'Go back to where it turned',
+    title: 'Golden Acorn', tagline: 'Take turns with Beep the robot. Whoever gets the golden acorn wins!',
+    level: (n) => `Level ${n}`, locked: 'Locked',
+    mapTitle: 'The game map', mapSub: 'Each stone is how many acorns are left. Leave Beep on a magic stone, and Beep can’t win.',
+    tabStones: 'The stones', tabThinks: 'How Beep thinks',
+    yourHops: 'Your turns', beepHops: 'Beep’s turns', magic: 'Magic stone', turned: 'Here it turned', betterKey: 'A better move',
+    better: (k, n) => `Better: take ${k}, leave ${n}`,
+    findTitle: 'How to find the magic stones: start at the end',
+    find: [
+      '0 is magic: if Beep is left 0, you took the golden acorn.',
+      'Leave Beep 1 or 2, and Beep takes the golden acorn. So 1 and 2 are not magic.',
+      'Leave Beep 3: whatever Beep takes, you can take the rest. So 3 is magic. Keep going back…',
+    ],
+    treeTitle: 'How Beep thinks · for grown-ups', treeSub: 'Beep tries every move, then every reply, to the end of the game. This is minimax.',
+    from: (n) => `From ${n} acorns, Beep to move`, beepLooks: 'Beep looks: to the end',
+    maxRow: 'Beep · MAX', minRow: 'You · MIN',
+    treeP: 'On its own turn, Beep takes the highest score (MAX). On your turn, it expects your best reply, which is the lowest score for Beep (MIN).',
+    keyMax: 'Beep’s turn', keyMin: 'Your turn', keyPlus: '+1 Beep wins', keyMinus: '−1 you win',
+    keyPruned: 'Skipped. One reply already beats that move, so the rest can’t change Beep’s choice (alpha-beta pruning).',
+    keyCut: 'A Beep that looks 2 moves ahead stops at the dotted line and scores what it can’t see as “?”.',
+    cutShort: 'looks 2 ahead: stops here',
+    choice: 'Beep’s choice: take 2, leave you 3.',
+  },
+  zh: {
+    undo: '撤销', restart: '重来', hint: '提示', sound: '声音', lang: '语言', levels: '关卡', back: '返回', game: '游戏',
+    you: '你（小松鼠）', beep: '机器人哔哔',
+    yourTurn: '轮到你', beepTurn: '轮到哔哔',
+    take: '拿走', takeLabel: '拿走选好的橡子',
+    acorns: (n) => `${n} 个橡子`,
+    leftFor: (n) => `留给哔哔 ${n} 个`,
+    looks: (d) => (d === 1 ? '往前看 1 步' : d === 2 ? '往前看 2 步' : '一直看到最后'),
+    looksShort: (d) => (d === 1 ? '看 1 步' : d === 2 ? '看 2 步' : '看到最后'),
+    beat: (d) => `你赢了${d === 1 ? '往前看 1 步' : d === 2 ? '往前看 2 步' : '一直看到最后'}的哔哔！`,
+    intro: '点 1 个或 2 个橡子，再点“拿走”。拿到金橡子就赢！',
+    takeList: (ks) => '拿 ' + orList(ks, '、', ' 或 ') + ' 个',
+    goldWins: '拿到金橡子就赢', pricklyLoses: '别拿到刺球',
+    endWin: '拿到金橡子就赢', endLose: '拿到刺球就输',
+    whoFirst: '谁先拿？', meFirst: '我先', beepFirst: '哔哔先',
+    thinking: '哔哔在想……', takeN: (k) => `拿 ${k} 个`,
+    leftHtml: (n) => `<small>剩</small><span class="num">${n}</span><small>个</small>`,
+    canWin: '这下我能赢了！', cantSee: '再往后，我就看不到了。',
+    uhoh: '哎呀！', uhohWhy: (n) => `剩 ${n} 个时，<wbr>哔哔已经看到<wbr>赢的办法了。`, takeBack: '收回这一步', playOn: '接着玩',
+    hintQ: '你拿完以后，会给哔哔留下几个？', showMe: '告诉我',
+    hintMove: (k, n) => `拿 ${k} 个，给哔哔留下 ${n} 个。`,
+    youWin: '你拿到金橡子啦！', nextStar: '换一堆橡子再赢一次，<wbr>就能再得一颗星。', stars: (n) => `${n} 颗星（共 3 颗）`,
+    nextLevel: '下一关', playAgain: '再玩一次', seeMap: '看地图',
+    beepWins: '这次哔哔<wbr>拿到了金橡子', goodGame: '玩得真好！<wbr>要不要回去再试一次？', backToTurn: '回到关键的那一步',
+    title: '金橡子', tagline: '和机器人哔哔轮流拿橡子，谁拿到金橡子谁就赢！',
+    level: (n) => `第 ${n} 关`, locked: '还没解锁',
+    mapTitle: '游戏地图', mapSub: '每块石头表示还剩几个橡子。把哔哔留在魔法石上，哔哔就赢不了。',
+    tabStones: '石头路', tabThinks: '哔哔怎么想',
+    yourHops: '你拿的', beepHops: '哔哔拿的', magic: '魔法石', turned: '关键的一步', betterKey: '更好的走法',
+    better: (k, n) => `更好：拿 ${k} 个，留下 ${n} 个`,
+    findTitle: '怎样找到魔法石：从最后往前推',
+    find: [
+      '0 是魔法石：给哔哔留下 0 个，说明金橡子已经被你拿走了。',
+      '给哔哔留下 1 或 2 个，哔哔就能拿到金橡子。所以 1 和 2 不是魔法石。',
+      '给哔哔留下 3 个：不管它拿几个，剩下的你都能拿走。所以 3 是魔法石。接着往前推……',
+    ],
+    treeTitle: '哔哔是怎么想的 · 给大人看', treeSub: '哔哔把每一种拿法、每一种回应都试一遍，一直试到游戏结束。这就是极小化极大（minimax）。',
+    from: (n) => `局面：剩 ${n} 个，轮到哔哔`, beepLooks: '哔哔看：一直到最后',
+    maxRow: '哔哔 · MAX', minRow: '你 · MIN',
+    treeP: '轮到自己时，哔哔选分数最高的（MAX）；轮到你时，它假设你会选最好的回应，也就是对哔哔来说分数最低的（MIN）。',
+    keyMax: '哔哔的回合', keyMin: '你的回合', keyPlus: '+1 哔哔赢', keyMinus: '−1 你赢',
+    keyPruned: '不用看：已经有一种回应能打败这一步，其他回应改变不了哔哔的选择（α-β 剪枝）。',
+    keyCut: '只往前看 2 步的哔哔，看到虚线就停下，看不到的地方记作“?”。',
+    cutShort: '看 2 步：到这里为止',
+    choice: '哔哔的选择：拿 2 个，给你留下 3 个。',
+  },
+};
+
+/* ================================================================
+   Pieces of the interface
+   ================================================================ */
+
+const ICON = {
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  restart: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  hint: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  sound: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  levels: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  take: '<path d="M12 3v11"/><path d="m7 9 5 5 5-5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/>',
+  map: '<path d="M14.1 6.3 9.9 4.2a2 2 0 0 0-1.8 0L3.6 6.4A1 1 0 0 0 3 7.3v12.1a1 1 0 0 0 1.4.9l3.7-1.8a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.2a1 1 0 0 0 .6-.9V5.4a1 1 0 0 0-1.4-.9l-3.7 1.8a2 2 0 0 1-1.8 0z"/><path d="M15 6.8v14"/><path d="M9 3.2v14"/>',
+  next: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  down: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  tap: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 9.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4 16a1.5 1.5 0 0 1 2.3-2L9 16.5"/>',
+};
+const icon = (name, size = 32, sw = 2.6) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`;
+const STAR = 'M12 2.6l2.85 5.95 6.55.85-4.8 4.55 1.2 6.5L12 17.3l-5.8 3.15 1.2-6.5-4.8-4.55 6.55-.85z';
+const starRow = (n, size) => [0, 1, 2].map((i) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${STAR}" fill="${i < n ? '#FFC83D' : '#FFFFFF'}" stroke="${i < n ? '#D4941A' : '#9FB3C2'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`).join('');
+const img = (name, size, lights, extra = '') => `<img src="${art(name, lights)}" alt="" style="width:${size}px;height:${size}px;${extra}">`;
+
+function lightsMeter(n, r = 7) {
+  const w = 6 * r + 16;
+  let s = `<svg aria-hidden="true" width="${w}" height="${2 * r + 4}" viewBox="0 0 ${w} ${2 * r + 4}">`;
+  for (let i = 0; i < 3; i++) {
+    const cx = r + 2 + i * (2 * r + 6);
+    s += i < n
+      ? `<circle cx="${cx}" cy="${r + 2}" r="${r}" fill="#FFC83D" stroke="#D4941A" stroke-width="2"/>`
+      : `<circle cx="${cx}" cy="${r + 2}" r="${r - 1}" fill="#FFFFFF" stroke="#9FB3C2" stroke-width="2"/>`;
+  }
+  return s + '</svg>';
+}
+// Beep's screen face as a small icon: happy (good for Beep), worried (bad for Beep), or ? (can't see).
+const faceIcon = (kind, w) => `<svg aria-hidden="true" width="${w}" height="${Math.round(w * 0.68)}" viewBox="54 44 92 62"><rect x="54" y="44" width="92" height="62" rx="20" fill="#22324A"/>${beepFace(kind)}</svg>`;
+// Just the head of a character, in a round frame.
+function head(name, size, lights = 3) {
+  const h = name.startsWith('beep') ? { cx: 100, cy: 62, r: 60 } : { cx: 121, cy: 66, r: 56 };
+  const k = size / (2 * h.r);
+  return `<span class="head" style="width:${size}px;height:${size}px"><img src="${art(name, lights)}" alt="" style="width:${200 * k}px;height:${200 * k}px;left:${size / 2 - h.cx * k}px;top:${size / 2 - h.cy * k}px"></span>`;
+}
+const minis = (k, size = 16, name = 'acorn') => `<span class="minis">${Array.from({ length: k }, () => img(name, size)).join('')}</span>`;
+
+const SCREEN_CSS = `
+* { box-sizing: border-box; }
+.scr { position: relative; overflow: hidden; color: #22324A; font-family: ${FONT}; line-height: 1.2; }
+.abs { position: absolute; }
+img { display: block; }
+button { font: inherit; color: inherit; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; }
+.bar { position: absolute; left: 20px; right: 20px; top: 16px; display: flex; align-items: flex-start; gap: 16px; }
+.bar .side { flex: 1 1 0; display: flex; gap: 12px; }
+.bar .side.r { justify-content: flex-end; }
+.sq { width: 76px; height: 76px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,.22); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; font-weight: 800; flex: none; }
+.sq.on { background: #FFC83D; box-shadow: 0 5px 0 #D4941A; }
+.round { width: 64px; height: 64px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,.22); display: flex; align-items: center; justify-content: center; flex: none; }
+.pill { display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 24px 0 8px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,.22); white-space: nowrap; flex: none; }
+.pill b { font-size: 22px; font-weight: 800; }
+.lang { display: flex; gap: 4px; height: 64px; padding: 6px; border-radius: 32px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,.22); flex: none; }
+.lang button { min-width: 64px; height: 52px; padding: 0 12px; border-radius: 26px; font-size: 18px; font-weight: 800; }
+.lang button[aria-pressed="true"] { background: #22324A; color: #FFFFFF; }
+.bar.c { left: 12px; right: 12px; top: 10px; gap: 8px; }
+.bar.c .side { gap: 8px; }
+.bar.c .sq { width: 52px; height: 52px; border-radius: 16px; }
+.bar.c .round { width: 52px; height: 52px; }
+.bar.c .pill { height: 52px; padding: 0 16px 0 6px; gap: 6px; }
+.bar.c .pill b { font-size: 18px; }
+.bar.c .lang { height: 52px; padding: 5px; }
+.bar.c .lang button { min-width: 50px; height: 42px; font-size: 16px; padding: 0 8px; }
+.bottom { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; gap: 8px; }
+.bottom .sq { flex: 1 1 0; width: auto; height: 62px; border-radius: 20px; font-size: 13px; }
+.head { position: relative; display: inline-block; flex: none; border-radius: 50%; overflow: hidden; background: #E6F5FB; }
+.head img { position: absolute; max-width: none; }
+.minis { display: inline-flex; gap: 1px; }
+.card { position: absolute; background: #FFFFFF; border-radius: 28px; box-shadow: 0 6px 0 rgba(34,50,74,.22); padding: 22px 24px 26px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.card h2 { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.1; text-wrap: balance; }
+.card p { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.card p.small { font-size: 17px; color: #44566C; }
+.scr:lang(zh) .card h2, .scr:lang(zh) .card p { word-break: keep-all; }
+.btn { height: 64px; padding: 0 28px 0 22px; border-radius: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: 22px; font-weight: 800; white-space: nowrap; }
+.btn.y { background: #FFC83D; box-shadow: 0 6px 0 #D4941A; }
+.btn.w { background: #EEF4F8; box-shadow: 0 5px 0 rgba(34,50,74,.18); height: 54px; font-size: 18px; padding: 0 20px 0 16px; }
+.btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.badge { width: 42px; height: 42px; border-radius: 50%; background: #D9480F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; flex: none; }
+.pic { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-radius: 22px; background: #8FD46A; font-size: 30px; font-weight: 800; }
+.bubble { position: absolute; background: #FFFFFF; border-radius: 26px; box-shadow: 0 6px 0 rgba(34,50,74,.16); padding: 12px 14px 14px; transform-origin: 0 0; }
+.bubble .bh { font-size: 15px; font-weight: 800; color: #5B6B80; margin: 0 0 6px 6px; }
+.bubble .bl { font-size: 19px; font-weight: 800; margin: 8px 6px 0; }
+.dot { position: absolute; border-radius: 50%; background: #FFFFFF; box-shadow: 0 3px 0 rgba(34,50,74,.14); }
+.opt { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 18px; }
+.opt + .opt { margin-top: 4px; }
+.opt.pick { background: #FFF4D1; box-shadow: inset 0 0 0 3px #FFC83D; }
+.opt .tk { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 62px; font-size: 14px; font-weight: 800; color: #44566C; }
+.opt .lf { display: flex; align-items: baseline; gap: 3px; min-width: 62px; justify-content: center; }
+.opt .lf small { font-size: 14px; font-weight: 800; color: #44566C; }
+.num { font-size: 28px; font-weight: 800; line-height: 1; }
+.opt svg[width="22"] { color: #9AA8B8; flex: none; }
+.take { position: absolute; border-radius: 50%; background: #FFC83D; box-shadow: 0 7px 0 #D4941A; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; gap: 0; }
+.take.off { background: #F4E7C0; color: rgba(34,50,74,.42); box-shadow: 0 7px 0 #DCCDA2; }
+.take.glow { box-shadow: 0 7px 0 #D4941A, 0 0 0 9px rgba(255,255,255,.9), 0 0 0 16px rgba(255,200,61,.35); }
+.caption { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 12px 24px 12px 14px; border-radius: 30px; background: #22324A; color: #FFFFFF; font-size: 20px; font-weight: 800; box-shadow: 0 5px 0 rgba(34,50,74,.22); white-space: nowrap; }
+.caption .ic { width: 40px; height: 40px; border-radius: 50%; background: #FFC83D; color: #22324A; display: flex; align-items: center; justify-content: center; flex: none; }
+.hintcap { position: absolute; display: flex; align-items: center; gap: 12px; padding: 10px 22px 10px 10px; border-radius: 30px; background: #FFFFFF; font-size: 21px; font-weight: 800; box-shadow: 0 5px 0 rgba(34,50,74,.22); white-space: nowrap; }
+.bulb { width: 44px; height: 44px; border-radius: 50%; background: #FFC83D; display: flex; align-items: center; justify-content: center; flex: none; }
+.chip { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 10px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 4px 0 rgba(34,50,74,.18); font-size: 15px; font-weight: 800; white-space: nowrap; }
+.chip.c { height: 32px; font-size: 13px; padding: 0 12px 0 8px; gap: 6px; }
+.count { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px 0 8px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 5px 0 rgba(34,50,74,.2); font-size: 20px; font-weight: 800; white-space: nowrap; }
+.count.leave { background: #FFC83D; box-shadow: 0 5px 0 #D4941A; }
+.count.c { height: 38px; font-size: 16px; gap: 6px; padding: 0 14px 0 6px; }
+.ring { position: absolute; border: 5px dashed #FFFFFF; border-radius: 50%; background: rgba(255,255,255,.22); }
+.arrowbadge { position: absolute; width: 52px; height: 52px; border-radius: 50%; background: #FFC83D; box-shadow: 0 5px 0 #D4941A; display: flex; align-items: center; justify-content: center; }
+.choice { width: 190px; height: 150px; border-radius: 26px; background: #FFC83D; box-shadow: 0 6px 0 #D4941A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 24px; font-weight: 800; }
+.tag { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 20px; background: #EEF4F8; font-size: 17px; font-weight: 800; }
+.lvl { position: absolute; width: 200px; padding: 14px 16px 16px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 6px 0 rgba(34,50,74,.22); display: flex; flex-direction: column; gap: 7px; }
+.lvl.cur { box-shadow: 0 6px 0 rgba(34,50,74,.22), 0 0 0 6px #FFC83D; }
+.lvl.locked { background: #EEF2F5; }
+.lvl.locked .dim, .lvl.locked .lvn { opacity: .5; }
+.lvl .lvhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.lvl .lvn { font-size: 19px; font-weight: 800; }
+.lvl .lvstars { display: flex; gap: 1px; }
+.lvl .lvlock { color: #7A8CA3; display: flex; }
+.lvl .lvrule { font-size: 17px; font-weight: 800; }
+.lvl .lvsub { font-size: 15px; font-weight: 700; color: #44566C; }
+.lvl .lvline { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; height: 26px; }
+.panel { position: absolute; inset: 0; background: #F2F9FC; }
+.ttl { position: absolute; left: 40px; top: 30px; margin: 0; font-size: 34px; font-weight: 800; }
+.sub { position: absolute; left: 40px; top: 80px; width: 760px; margin: 0; font-size: 18px; font-weight: 600; color: #44566C; line-height: 1.35; }
+.tabs { position: absolute; left: 40px; top: 136px; display: flex; gap: 8px; }
+.tabs span { height: 40px; padding: 0 18px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 3px 0 rgba(34,50,74,.14); display: flex; align-items: center; font-size: 16px; font-weight: 800; }
+.tabs span.on { background: #22324A; color: #FFFFFF; }
+.backpill { position: absolute; right: 30px; top: 30px; height: 52px; padding: 0 22px 0 16px; border-radius: 26px; background: #FFFFFF; box-shadow: 0 4px 0 rgba(34,50,74,.2); display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
+.key { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+.box { position: absolute; background: #FFFFFF; border-radius: 20px; box-shadow: 0 4px 0 rgba(34,50,74,.1); padding: 14px 20px; }
+.box h3 { margin: 0 0 8px; font-size: 17px; font-weight: 800; }
+.box ol { margin: 0; padding-left: 22px; font-size: 15px; font-weight: 600; line-height: 1.45; color: #2E4058; }
+`;
+
+/* ---------- Layouts: tablet, phone sideways, phone upright ---------- */
+
+const LAND = {
+  W: 1024, H: 768, bg: 'bg-land', bgBox: [0, 0, 1024, 768], bar: 'full', ui: 1,
+  sq: [0, 292, 214], bp: [800, 290, 204], chip: [890, 494],
+  basketYou: [176, 452, 84], basketBeep: [702, 450, 84],
+  row: { kind: 'line', cx: 566, logY: 610, logH: 58, slot: 62, maxW: 780, acorn: 58 },
+  counter: [566, 470], take: [40, 606, 108],
+  bubble: [560, 104, 270], tail: [[836, 318, 7], [849, 333, 4]],
+  caption: [512, 112],
+};
+const PLAND = {
+  W: 844, H: 390, bg: 'bg-land', bgBox: [0, -176, 844, 633], bar: 'compact', ui: 0.8,
+  sq: [12, 134, 164], bp: [688, 118, 150], chip: [762, 274],
+  basketYou: [176, 254, 70], basketBeep: [604, 254, 70],
+  row: { kind: 'line', cx: 432, logY: 328, logH: 40, slot: 48, maxW: 520, acorn: 44 },
+  counter: [402, 270], take: [34, 302, 80],
+  bubble: [480, 72, 262], tail: [[700, 214, 6], [712, 228, 4]],
+};
+const PORT = {
+  W: 390, H: 844, bg: 'bg-port', bgBox: [0, 0, 390, 844], bar: 'port', ui: 0.85,
+  sq: [10, 584, 180], bp: [206, 118, 168], chip: [290, 290],
+  basketYou: [186, 700, 72], basketBeep: [118, 228, 72],
+  row: { kind: 'grid', perRow: 5, x0: 40, logY0: 456, dy: 94, logH: 42, slot: 62, acorn: 54 },
+  counter: [195, 348], take: [270, 612, 104],
+  bubble: [14, 96, 262], tail: [],
+};
+
+function slotsFor(L, total) {
+  const R = L.row, list = [], logs = [];
+  if (R.kind === 'line') {
+    const slot = Math.min(R.slot, Math.floor(R.maxW / total));
+    const x0 = R.cx - (slot * total) / 2;
+    for (let i = 0; i < total; i++) list.push({ cx: x0 + slot * (i + 0.5), logY: R.logY });
+    logs.push({ x: x0 - R.logH * 0.4, w: slot * total + R.logH * 0.8, y: R.logY });
+  } else {
+    for (let i = 0; i < total; i++) {
+      const r = Math.floor(i / R.perRow), c = i % R.perRow;
+      list.push({ cx: R.x0 + R.slot * (c + 0.5), logY: R.logY0 + r * R.dy });
+    }
+    for (let r = 0; r * R.perRow < total; r++) {
+      const n = Math.min(R.perRow, total - r * R.perRow);
+      logs.push({ x: R.x0 - R.logH * 0.4, w: R.slot * n + R.logH * 0.8, y: R.logY0 + r * R.dy });
+    }
+  }
+  return { list, logs };
+}
+
+function logSvg(x, y, w, h) {
+  const r = h / 2, ex = x + h * 0.32;
+  return `<ellipse cx="${x + w / 2}" cy="${y + h + 4}" rx="${w / 2}" ry="${h * 0.16}" fill="#22324A" opacity="0.13"/>
+<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#A8743F"/>
+<path d="M${x + r} ${y + h * 0.13} H${x + w - r}" stroke="#C69259" stroke-width="${h * 0.16}" stroke-linecap="round"/>
+<ellipse cx="${ex}" cy="${y + r}" rx="${h * 0.3}" ry="${r - 1}" fill="#E8C48A"/>
+<ellipse cx="${ex}" cy="${y + r}" rx="${h * 0.17}" ry="${r * 0.56}" fill="none" stroke="#C9965A" stroke-width="2.4"/>
+<circle cx="${ex}" cy="${y + r}" r="${h * 0.05}" fill="#C9965A"/>`;
+}
+
+// The row of acorns: carved numbers count down to 1 at the golden end, so the front acorn's number is how many are left.
+function rowHtml(L, st) {
+  const R = L.row, lv = st.level, total = st.total || lv.pile, pile = st.pile, A = R.acorn, h = R.logH;
+  const { list, logs } = slotsFor(L, total);
+  const first = total - pile;
+  let svg = `<svg class="abs" style="left:0;top:0" width="${L.W}" height="${L.H}" viewBox="0 0 ${L.W} ${L.H}" aria-hidden="true">`;
+  for (const g of logs) svg += logSvg(g.x, g.y, g.w, h);
+  list.forEach((s, i) => {
+    const y = s.logY + h * 0.72, fs = h * 0.36;
+    svg += `<text x="${s.cx}" y="${y + 1.5}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#C69259">${total - i}</text>`;
+    svg += `<text x="${s.cx}" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#6E4522">${total - i}</text>`;
+    if (i < first) svg += `<ellipse cx="${s.cx}" cy="${s.logY + h * 0.12}" rx="${A * 0.24}" ry="${h * 0.07}" fill="#7A5230" opacity="0.55"/>`;
+  });
+  svg += '</svg>';
+  let html = svg;
+  const endName = lv.lastWins ? 'acorn-gold' : 'chestnut';
+  const picked = st.picked || 0;
+  for (let i = first; i < total; i++) {
+    const s = list[i];
+    const up = i < first + picked;
+    const top = s.logY - A * 0.93 + 5 - (up ? A * 0.45 : 0);
+    if (up) {
+      html += `<div class="abs" style="left:${s.cx - A * 0.4}px;top:${s.logY - 3}px;width:${A * 0.8}px;height:${h * 0.2}px;border-radius:50%;background:rgba(34,50,74,.2)"></div>`;
+      html += `<div class="abs" style="left:${s.cx - A * 0.58}px;top:${top - A * 0.08}px;width:${A * 1.16}px;height:${A * 1.16}px;border-radius:50%;background:rgba(255,236,160,.75)"></div>`;
+    }
+    html += `<img class="abs" src="${art(i === total - 1 ? endName : 'acorn')}" alt="" style="left:${s.cx - A / 2}px;top:${top}px;width:${A}px;height:${A}px">`;
+  }
+  if (st.hint === 2) {
+    const k = winningTake(pile, lv) || 1;
+    const a = list[first], b = list[first + k - 1];
+    const cx = (a.cx + b.cx) / 2, cy = a.logY - A * 0.45, rw = (b.cx - a.cx) + A * 1.45, rh = A * 1.45;
+    html += `<div class="ring" style="left:${cx - rw / 2}px;top:${cy - rh / 2}px;width:${rw}px;height:${rh}px"></div>`;
+    html += `<div class="arrowbadge" style="left:${cx - 26}px;top:${cy - rh / 2 - 66}px">${icon('down', 30, 3)}</div>`;
+  }
+  return html;
+}
+
+function basketHtml(pos, n) {
+  const [x, y, w] = pos, a = w * 0.36;
+  let h = '';
+  const spots = [[0.14, 0.02], [0.36, -0.04], [0.58, 0.0], [0.25, 0.1], [0.47, 0.08], [0.68, 0.1], [0.05, 0.12]];
+  for (let i = 0; i < Math.min(n, spots.length); i++) h += `<img class="abs" src="${art('acorn')}" alt="" style="left:${x + spots[i][0] * w}px;top:${y + (spots[i][1] - 0.18) * w}px;width:${a}px;height:${a}px">`;
+  return h + `<img class="abs" src="${art('basket')}" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${w * 2 / 3}px">`;
+}
+
+function turnPill(t, turn, lights, size) {
+  return turn === 'beep'
+    ? `<div class="pill">${head('beep', size, lights)}<b>${t.beepTurn}</b></div>`
+    : `<div class="pill">${head('squirrel', size)}<b>${t.yourTurn}</b></div>`;
+}
+function langToggle(t, lang) {
+  return `<div class="lang" role="group" aria-label="${t.lang}"><button type="button" aria-pressed="${lang === 'zh'}">中文</button><button type="button" aria-pressed="${lang === 'en'}">EN</button></div>`;
+}
+const sqBtn = (name, label, on, compact) => `<button type="button" class="sq${on ? ' on' : ''}"${compact ? ` aria-label="${label}"` : ''}>${icon(name, compact ? 28 : 32)}${compact ? '' : `<span>${label}</span>`}</button>`;
+const roundBtn = (name, label, size = 32) => `<button type="button" class="round" aria-label="${label}">${icon(name, size)}</button>`;
+
+function barHtml(L, t, lang, st, lights) {
+  const turn = st.turn ? turnPill(t, st.turn, lights, L.bar === 'full' ? 48 : 40) : '<div></div>';
+  if (L.bar === 'full') {
+    return `<div class="bar"><div class="side">${sqBtn('undo', t.undo)}${sqBtn('restart', t.restart)}${sqBtn('hint', t.hint, st.hint === 1)}</div>${turn}<div class="side r">${roundBtn('levels', t.levels, 30)}${langToggle(t, lang)}${roundBtn('sound', t.sound)}</div></div>`;
+  }
+  if (L.bar === 'compact') {
+    return `<div class="bar c"><div class="side">${sqBtn('undo', t.undo, false, true)}${sqBtn('restart', t.restart, false, true)}${sqBtn('hint', t.hint, false, true)}</div>${turn}<div class="side r">${roundBtn('levels', t.levels, 26)}${langToggle(t, lang)}${roundBtn('sound', t.sound, 28)}</div></div>`;
+  }
+  return `<div class="bar c"><div class="side">${turn}</div><div class="side r">${langToggle(t, lang)}${roundBtn('sound', t.sound, 28)}</div></div>
+<div class="bottom">${sqBtn('undo', t.undo)}${sqBtn('restart', t.restart)}${sqBtn('hint', t.hint)}${sqBtn('levels', t.levels)}</div>`;
+}
+
+function bubbleHtml(L, t, opts, line) {
+  const [x, y, w] = L.bubble;
+  const rows = opts.map((o) => `<div class="opt${o.chosen ? ' pick' : ''}"><div class="tk"><span>${t.takeN(o.take)}</span>${minis(o.take, 15)}</div>${icon('next', 22, 3)}<div class="lf">${t.leftHtml(o.left)}</div>${faceIcon(o.val > 0 ? 'happy' : o.val < 0 ? 'worried' : 'unknown', 54)}</div>`).join('');
+  const dots = (L.tail || []).map(([cx, cy, r]) => `<span class="dot" style="left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px"></span>`).join('');
+  return dots + `<div class="bubble" style="left:${x}px;top:${y}px;width:${w}px;transform:scale(${L.ui || 1})"><div class="bh">${t.thinking}</div>${rows}${line ? `<div class="bl">${line}</div>` : ''}</div>`;
+}
+
+function cardHtml(kind, t, st) {
+  const lv = st.level;
+  if (kind === 'whoFirst') {
+    return `<div class="card" style="left:262px;top:118px;width:500px">
+<h2>${t.whoFirst}</h2>
+<div style="display:flex;gap:2px;padding:8px 14px;border-radius:20px;background:#8FD46A">${minis(lv.pile - 1, 30)}${img(lv.lastWins ? 'acorn-gold' : 'chestnut', 30)}</div>
+<div class="btns" style="gap:8px"><span class="tag">${t.acorns(lv.pile)}</span><span class="tag">${t.takeList(lv.take)}</span><span class="tag">${img('acorn-gold', 26)}${t.goldWins}</span></div>
+<div class="btns" style="gap:20px;margin-top:4px"><button type="button" class="choice">${head('squirrel', 76)}<span>${t.meFirst}</span></button><button type="button" class="choice">${head('beep', 76, lightsFor(lv.depth))}<span>${t.beepFirst}</span></button></div>
+</div>`;
+  }
+  if (kind === 'uhoh') {
+    return `<div class="card" role="alert" style="left:196px;top:112px;width:344px">
+<div style="display:flex;align-items:center;gap:12px"><span class="badge">!</span><h2>${t.uhoh}</h2></div>
+<div class="pic" aria-hidden="true">${img('acorn', 40)}<span>${st.pile}</span>${icon('next', 28, 3)}${faceIcon('happy', 62)}</div>
+<p>${t.uhohWhy(st.pile)}</p>
+<button type="button" class="btn y">${icon('undo', 30, 2.8)}<span>${t.takeBack}</span></button>
+<button type="button" class="btn w">${t.playOn}</button>
+</div>`;
+  }
+  if (kind === 'win') {
+    return `<div class="card" style="left:292px;top:104px;width:440px">
+<div role="img" aria-label="${t.stars(1)}" style="display:flex;gap:6px">${starRow(1, 62)}</div>
+<h2>${t.youWin}</h2>
+<p>${t.beat(lv.depth)}</p>
+<p class="small">${t.nextStar}</p>
+<button type="button" class="btn y"><span>${t.nextLevel}</span>${icon('next', 30, 2.8)}</button>
+<div class="btns"><button type="button" class="btn w">${icon('restart', 24)}<span>${t.playAgain}</span></button><button type="button" class="btn w">${icon('map', 24)}<span>${t.seeMap}</span></button></div>
+</div>`;
+  }
+  if (kind === 'lose') {
+    return `<div class="card" style="left:292px;top:120px;width:440px">
+<h2>${t.beepWins}</h2>
+<p class="small">${t.goodGame}</p>
+<button type="button" class="btn y">${icon('undo', 30, 2.8)}<span>${t.backToTurn}</span></button>
+<div class="btns"><button type="button" class="btn w">${icon('restart', 24)}<span>${t.playAgain}</span></button><button type="button" class="btn w">${icon('map', 24)}<span>${t.seeMap}</span></button></div>
+</div>`;
+  }
+  return '';
+}
+
+function hint1Html(t, st) {
+  const lv = st.level;
+  const opts = moves(st.pile, lv.take).map((k) => `<div class="opt" style="background:#F2F8FB">${minis(k, 24)}${icon('next', 22, 3)}${head('beep', 40, lightsFor(lv.depth))}<span class="num" style="color:#5B6B80">?</span></div>`).join('');
+  return `<div class="abs" style="left:220px;top:101px;width:28px;height:28px;border-radius:6px;background:#FFFFFF;transform:rotate(45deg)"></div>
+<div class="card" style="left:20px;top:110px;width:560px;align-items:stretch;text-align:left;gap:12px;padding:16px 18px 18px">
+<div style="display:flex;gap:12px;align-items:center"><span class="bulb">${icon('hint', 26)}</span><p style="font-size:22px;font-weight:800">${t.hintQ}</p></div>
+<div style="display:flex;gap:10px;align-items:center">${opts}<button type="button" class="btn w" style="margin-left:auto">${t.showMe}${icon('next', 22, 3)}</button></div>
+</div>`;
+}
+
+function confetti(W, H) {
+  let x = 7;
+  const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  const cols = ['#FFC83D', '#F0705A', '#5CC6BA', '#58B7E8', '#B57EDC', '#8FD46A', '#FFFFFF'];
+  let s = '';
+  for (let i = 0; i < 56; i++) {
+    const w = 8 + rnd() * 8, h = 5 + rnd() * 6;
+    s += `<span class="abs" style="left:${(rnd() * W).toFixed(0)}px;top:${(96 + rnd() * H * 0.6).toFixed(0)}px;width:${w.toFixed(0)}px;height:${h.toFixed(0)}px;border-radius:2px;background:${cols[i % cols.length]};transform:rotate(${(rnd() * 180).toFixed(0)}deg)"></span>`;
+  }
+  return s;
+}
+
+/* ---------- One game scene, for any layout and state ---------- */
+
+function scene(L, st, t, lang) {
+  const lv = st.level, lights = lightsFor(lv.depth), compact = L.bar !== 'full';
+  const p = [];
+  const [gx, gy, gw, gh] = L.bgBox;
+  p.push(`<img class="abs" src="${art(L.bg)}" alt="" style="left:${gx}px;top:${gy}px;width:${gw}px;height:${gh}px">`);
+  const [sx, sy, ss] = L.sq, [bx, by, bs] = L.bp;
+  p.push(`<img class="abs" src="${art(st.sqPose || 'squirrel')}" alt="${t.you}" style="left:${sx}px;top:${sy}px;width:${ss}px;height:${ss}px">`);
+  p.push(`<img class="abs" src="${art(st.beepPose || 'beep', lights)}" alt="${t.beep}" style="left:${bx}px;top:${by}px;width:${bs}px;height:${bs}px">`);
+  // Each player's basket stands beside them; taken acorns hop into it.
+  const baskets = st.baskets || [0, 0];
+  p.push(basketHtml(L.basketYou, baskets[0]), basketHtml(L.basketBeep, baskets[1]));
+  if (st.confetti) p.push(confetti(L.W, L.H));
+  p.push(`<div class="chip${compact ? ' c' : ''}" style="left:${L.chip[0]}px;top:${L.chip[1]}px">${lightsMeter(lights, compact ? 5.5 : 7)}<span>${t.looks(lv.depth)}</span></div>`);
+  p.push(rowHtml(L, st));
+  if (st.counter === 'count' || st.counter === 'leave') {
+    const leave = st.counter === 'leave';
+    const inner = leave ? `${head('beep', compact ? 30 : 36, lights)}<span>${t.leftFor(st.pile - (st.picked || 0))}</span>` : `${img('acorn', compact ? 26 : 32)}<span>${t.acorns(st.pile)}</span>`;
+    p.push(`<div class="count${leave ? ' leave' : ''}${compact ? ' c' : ''}" style="left:${L.counter[0]}px;top:${L.counter[1]}px">${inner}</div>`);
+  }
+  if (st.take) {
+    const [tx, ty, ts] = L.take;
+    p.push(`<button type="button" class="take ${st.take}" aria-label="${t.takeLabel}" style="left:${tx}px;top:${ty}px;width:${ts}px;height:${ts}px;font-size:${Math.round(ts * 0.18)}px">${icon('take', Math.round(ts * 0.38), 2.8)}<span>${t.take}</span></button>`);
+  }
+  p.push(barHtml(L, t, lang, st, lights));
+  if (st.caption) p.push(`<div class="caption" style="left:${L.caption[0]}px;top:${L.caption[1]}px"><span class="ic">${icon('tap', 26, 2.4)}</span><span>${st.caption}</span></div>`);
+  if (st.hint === 1) p.push(hint1Html(t, st));
+  if (st.hint === 2) {
+    const k = winningTake(st.pile, lv);
+    p.push(`<div class="hintcap" style="left:20px;top:110px"><span class="bulb">${icon('hint', 26)}</span><span>${t.hintMove(k, st.pile - k)}</span></div>`);
+  }
+  if (st.bubble) p.push(bubbleHtml(L, t, beepOptions(st.pile, lv), st.bubble === 'canWin' ? t.canWin : st.bubble === 'cantSee' ? t.cantSee : ''));
+  if (st.card) p.push(cardHtml(st.card, t, st));
+  return `<div class="scr" lang="${lang === 'zh' ? 'zh-CN' : 'en'}" style="width:${L.W}px;height:${L.H}px;background:#C9ECF8">${p.join('\n')}</div>`;
+}
+
+/* ---------- Levels ---------- */
+
+function levelsScreen(t, lang) {
+  const spots = [[150, 186], [414, 186], [678, 186], [678, 440], [414, 440], [150, 440]];
+  const stars = [3, 2, 0, 0, 0, 0];
+  const centre = (i) => [spots[i][0] + 100, spots[i][1] + 96];
+  let path = `M${centre(0).join(' ')}`;
+  for (let i = 1; i < 6; i++) path += ` L${centre(i).join(' ')}`;
+  let cards = '';
+  LEVELS.forEach((lv, i) => {
+    const locked = i > 2, cur = i === 2;
+    const mark = locked ? `<span class="lvlock" aria-label="${t.locked}">${icon('lock', 22, 2.6)}</span>` : `<span class="lvstars" role="img" aria-label="${t.stars(stars[i])}">${starRow(stars[i], 22)}</span>`;
+    cards += `<div class="lvl${cur ? ' cur' : ''}${locked ? ' locked' : ''}" style="left:${spots[i][0]}px;top:${spots[i][1]}px">
+<div class="lvhead"><span class="lvn">${t.level(lv.n)}</span>${mark}</div>
+<div class="lvrule dim">${t.takeList(lv.take)}</div>
+<div class="lvsub dim">${t.acorns(lv.pile)}</div>
+<div class="lvline dim">${img(lv.lastWins ? 'acorn-gold' : 'chestnut', 26)}<span>${lv.lastWins ? t.endWin : t.endLose}</span></div>
+<div class="lvline dim">${lightsMeter(lightsFor(lv.depth), 6)}<span>${t.looksShort(lv.depth)}</span></div>
+</div>`;
+  });
+  return `<div class="scr" lang="${lang === 'zh' ? 'zh-CN' : 'en'}" style="width:1024px;height:768px;background:#C9ECF8">
+<img class="abs" src="${art('bg-land')}" alt="" style="left:0;top:0;width:1024px;height:768px">
+<svg class="abs" style="left:0;top:0" width="1024" height="768" aria-hidden="true"><path d="${path}" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 22" opacity="0.9"/></svg>
+${cards}
+<img class="abs" src="${art('squirrel')}" alt="${t.you}" style="left:884px;top:216px;width:140px;height:140px">
+<img class="abs" src="${art('beep', 3)}" alt="${t.beep}" style="left:10px;top:600px;width:150px;height:150px">
+<div class="bar"><div class="side"><button type="button" class="sq">${icon('back', 32)}<span>${t.game}</span></button></div>
+<div class="card" style="position:static;padding:12px 26px 14px;gap:4px;max-width:520px"><h2 style="font-size:32px">${t.title}</h2><p class="small" style="font-size:16px">${t.tagline}</p></div>
+<div class="side r">${langToggle(t, lang)}${roundBtn('sound', t.sound)}</div></div>
+</div>`;
+}
+
+/* ---------- The game map ---------- */
+
+function mapHeader(t, tab) {
+  return `<div class="panel"></div>
+<h2 class="ttl">${tab === 0 ? t.mapTitle : t.treeTitle}</h2>
+<p class="sub">${tab === 0 ? t.mapSub : t.treeSub}</p>
+<div class="tabs"><span class="${tab === 0 ? 'on' : ''}">${t.tabStones}</span><span class="${tab === 1 ? 'on' : ''}">${t.tabThinks}</span></div>
+<button type="button" class="backpill">${icon('back', 24)}<span>${t.back}</span></button>`;
+}
+
+function mapScreen(t, lang) {
+  const lv = LEVELS[2], total = 10;
+  // The lost game: you 10→8, Beep 8→6, you 6→5, Beep 5→3, you 3→2, Beep 2→0.
+  const hops = [[10, 8, 'you'], [8, 6, 'beep'], [6, 5, 'you'], [5, 3, 'beep'], [3, 2, 'you'], [2, 0, 'beep']];
+  const X = (p) => 84 + (total - p) * 85.6, Y = 400;
+  let s = `<svg class="abs" style="left:0;top:0" width="1024" height="768" aria-hidden="true">`;
+  const better = winningTake(total, lv);
+  // the better first move, dashed, below the line
+  {
+    const x1 = X(total), x2 = X(total - better), y0 = Y + 26;
+    s += `<path d="M${x1} ${y0} Q${(x1 + x2) / 2} ${y0 + 96} ${x2} ${y0}" fill="none" stroke="#22324A" stroke-width="3.5" stroke-dasharray="7 7" stroke-linecap="round"/>`;
+    s += `<text x="${x1 - 40}" y="${y0 + 82}" font-size="15" font-weight="800" fill="#22324A">${t.better(better, total - better)}</text>`;
+  }
+  hops.forEach(([a, b, who], i) => {
+    const up = who === 'you', x1 = X(a), x2 = X(b), lift = 40 + (a - b) * 22;
+    const y0 = up ? Y - 26 : Y + 26, apex = up ? y0 - lift : y0 + lift, ctrl = up ? y0 - 2 * lift : y0 + 2 * lift;
+    const col = up ? '#E0782C' : '#3C9A90';
+    s += `<path d="M${x1} ${y0} Q${(x1 + x2) / 2} ${ctrl} ${x2} ${y0}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<circle cx="${x2}" cy="${y0}" r="6" fill="${col}"/>`;
+    s += `<circle cx="${(x1 + x2) / 2}" cy="${apex}" r="16" fill="${col}" stroke="#FFFFFF" stroke-width="3"/><text x="${(x1 + x2) / 2}" y="${apex + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="#FFFFFF">${i + 1}</text>`;
+    if (i === 0) {
+      s += `<circle cx="${(x1 + x2) / 2 + 30}" cy="${apex - 28}" r="15" fill="#D9480F"/><text x="${(x1 + x2) / 2 + 30}" y="${apex - 21}" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">!</text>`;
+      s += `<text x="${(x1 + x2) / 2 + 52}" y="${apex - 22}" font-size="17" font-weight="800" fill="#D9480F">${t.turned}</text>`;
+    }
+  });
+  for (let p = total; p >= 0; p--) {
+    const x = X(p), m = isMagic(p, lv);
+    s += `<rect x="${x - 32}" y="${Y - 19}" width="64" height="48" rx="22" fill="${m ? '#D4941A' : '#B9C6D2'}"/>`;
+    s += `<rect x="${x - 32}" y="${Y - 24}" width="64" height="48" rx="22" fill="${m ? '#FFC83D' : '#E3EAF0'}"/>`;
+    s += `<text x="${x}" y="${Y + 9}" text-anchor="middle" font-size="25" font-weight="800" fill="#22324A">${p}</text>`;
+    if (m) s += `<circle cx="${x + 28}" cy="${Y - 22}" r="12" fill="#FFFFFF"/><path transform="translate(${x + 18.5} ${Y - 31.5}) scale(0.8)" d="${STAR}" fill="#FFC83D" stroke="#D4941A" stroke-width="1.8" stroke-linejoin="round"/>`;
+  }
+  s += `<g transform="translate(${X(0) - 16} ${Y - 92}) scale(0.34)">${acornParts(true)}</g>`;
+  s += '</svg>';
+  const keys = `<div class="abs" style="left:40px;top:704px;display:flex;gap:22px;flex-wrap:wrap">
+<span class="key"><svg width="34" height="14" aria-hidden="true"><path d="M2 12 Q17 -4 32 12" fill="none" stroke="#E0782C" stroke-width="4" stroke-linecap="round"/></svg>${t.yourHops}</span>
+<span class="key"><svg width="34" height="14" aria-hidden="true"><path d="M2 2 Q17 18 32 2" fill="none" stroke="#3C9A90" stroke-width="4" stroke-linecap="round"/></svg>${t.beepHops}</span>
+<span class="key"><svg width="34" height="14" aria-hidden="true"><path d="M2 2 Q17 18 32 2" fill="none" stroke="#22324A" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/></svg>${t.betterKey}</span>
+<span class="key"><svg width="40" height="26" aria-hidden="true"><rect x="2" y="2" width="36" height="22" rx="11" fill="#FFC83D"/></svg>${t.magic}</span>
+<span class="key"><span class="badge" style="width:24px;height:24px;font-size:16px">!</span>${t.turned}</span>
+</div>`;
+  const find = `<div class="box" style="left:40px;top:560px;width:944px"><h3>${t.findTitle}</h3><ol>${t.find.map((f) => `<li>${f}</li>`).join('')}</ol></div>`;
+  return `<div class="scr" lang="${lang === 'zh' ? 'zh-CN' : 'en'}" style="width:1024px;height:768px">${mapHeader(t, 0)}${s}${find}${keys}</div>`;
+}
+
+/* ---------- How Beep thinks: the real search tree ---------- */
+
+function treeScreen(t, lang) {
+  const lv = LEVELS[2], pile = 5;
+  const root = gameTree(pile, lv, true);
+  alphaBeta(root, -1, 1, lv);
+  const nodes = [];
+  let leaf = 0;
+  (function place(n) {
+    if (!n.kids.length) n.x = leaf++;
+    else { n.kids.forEach(place); n.x = (n.kids[0].x + n.kids[n.kids.length - 1].x) / 2; }
+    nodes.push(n);
+  })(root);
+  const L = 170, R = 650, top = 222, dy = 96;
+  for (const n of nodes) { n.px = L + (n.x * (R - L)) / (leaf - 1); n.py = top + n.depth * dy; }
+  const chosen = new Set();
+  for (let n = root; n; n = n.best) chosen.add(n);
+  let s = `<svg class="abs" style="left:0;top:0" width="1024" height="768" aria-hidden="true">`;
+  for (let d = 0; d <= pile; d++) {
+    const max = d % 2 === 0;
+    s += `<text x="40" y="${top + d * dy + 5}" font-size="14" font-weight="800" fill="${max ? '#2F8077' : '#C0601F'}">${max ? t.maxRow : t.minRow}</text>`;
+  }
+  const cutY = top + 2.5 * dy;
+  s += `<line x1="40" y1="${cutY}" x2="700" y2="${cutY}" stroke="#22324A" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>`;
+  s += `<text x="40" y="${cutY - 8}" font-size="13" font-weight="800" fill="#44566C" stroke="#F2F9FC" stroke-width="5" paint-order="stroke">${t.cutShort}</text>`;
+  for (const n of nodes) for (const k of n.kids) {
+    const pruned = !k.seen, onPath = chosen.has(n) && n.best === k;
+    s += `<line x1="${n.px}" y1="${n.py + 20}" x2="${k.px}" y2="${k.py - 20}" stroke="${pruned ? '#C3CDD7' : onPath ? '#22324A' : '#9AA8B8'}" stroke-width="${onPath ? 5 : 2.5}"${pruned ? ' stroke-dasharray="5 5"' : ''} stroke-linecap="round"/>`;
+    if (n === root) s += `<text x="${(n.px + k.px) / 2 + (k.px < n.px ? -46 : 12)}" y="${(n.py + k.py) / 2 - 4}" font-size="14" font-weight="800" fill="#22324A">${t.takeN(k.take)}</text>`;
+  }
+  for (const n of nodes) {
+    const end = n.pile === 0, pruned = !n.seen;
+    const fill = pruned ? '#EDF1F5' : end ? '#FFFFFF' : n.max ? '#5CC6BA' : '#E58B3A';
+    const stroke = pruned ? '#C3CDD7' : end ? '#22324A' : 'none';
+    s += `<circle cx="${n.px}" cy="${n.py}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.5"${pruned ? ' stroke-dasharray="4 4"' : ''}/>`;
+    s += `<text x="${n.px}" y="${n.py + 7}" text-anchor="middle" font-size="19" font-weight="800" fill="${pruned ? '#A3B1C0' : end ? '#22324A' : '#FFFFFF'}">${n.pile}</text>`;
+    if (!pruned) {
+      const good = n.val > 0;
+      s += `<rect x="${n.px + 14}" y="${n.py - 34}" width="30" height="20" rx="10" fill="${good ? '#3C9A90' : '#D9480F'}"/><text x="${n.px + 29}" y="${n.py - 19.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">${good ? '+1' : '−1'}</text>`;
+    }
+  }
+  s += '</svg>';
+  const dot = (fill, stroke = 'none', dash = '') => `<svg width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}/></svg>`;
+  const side = `<div class="abs" style="left:724px;top:196px;width:270px;display:flex;flex-direction:column;gap:12px">
+<div class="tag" style="background:#FFFFFF;box-shadow:0 3px 0 rgba(34,50,74,.12);font-size:15px">${t.from(pile)}</div>
+<div class="tag" style="background:#FFFFFF;box-shadow:0 3px 0 rgba(34,50,74,.12);font-size:15px">${lightsMeter(3, 6)}${t.beepLooks}</div>
+<p style="margin:4px 0 0;font-size:15px;font-weight:600;line-height:1.45;color:#2E4058">${t.treeP}</p>
+<span class="key">${dot('#5CC6BA')}${t.keyMax}</span>
+<span class="key">${dot('#E58B3A')}${t.keyMin}</span>
+<span class="key"><span style="background:#3C9A90;color:#fff;border-radius:10px;padding:1px 8px;font-weight:800">+1</span>${t.keyPlus.replace('+1 ', '')}<span style="background:#D9480F;color:#fff;border-radius:10px;padding:1px 8px;font-weight:800;margin-left:6px">−1</span>${t.keyMinus.replace('−1 ', '')}</span>
+<span class="key" style="align-items:flex-start">${dot('#EDF1F5', '#C3CDD7', ' stroke-dasharray="4 4"')}<span style="flex:1">${t.keyPruned}</span></span>
+<span class="key" style="align-items:flex-start"><svg width="26" height="26" aria-hidden="true" style="flex:none"><line x1="1" y1="13" x2="25" y2="13" stroke="#22324A" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/></svg><span style="flex:1">${t.keyCut}</span></span>
+<div class="tag" style="background:#FFF4D1;box-shadow:inset 0 0 0 2px #FFC83D;font-size:15px;height:auto;padding:8px 14px;text-wrap:balance">${t.choice}</div>
+</div>`;
+  return `<div class="scr" lang="${lang === 'zh' ? 'zh-CN' : 'en'}" style="width:1024px;height:768px">${mapHeader(t, 1)}${s}${side}</div>`;
+}
+
+/* ================================================================
+   The screens
+   ================================================================ */
+
+const [LV1, LV2, LV3] = LEVELS;
+const SCREENS = [
+  { name: 'Levels', caption: 'Levels: Beep looks further as you go', w: 1024, h: 768, lang: 'en', render: (t, lang) => levelsScreen(t, lang) },
+  { name: 'Main', caption: 'Start, level 1, tablet', w: 1024, h: 768, lang: 'en',
+    render: (t, lang) => scene(LAND, { level: LV1, pile: 7, turn: 'you', counter: 'count', take: 'off', caption: t.intro }, t, lang) },
+  { name: 'WhoFirst', caption: 'Level 3: who goes first? (both choices look the same on purpose)', w: 1024, h: 768, lang: 'en',
+    render: (t, lang) => scene(LAND, { level: LV3, pile: 10, counter: 'none', card: 'whoFirst' }, t, lang) },
+  { name: 'Hint1', caption: 'Hint, first ask: a question', w: 1024, h: 768, lang: 'en',
+    render: (t, lang) => scene(LAND, { level: LV3, pile: 10, turn: 'you', counter: 'count', take: 'off', sqPose: 'squirrel-think', hint: 1 }, t, lang) },
+  { name: 'Hint2', caption: 'Hint, second ask: the move, from the solver', w: 1024, h: 768, lang: 'en',
+    render: (t, lang) => scene(LAND, { level: LV3, pile: 10, turn: 'you', counter: 'count', take: 'off', hint: 2 }, t, lang) },
+  { name: 'Picking', caption: 'Two acorns picked: the counter says what Beep will get', w: 1024, h: 768, lang: 'en',
+    render: (t, lang) => scene(LAND, { level: LV3, pile: 10, picked: 2, turn: 'you', counter: 'leave', take: 'glow' }, t, lang) },
+  { name: 'BeepThinks', caption: 'Beep’s turn, level 2: past its look-ahead it sees only “?”', w: 1024, h: 768, lang: 'en',
+    render: (t, lang) => scene(LAND, { level: LV2, total: 8, pile: 4, baskets: [3, 1], turn: 'beep', counter: 'count', take: 'off', beepPose: 'beep-think', bubble: 'cantSee' }, t, lang) },
+  { name: 'UhOh', caption: 'Wrong move: you left 8, and Beep sees to the end', w: 1024, h: 768, lang: 'en',
+    render: (t, lang) => scene(LAND, { level: LV3, pile: 8, baskets: [2, 0], turn: 'beep', counter: 'none', take: 'off', sqPose: 'squirrel-oops', beepPose: 'beep-happy', bubble: 'canWin', card: 'uhoh' }, t, lang) },
+  { name: 'Lose', caption: 'Beep wins: go back to where it turned', w: 1024, h: 768, lang: 'en',
+    render: (t, lang) => scene(LAND, { level: LV3, pile: 0, baskets: [4, 5], counter: 'none', sqPose: 'squirrel-oops', beepPose: 'beep-win', card: 'lose' }, t, lang) },
+  { name: 'Win', caption: 'Win: level 3, first of three stars', w: 1024, h: 768, lang: 'en',
+    render: (t, lang) => scene(LAND, { level: LV3, pile: 0, baskets: [3, 6], counter: 'none', sqPose: 'squirrel-cheer', beepPose: 'beep-clap', card: 'win', confetti: true }, t, lang) },
+  { name: 'Map', caption: 'The game map, after the lost game', w: 1024, h: 768, lang: 'en', render: (t, lang) => mapScreen(t, lang) },
+  { name: 'Tree', caption: 'How Beep thinks, for grown-ups: its real search from 5', w: 1024, h: 768, lang: 'en', render: (t, lang) => treeScreen(t, lang) },
+  { name: 'PhoneLandscape', caption: 'Phone landscape: Beep’s turn, level 2', w: 844, h: 390, lang: 'zh',
+    render: (t, lang) => scene(PLAND, { level: LV2, total: 8, pile: 4, baskets: [3, 1], turn: 'beep', counter: 'count', take: 'off', beepPose: 'beep-think', bubble: 'cantSee' }, t, lang) },
+  { name: 'PhonePortrait', caption: 'Phone portrait: one acorn picked', w: 390, h: 844, lang: 'zh',
+    render: (t, lang) => scene(PORT, { level: LV3, pile: 10, picked: 1, turn: 'you', counter: 'leave', take: 'glow' }, t, lang) },
+];
+
+/* ================================================================
+   The page around the screens
+   ================================================================ */
+
+const state = { lang: 'default' };
+const views = [];
+for (const s of SCREENS) {
+  const fig = document.createElement('figure');
+  const frame = document.createElement('div');
+  frame.className = 'frame';
+  frame.style.maxWidth = s.w + 'px';
+  frame.style.aspectRatio = s.w + ' / ' + s.h;
+  const host = document.createElement('div');
+  host.style.width = s.w + 'px';
+  host.style.height = s.h + 'px';
+  const root = host.attachShadow({ mode: 'open' });
+  frame.appendChild(host);
+  const cap = document.createElement('figcaption');
+  cap.innerHTML = `<b>${s.caption}</b> <span>· ${s.w}×${s.h} · ${s.name}</span>`;
+  fig.append(frame, cap);
+  document.getElementById('screens').appendChild(fig);
+  new ResizeObserver(() => { host.style.transform = 'scale(' + frame.clientWidth / s.w + ')'; }).observe(frame);
+  views.push({ s, root });
+}
+function render() {
+  for (const { s, root } of views) {
+    const lang = state.lang === 'default' ? s.lang : state.lang;
+    root.innerHTML = `<style>${SCREEN_CSS}</style>` + s.render(S[lang], lang);
+  }
+}
+document.getElementById('lang').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  state.lang = b.dataset.lang;
+  for (const x of document.querySelectorAll('#lang button')) x.setAttribute('aria-pressed', String(x === b));
+  render();
+});
+
+// The levels table, computed from the rules.
+{
+  const rows = LEVELS.map((lv) => {
+    const magic = [];
+    for (let p = 0; p <= lv.pile; p++) if (isMagic(p, lv)) magic.push(p);
+    const startMagic = isMagic(lv.pile, lv);
+    const first = lv.first === 'you' ? 'you (set)' : 'child chooses';
+    const winBy = startMagic ? 'letting Beep go first' : `going first: take ${winningTake(lv.pile, lv)}`;
+    return `<tr><td class="num">${lv.n}</td><td class="num">${lv.pile}</td><td>${orList(lv.take, ', ', ' or ')}</td><td>${lv.lastWins ? 'golden acorn: wins' : 'prickly chestnut: loses'}</td><td>${S.en.looks(lv.depth).toLowerCase()}</td><td>${first}</td><td>${winBy}</td><td class="num">${magic.join(', ')}</td><td>${lv.finds}</td></tr>`;
+  }).join('');
+  document.getElementById('levels').innerHTML = `<thead><tr><th>Level</th><th>Acorns</th><th>Take</th><th>Last one</th><th>Beep</th><th>Who goes first</th><th>Perfect play wins by</th><th>Magic piles</th><th>What the child finds</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+// The drawings.
+for (const [name, lights, label] of [
+  ['squirrel', 3], ['squirrel-think', 3], ['squirrel-cheer', 3], ['squirrel-oops', 3],
+  ['beep', 1, 'beep (1 light)'], ['beep', 2, 'beep (2 lights)'], ['beep', 3, 'beep (3 lights)'],
+  ['beep-think', 3], ['beep-happy', 3], ['beep-worried', 3], ['beep-clap', 3], ['beep-win', 3],
+  ['acorn', 3], ['acorn-gold', 3], ['chestnut', 3], ['basket', 3], ['bg-land', 3], ['bg-port', 3],
+]) {
+  const fig = document.createElement('figure');
+  fig.innerHTML = `<img alt="${name}" src="${art(name, lights)}"><figcaption>${label || name}</figcaption>`;
+  document.getElementById('art').appendChild(fig);
+}
+
+render();
+</script>
+</body>
+</html>
