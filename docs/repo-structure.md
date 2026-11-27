@@ -1,8 +1,8 @@
 # Repo structure: `algorithms-for-kids`
 
-Status: **applied.** Steps 1 and 2 are done: River Crossing and Golden Acorn (take-away) live in `games/`, and `shared/` holds their common code. Written 2026-11-23, simplified 2026-11-27, brought up to date 2026-11-27.
+Status: **applied.** Steps 1 and 2 are done, and game 3 is in: River Crossing, Golden Acorn (take-away) and Turtle Tower (tower-of-hanoi) live in `games/`, and `shared/` holds their common code, including the breadth-first search. Written 2026-11-23, simplified 2026-11-27, brought up to date 2026-11-27.
 
-This repo holds small browser games that teach children computer-science ideas. River Crossing (农夫过河) is the first and Golden Acorn (金橡子, the take-away game against a robot) the second (see [next-game-options.md](next-game-options.md)). This document says where things go and how to get there.
+This repo holds small browser games that teach children computer-science ideas. River Crossing (农夫过河) is the first, Golden Acorn (金橡子, the take-away game against a robot) the second and Turtle Tower (乌龟搬家, the Tower of Hanoi) the third (see [next-game-options.md](next-game-options.md)). This document says where things go and how to get there.
 
 The guiding rule: **one package, plain folders.** No npm workspaces, no per-game `package.json`, no internal packages. Add structure only when a real game needs it.
 
@@ -30,9 +30,11 @@ algorithms-for-kids/
 │  │  │  └─ styles.css
 │  │  ├─ tests/
 │  │  └─ docs/           this game's brief and mock
-│  └─ take-away/         same shape
+│  ├─ take-away/         same shape
+│  └─ tower-of-hanoi/    same shape
 │
 ├─ shared/               code that two or more games actually use
+│  ├─ search.ts          breadth-first search (River Crossing, Tower of Hanoi)
 │  └─ tests/
 │
 ├─ scripts/
@@ -43,7 +45,8 @@ algorithms-for-kids/
 │  ├─ index.html         the hub: pick a game
 │  ├─ 404.html           shown by the web host for a wrong address
 │  ├─ river-crossing/index.html
-│  └─ take-away/index.html
+│  ├─ take-away/index.html
+│  └─ tower-of-hanoi/index.html
 │
 └─ docs/                 repo-wide docs only: this file, next-game-options.md
 ```
@@ -177,6 +180,10 @@ Done 2026-11-27. As well as the table below, `src/ui/fullscreen.ts` moved to `sh
 | `src/styles.css` | palette, buttons, cards, focus ring, font stack, credit line | scene and layout styles |
 
 `src/logic/solver.ts` stays in River Crossing. Consider sharing search code when Tower of Hanoi (game 3) needs the same breadth-first search.
+
+### Step 3: game 3 (`tower-of-hanoi`) shares the search — done
+
+Done 2026-11-27. The breadth-first search moved from River Crossing's `src/logic/solver.ts` into `shared/search.ts`, over a small interface: a key for a state, the steps out of a state, and whether a state is the goal. It gives reachable states, distances to the goal (searched backwards along reversed moves, so it is right even when moves can't be undone) and shortest routes; its tests are in `shared/tests/search.test.ts`. River Crossing's `solver.ts` keeps its exports, now built on it, and its own tests pass unchanged. Tower of Hanoi's `src/logic/solver.ts` uses the same search for hints and the map. The move was committed on its own.
 
 ## Later, only when needed
 

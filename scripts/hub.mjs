@@ -354,46 +354,52 @@ const HUB_STYLE = `.wrap {
         padding: 0;
         list-style: none;
       }
+      /* A white frame with a thin outline, so every card stands clear of the pale
+         sky whatever its cover colour; the cover sits inside it as a picture. */
       .card {
+        --edge: 0 0 0 2px rgba(34, 50, 74, 0.1);
         display: flex;
         flex-direction: column;
         height: 100%;
-        overflow: hidden;
+        padding: 8px;
         border-radius: 28px;
         background: #fff;
         color: var(--ink);
         text-decoration: none;
-        box-shadow: 0 6px 0 var(--shade);
+        box-shadow: var(--edge), 0 6px 0 var(--shade);
         touch-action: manipulation;
         transition: transform 0.15s, box-shadow 0.15s;
       }
       .card:hover,
       .card:focus-visible {
         transform: translateY(-3px);
-        box-shadow: 0 9px 0 var(--shade);
+        box-shadow: var(--edge), 0 9px 0 var(--shade);
       }
       .card:active {
         transform: translateY(3px);
-        box-shadow: 0 3px 0 var(--shade);
+        box-shadow: var(--edge), 0 3px 0 var(--shade);
       }
       .cover {
         display: flex;
         align-items: center;
         justify-content: center;
         height: clamp(8.5rem, 24vw, 13rem);
+        border-radius: 20px;
         background: var(--cover, var(--sky));
       }
+      /* The icon as a sticker: a white rim lifts it off a cover of its own colour. */
       .cover img {
         width: auto;
-        height: 66%;
-        filter: drop-shadow(0 6px 0 rgba(34, 50, 74, 0.16));
+        height: 62%;
+        border-radius: 22%;
+        box-shadow: 0 0 0 5px #fff, 0 6px 0 5px rgba(34, 50, 74, 0.16);
       }
       .body {
         display: flex;
         flex: 1;
         flex-direction: column;
         gap: 0.4rem;
-        padding: 1.2rem 1.5rem 1.6rem;
+        padding: 1.2rem 1rem 1.1rem;
       }
       .card h2 {
         font-size: 1.625rem;
@@ -440,10 +446,14 @@ const HUB_STYLE = `.wrap {
           padding-bottom: 1.75rem;
         }
         .card {
+          padding: 6px;
           border-radius: 22px;
         }
+        .cover {
+          border-radius: 16px;
+        }
         .body {
-          padding: 1rem 1.15rem 1.35rem;
+          padding: 1rem 0.8rem 1rem;
         }
       }`;
 
@@ -451,7 +461,7 @@ const HUB_STYLE = `.wrap {
 function coverColour(iconHref) {
   const svg = decodeURIComponent(iconHref.replace(/^data:image\/svg\+xml,/, ''));
   const hex = svg.match(/<rect[^>]*fill='(#[0-9a-fA-F]{6})'/)?.[1];
-  return hex ? `${hex}33` : 'var(--sky)'; // 33: a fifth as strong, so the icon stands out on it
+  return hex ? `${hex}80` : 'var(--sky)'; // 80: half strength over the white card, still clearly the game's colour
 }
 
 function card(game) {

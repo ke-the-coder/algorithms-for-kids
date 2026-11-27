@@ -8,6 +8,7 @@ Small browser games that teach children (about 6 to 10) computer-science ideas b
 |---|---|---|
 | [River Crossing · 农夫过河](games/river-crossing/README.md) | state-space search (breadth-first search) | [play/river-crossing/index.html](play/river-crossing/index.html) |
 | [Golden Acorn · 金橡子](games/take-away/README.md) | game trees and minimax: "what will I leave them?" | [play/take-away/index.html](play/take-away/index.html) |
+| [Turtle Tower · 乌龟搬家](games/tower-of-hanoi/README.md) | recursion: to move a big tower, first move the smaller tower on top | [play/tower-of-hanoi/index.html](play/tower-of-hanoi/index.html) |
 
 To play without installing anything, open [play/index.html](play/index.html) and pick a game (double-click works). To put the games on a website, upload the `play/` folder itself (for example drag it into Cloudflare Pages): `index.html` is the home page and `404.html` the not-found page.
 
@@ -17,7 +18,7 @@ You need Node 20 or newer.
 
 ```
 npm install
-npm run dev -- games/river-crossing   # play one game at http://localhost:5173 (or games/take-away)
+npm run dev -- games/river-crossing   # play one game at http://localhost:5173 (or games/take-away, games/tower-of-hanoi)
 npm test                              # every game's tests
 npm run build                         # type-check, build every game to games/<slug>/dist/
 npm run release                       # same, but into play/<slug>/index.html, plus play/index.html and play/404.html (committed)
