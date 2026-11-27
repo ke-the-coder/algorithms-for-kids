@@ -1,3 +1,4 @@
+import '@shared/styles.css';
 import './styles.css';
 import { classicLevel } from './logic/levels';
 import { Game } from './ui/game';

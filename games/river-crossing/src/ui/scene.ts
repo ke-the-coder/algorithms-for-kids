@@ -11,9 +11,9 @@ import { hullSvg, landScenery, portScenery, wakeSvg } from '../art/scenery';
 import { itemName, say } from '../i18n';
 import type { HintStep } from '../logic/hints';
 import { otherBank, type Bank, type ItemId, type Level, type Trouble } from '../logic/puzzle';
-import { button, el, place, round, setArt, size } from './dom';
+import { button, el, place, round, setArt, size } from '@shared/dom';
 import type { Fit, SceneLayout, Spot } from './layouts';
-import { animate, done, motion, ms } from './motion';
+import { animate, done, motion, ms } from '@shared/motion';
 import type { Look, Skin } from './skin';
 
 export interface SceneView {

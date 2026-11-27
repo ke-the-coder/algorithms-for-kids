@@ -23,12 +23,12 @@ import {
 } from '../logic/puzzle';
 import { crossingsNeeded } from '../logic/solver';
 import { Sound } from './audio';
-import { canFullscreen, isFullscreen, onFullscreenChange, toggleFullscreen } from './fullscreen';
-import { el } from './dom';
+import { canFullscreen, isFullscreen, onFullscreenChange, toggleFullscreen } from '@shared/fullscreen';
+import { el } from '@shared/dom';
 import { Hud, type Tip } from './hud';
 import { fitScene } from './layouts';
 import { MapView } from './mapView';
-import { ms, motion, wait, watchMotionPreference } from './motion';
+import { ms, motion, wait, watchMotionPreference } from '@shared/motion';
 import { Scene, type SceneView } from './scene';
 import type { Skin } from './skin';
 

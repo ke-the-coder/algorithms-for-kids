@@ -11,9 +11,9 @@ import { icons } from '../art/icons';
 import { getLang, itemName, say, setText, type Lang, type StringKey, type Vars } from '../i18n';
 import type { HintQuestion } from '../logic/hints';
 import type { ItemId, Level, Trouble } from '../logic/puzzle';
-import { button, el, fragment, round, setArt } from './dom';
+import { button, el, fragment, round, setArt } from '@shared/dom';
 import type { Fit, HudMode } from './layouts';
-import { motion } from './motion';
+import { motion } from '@shared/motion';
 import type { Skin } from './skin';
 
 export interface HudHandlers {

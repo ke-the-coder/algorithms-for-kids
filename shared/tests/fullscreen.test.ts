@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canFullscreen, isFullscreen, onFullscreenChange, toggleFullscreen } from '../src/ui/fullscreen';
+import { canFullscreen, isFullscreen, onFullscreenChange, toggleFullscreen } from '../fullscreen';
 
 /** A stand-in for `document` that speaks either the standard names or Safari's old ones. */
 function fakePage(names: 'standard' | 'webkit' | 'none', enabled = true) {

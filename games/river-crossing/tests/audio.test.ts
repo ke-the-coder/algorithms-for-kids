@@ -1,30 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { pitch, SCORES, starScore, type Part, type Tone } from '../src/ui/audio';
+import { pitch, type Part, type Tone } from '@shared/audio';
+import { SCORES, starScore } from '../src/ui/audio';
 
 const tones = (parts: readonly Part[]): Tone[] => parts.filter((part): part is Tone => 'note' in part);
 const ends = (parts: readonly Part[]) => Math.max(...parts.map((part) => part.at + part.length));
-
-describe('note names', () => {
-  it('tunes A4 to 440 Hz', () => {
-    expect(pitch('A4')).toBeCloseTo(440, 6);
-  });
-
-  it('knows the rest of the scale from there', () => {
-    expect(pitch('C5')).toBeCloseTo(523.25, 1);
-    expect(pitch('A5')).toBeCloseTo(880, 6);
-    expect(pitch('C4')).toBeCloseTo(261.63, 1);
-  });
-
-  it('understands sharps and flats', () => {
-    expect(pitch('A#4')).toBeCloseTo(pitch('Bb4'), 6);
-    expect(pitch('Bb4')).toBeCloseTo(466.16, 1);
-  });
-
-  it('refuses nonsense', () => {
-    expect(() => pitch('H2')).toThrow();
-    expect(() => pitch('C')).toThrow();
-  });
-});
 
 describe('the cues', () => {
   it('are all short: a jingle, not a song', () => {

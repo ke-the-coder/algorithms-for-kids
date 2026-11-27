@@ -3,9 +3,10 @@
  *
  * `{name}` is a placeholder. In Chinese strings a `|` marks a place where the
  * line may wrap, so a phrase is never split in the middle; it is never shown.
+ * Choosing, remembering and wrapping live in @shared/i18n.
  */
 
-export type Lang = 'en' | 'zh';
+import { createStrings, getLang, onLangChange, setLang, type Lang, type Vars } from '@shared/i18n';
 
 const en = {
   title: 'River Crossing',
@@ -174,89 +175,22 @@ const zh: Record<Key, string> = {
   listJoin: '、',
 };
 
-const STRINGS: Record<Lang, Record<Key, string>> = { en, zh };
-const STORAGE_KEY = 'river-crossing.lang';
+const strings = createStrings<Key>({ en, zh });
 
 export type StringKey = Key;
-export type Vars = Record<string, string | number>;
-
-function readStored(): Lang | null {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === 'en' || stored === 'zh' ? stored : null;
-  } catch {
-    return null;
-  }
-}
-
-function browserLang(): Lang {
-  const preferred = typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : [];
-  for (const tag of preferred) {
-    const lower = (tag ?? '').toLowerCase();
-    if (lower.startsWith('zh')) return 'zh';
-    if (lower.startsWith('en')) return 'en';
-  }
-  return 'en';
-}
-
-let current: Lang = readStored() ?? browserLang();
-const listeners = new Set<() => void>();
-
-export function getLang(): Lang {
-  return current;
-}
-
-export function setLang(lang: Lang): void {
-  if (lang === current) return;
-  current = lang;
-  try {
-    localStorage.setItem(STORAGE_KEY, lang);
-  } catch {
-    // Private windows may refuse storage; the choice then lasts for this visit.
-  }
-  for (const listener of listeners) listener();
-}
-
-export function onLangChange(listener: () => void): void {
-  listeners.add(listener);
-}
-
-function fill(template: string, vars?: Vars): string {
-  if (!vars) return template;
-  return template.replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole));
-}
-
-/** The raw string, wrap marks included. Use `say` or `setText` to show it. */
-function raw(key: StringKey, vars?: Vars): string {
-  return fill(STRINGS[current][key] ?? en[key] ?? key, vars);
-}
+export { getLang, onLangChange, setLang, type Lang, type Vars };
 
 /** A plain string for labels read by screen readers and for attributes. */
-export function say(key: StringKey, vars?: Vars): string {
-  return raw(key, vars).split('|').join('');
-}
-
-/** The name of an item, e.g. "wolf" / "狼". Unknown items fall back to their id. */
-export function itemName(item: string, capital = false): string {
-  const key = `${capital ? 'Item' : 'item'}.${item}` as StringKey;
-  return key in en ? say(key) : item;
-}
+export const say = strings.say;
 
 /**
  * Puts a string on screen. Each run between wrap marks becomes an unbreakable
  * chunk, so Chinese text wraps between phrases rather than inside them.
  */
-export function setText(element: Element, key: StringKey, vars?: Vars): void {
-  const chunks = raw(key, vars).split('|');
-  if (chunks.length === 1) {
-    element.textContent = chunks[0];
-    return;
-  }
-  element.textContent = '';
-  for (const chunk of chunks) {
-    const span = document.createElement('span');
-    span.className = 'phrase';
-    span.textContent = chunk;
-    element.append(span);
-  }
+export const setText = strings.setText;
+
+/** The name of an item, e.g. "wolf" / "狼". Unknown items fall back to their id. */
+export function itemName(item: string, capital = false): string {
+  const key = `${capital ? 'Item' : 'item'}.${item}`;
+  return strings.has(key) ? say(key) : item;
 }

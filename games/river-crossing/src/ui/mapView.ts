@@ -11,7 +11,7 @@ import { icons } from '../art/icons';
 import { itemName, say, setText } from '../i18n';
 import { buildPuzzleMap, edgeId, shortestRouteNear, walkEdges, type PuzzleMap } from '../logic/graph';
 import { itemsOn, type Bank, type Level, type State, type Trouble } from '../logic/puzzle';
-import { button, el, fragment, round } from './dom';
+import { button, el, fragment, round } from '@shared/dom';
 import { slotsFor, type MapSlots, type Slot } from './mapLayout';
 import type { Skin } from './skin';
 
