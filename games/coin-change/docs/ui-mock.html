@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大象小卖部 · 界面样稿</title>
+<style>
+:root{
+  --ink:#2B2850; --ink-soft:#5E5A82;
+  --paper:#FFF8E6; --paper-edge:#E3CF9F;
+  --orange:#FF8F3F; --orange-d:#D9651C;
+  --yellow:#FFD24A; --yellow-d:#D9A514;
+  --coral:#EC5A43; --green:#3DB37A;
+  --think:#7C67D0; --think-d:#5B47AE; --think-l:#F1ECFF; --think-edge:#D6CCF5;
+  --wall:#FFE6C4; --counter:#5FB9B4;
+  --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:16px;height:100%}
+@media (max-width:760px),(max-height:560px){ html{font-size:12.5px} }
+@media (min-width:1280px) and (min-height:860px){ html{font-size:18px} }
+body{margin:0;height:100%;display:flex;flex-direction:column;background:#1F1C36;font-family:var(--font);color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg{display:block}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ───────── Mock navigation (NOT part of the game UI) ───────── */
+.mocknav{flex:none;display:flex;align-items:center;gap:10px;padding:6px 12px;background:#1F1C36;color:#C9C5E6;
+  font:600 13px/1.2 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;overflow-x:auto;white-space:nowrap;
+  border-bottom:2px dashed #5C5788}
+.mocktag{flex:none;font-size:11px;letter-spacing:.06em;color:#9D98C4;border:1px dashed #5C5788;border-radius:6px;padding:4px 8px}
+.mocktag .short{display:none}
+.mocktabs{display:flex;gap:6px}
+.mocktabs button{border:1px solid #5C5788;background:transparent;color:#C9C5E6;border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.mocktabs button b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#3A3660;font-size:11px}
+.mocktabs button[aria-selected="true"]{background:#F2EFFF;color:#1F1C36;border-color:#F2EFFF}
+.mocktabs button[aria-selected="true"] b{background:#1F1C36;color:#F2EFFF}
+.mocktabs button:focus-visible{outline:2px solid #FFD24A;outline-offset:2px}
+.mocknote{position:fixed;z-index:50;top:52px;right:12px;max-width:min(88vw,360px);white-space:normal;background:#1F1C36;color:#F2EFFF;border:1px dashed #9D98C4;border-radius:8px;padding:8px 12px;
+  font:600 12px/1.4 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
+.mocknote.show{opacity:1;transform:none}
+@media (max-width:760px){ .mocktag .long{display:none} .mocktag .short{display:inline} .mocknav{gap:6px;padding:5px 8px} .mocktabs button{padding:5px 7px} .mocknote{top:46px} }
+
+/* ───────── Game frame ───────── */
+.game{position:relative;flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+  background:linear-gradient(var(--wall) 0 55%,var(--counter) 55%);user-select:none;-webkit-user-select:none}
+.hud,.dock{position:relative;z-index:3}
+.stagewrap{position:relative;min-height:0;z-index:1}
+.scenebox{position:absolute;inset:0}
+.scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scene text,#map text{font-family:var(--font);font-weight:900}
+
+/* toy buttons */
+.btn{border:0;cursor:pointer;font-weight:800;color:var(--ink);background:var(--paper);border-radius:1.25rem;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .55rem .9rem rgba(43,40,80,.22);
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;transition:transform .08s,box-shadow .08s,filter .2s}
+.btn:active{transform:translateY(.22rem);box-shadow:0 .08rem 0 var(--paper-edge),0 .2rem .4rem rgba(43,40,80,.2)}
+.btn:focus-visible,.lang button:focus-visible{outline:.22rem solid var(--ink);outline-offset:.18rem}
+.btn svg{width:2rem;height:2rem;flex:none}
+.btn.sq{flex-direction:column;gap:.1rem;width:4.9rem;height:4.9rem;font-size:.9rem;line-height:1.1}
+.btn.hint{background:var(--yellow);box-shadow:0 .3rem 0 var(--yellow-d),0 .55rem .9rem rgba(43,40,80,.22)}
+.btn.hint:active{box-shadow:0 .08rem 0 var(--yellow-d)}
+.btn.primary,.btn.go{background:var(--orange);box-shadow:0 .36rem 0 var(--orange-d),0 .6rem 1rem rgba(43,40,80,.25)}
+.btn.primary:active,.btn.go:active{box-shadow:0 .1rem 0 var(--orange-d)}
+.btn.go{height:5.4rem;min-width:12rem;padding:0 2rem;border-radius:2.7rem;font-size:2rem;letter-spacing:.02em;border:.25rem solid #FFE3C2;white-space:nowrap}
+.btn.go svg{width:2.6rem;height:2.6rem}
+.btn.go.dim{background:#E9DEC3;box-shadow:0 .36rem 0 #C7B994,0 .6rem 1rem rgba(43,40,80,.18);border-color:#F5EEDB;color:#8D87A8}
+.btn.go.ready{animation:ready 1.1s ease-in-out infinite}
+.btn.go.nope{animation:nope .4s ease-in-out}
+.btn.pill{height:3.6rem;padding:0 1.3rem;border-radius:1.8rem;font-size:1.15rem}
+.btn.pill svg{width:1.6rem;height:1.6rem}
+.hinted{animation:hintGlow 1s ease-in-out infinite !important}
+@keyframes ready{0%,100%{transform:none}50%{transform:translateY(-.3rem) scale(1.03)}}
+@keyframes hintGlow{0%,100%{box-shadow:0 .36rem 0 var(--orange-d),0 0 0 0 rgba(255,210,74,.9)}50%{box-shadow:0 .36rem 0 var(--orange-d),0 0 0 .9rem rgba(255,210,74,.0)}}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;padding:.6rem .9rem .3rem}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0}
+.logo{flex:none;width:3.5rem;height:3.5rem;border-radius:1rem;background:var(--paper);box-shadow:0 .22rem 0 var(--paper-edge);display:grid;place-items:center}
+.logo svg{width:2.6rem;height:2.6rem}
+.brand h1{margin:0;font-size:1.7rem;font-weight:900;letter-spacing:.03em;color:var(--ink);white-space:nowrap;
+  text-shadow:0 2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 -2px 0 #fff,0 .28rem 0 rgba(43,40,80,.15)}
+.counter{display:flex;align-items:center;gap:.5rem;background:var(--paper);border-radius:1.6rem;padding:.3rem 1rem .3rem .7rem;box-shadow:0 .22rem 0 var(--paper-edge);font-weight:800}
+.counter svg{width:2rem;height:2rem}
+.counter .lbl{font-size:.9rem;color:var(--ink-soft)}
+.counter b{font-size:1.9rem;line-height:1;min-width:1.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.tools{display:flex;align-items:center;justify-content:flex-end;gap:.6rem}
+.lang{display:flex;background:var(--paper);border-radius:1.5rem;padding:.25rem;box-shadow:0 .22rem 0 var(--paper-edge)}
+.lang button{border:0;background:transparent;border-radius:1.25rem;min-height:3rem;padding:0 .9rem;font-weight:800;font-size:.95rem;cursor:pointer;color:var(--ink-soft)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.lang .s{display:none}
+.btn.round{width:3.5rem;height:3.5rem;border-radius:50%}
+.btn.round svg{width:1.7rem;height:1.7rem}
+@media (max-width:760px),(max-height:560px){
+  .counter .lbl{display:none}
+  .btn.sq span{display:none} .btn.sq{width:4.6rem;height:4.6rem} .btn.sq svg{width:2.4rem;height:2.4rem}
+  .btn.round,.logo{width:3.6rem;height:3.6rem}
+  .lang button{min-height:3.1rem}
+  .btn.go{height:4.6rem;min-width:9rem;padding:0 1.3rem;font-size:1.6rem}
+}
+@media (max-width:860px){ .lang .l{display:none} .lang .s{display:inline} }
+@media (max-width:620px){ .brand h1{display:none} }
+
+/* Dock */
+.dock{padding:.4rem .9rem .9rem}
+.dock-game{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:.6rem}
+.grp{display:flex;gap:.7rem}
+.grp.right{justify-content:flex-end}
+.dock-map{display:none;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem .6rem}
+.chip{display:flex;align-items:center;gap:.45rem;background:var(--paper);border-radius:1.2rem;padding:.35rem .85rem .35rem .5rem;font-weight:800;font-size:.95rem;box-shadow:0 .2rem 0 var(--paper-edge)}
+.chip svg{width:2.6rem;height:1.7rem}
+.game[data-screen="map"] .dock-game{display:none}
+.game[data-screen="map"] .dock-map{display:flex}
+.game[data-screen="map"] .counter{visibility:hidden}
+
+/* Message slot (caption / hint / oops / fewer / jars / win) */
+.slot{position:absolute;z-index:2;left:50%;top:.5rem;transform:translateX(-50%);width:min(94%,31rem);display:flex;justify-content:center;pointer-events:none}
+.slot>*{pointer-events:auto}
+.slot:empty{display:none}
+.ph{display:inline-block}
+.caption{display:flex;align-items:center;gap:.6rem;background:rgba(255,248,230,.95);border-radius:1.6rem;padding:.55rem 1.1rem .55rem .7rem;font-weight:800;font-size:1.1rem;line-height:1.3;text-wrap:balance;box-shadow:0 .22rem 0 var(--paper-edge),0 .5rem 1rem rgba(43,40,80,.15)}
+.caption>svg{width:2rem;height:2rem;flex:none;color:var(--orange-d)}
+.card{background:var(--paper);border-radius:1.6rem;padding:1rem 1.2rem 1.1rem;box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(43,40,80,.28);border:.2rem solid #fff;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both;text-align:center}
+.card h2{margin:0;font-size:1.9rem;font-weight:900;line-height:1.15}
+.card p{margin:.2rem 0 0;font-size:1.15rem;font-weight:700;line-height:1.35;color:var(--ink);text-wrap:balance}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+/* a row of little coins, used in every card: (4)(1)(1) = 3, or (3)+(3) */
+.coins{display:inline-flex;align-items:center;gap:.15rem;vertical-align:middle}
+.coins svg{width:2.1rem;height:2.1rem;flex:none}
+.coins i{font-style:normal;font-weight:900;font-size:1.2rem;color:var(--ink-soft);margin:0 .05rem}
+.coins .qc{display:inline-grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;border:.16rem dashed var(--think);color:var(--think);font-weight:900;font-size:1.2rem;background:rgba(255,255,255,.6)}
+.coins .tot{display:inline-grid;place-items:center;min-width:2.2rem;height:2.2rem;padding:0 .5rem;margin-left:.3rem;border-radius:1.1rem;font-weight:900;font-size:1.25rem;color:#fff;background:var(--ink-soft)}
+.card.hintcard{display:flex;align-items:center;gap:.8rem;text-align:left;background:#FFF3C4;border-color:var(--yellow)}
+.card.hintcard>svg:first-child{width:2.6rem;height:2.6rem;flex:none;color:var(--yellow-d)}
+.card.hintcard p{margin:0}
+.card.hintcard .q{display:flex;flex-direction:column;align-items:center;gap:.25rem;flex:none;background:rgba(255,255,255,.65);border:.16rem dashed var(--yellow-d);border-radius:1.2rem;padding:.35rem .55rem}
+.card.hintcard .q .coins .qc{border-color:var(--yellow-d);color:var(--yellow-d)}
+.card.hintcard .q svg.mst{width:7.6rem;height:auto}
+.card.oops{border:.2rem dashed var(--coral);padding:.8rem 1.2rem .9rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center;text-align:left}
+.card.oops .pic{grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;background:rgba(236,90,67,.1);border:.16rem dashed var(--coral);border-radius:1.2rem;padding:.3rem .5rem}
+.card.oops .pic svg.mst{width:13rem;height:auto}
+.card.oops h2{color:var(--coral);align-self:end}
+.card.oops p{align-self:start}
+.card.oops .btn{grid-column:1 / -1;justify-self:center;margin-top:.55rem;height:3.3rem}
+/* "Even fewer?" and the jars card: the elephant thinking out loud. Lavender, not coral: nothing went wrong. */
+.card.think{display:grid;grid-template-columns:auto 1fr;gap:.15rem .9rem;align-items:center;text-align:left;background:var(--think-l);border-color:var(--think-edge)}
+.card.think .who{grid-row:1 / span 3;width:4.6rem;height:4.6rem;border-radius:50%;background:#fff;box-shadow:0 .2rem 0 var(--think-edge);padding:.2rem}
+.card.think h2{font-size:1.55rem;color:var(--think-d)}
+.card.think p{margin:0}
+.card.think .pic{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .5rem;margin-top:.45rem}
+.card.think .pic .arr{width:1.5rem;height:1.5rem;color:var(--think)}
+.card.think .coins .tot.good{background:var(--think)}
+.card.think .row{grid-column:1 / -1;margin-top:.6rem}
+.card.think .btn.pill{height:3.3rem}
+.stars{display:flex;justify-content:center;align-items:flex-end;gap:.2rem;margin-top:-2.4rem}
+.stars svg{width:3.2rem;height:3.2rem;color:var(--yellow);filter:drop-shadow(0 .2rem 0 var(--yellow-d));animation:starPop .6s cubic-bezier(.3,1.6,.5,1) both}
+.stars svg:nth-child(2){width:4.2rem;height:4.2rem;animation-delay:.15s}
+.stars svg:nth-child(3){animation-delay:.3s}
+.stars svg.off{color:#EFE3C4;filter:drop-shadow(0 .2rem 0 var(--paper-edge))}
+@keyframes starPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.score{display:inline-flex;align-items:center;gap:.55rem;margin:.45rem 0 .1rem;background:#fff;border-radius:1.4rem;padding:.25rem 1.1rem .25rem .6rem;font-weight:800;font-size:1.15rem}
+.score .coins{margin-right:.35rem;padding-right:.7rem;border-right:.15rem dashed var(--paper-edge)}
+.score b{font-size:2.5rem;line-height:1;color:var(--orange-d)}
+.best{font-weight:800;color:var(--green);font-size:1.1rem;filter:brightness(.82)}
+.best.more{color:var(--orange-d);filter:none}
+.row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
+/* Map view */
+.mapview{position:absolute;inset:.2rem .8rem .3rem;z-index:2;display:none;flex-direction:column;background:var(--paper);border-radius:1.6rem;border:.2rem solid #fff;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(43,40,80,.28);overflow:hidden;
+  background-image:radial-gradient(rgba(43,40,80,.09) 1.5px,transparent 1.6px);background-size:22px 22px}
+.game[data-screen="map"] .mapview{display:flex}
+.game[data-screen="map"] .slot{display:none}
+.maphead{display:flex;align-items:baseline;gap:.9rem;padding:.7rem 1.2rem .1rem;flex-wrap:wrap}
+.maphead h2{margin:0;font-size:1.6rem;font-weight:900}
+.maphead p{margin:0;flex:1 1 16rem;min-width:0;font-size:1rem;font-weight:700;color:var(--ink-soft);line-height:1.35}
+.mapscroll{flex:1;min-height:0;overflow:auto;display:flex}
+#map{flex:none;width:max(100%,820px);height:max(100%,400px)}
+
+/* ───────── Layout modes ─────────
+   wide (default)  : tablet / laptop landscape. HUD row, stage row, dock row; the card floats top-centre over the awning.
+   portrait        : a band for the card on top, the scene below it. The script re-arranges the scene: the jars go up on a high
+                     shelf, the elephant stands in the middle, and the purse coins get bigger.
+   short landscape : (phones on their side) HUD floats over the awning and the card moves to a side column; the scene is cropped. */
+@media (max-aspect-ratio:4/5){
+  .hud{grid-template-columns:auto 1fr auto}
+  .counter{justify-self:center}
+  .stagewrap{display:flex;flex-direction:column}
+  .scenebox{position:relative;inset:auto;flex:1;min-height:0}
+  .slot{position:relative;left:auto;top:auto;transform:none;width:auto;flex:none;order:-1;height:clamp(8.5rem,30%,20rem);margin:0 .8rem;align-items:flex-end;padding-bottom:.3rem}
+  .slot:empty{display:flex}
+  .slot>.card{max-width:31rem}
+  .slot:has(.card.win){height:auto;padding-top:2.4rem}
+  .card.win .row{margin-top:.6rem;gap:.5rem}
+  .card.win .btn.pill{height:3.3rem;padding:0 1rem;font-size:1.05rem}
+}
+@media (max-height:560px) and (min-aspect-ratio:3/2){
+  .stagewrap{grid-row:1 / 3;grid-column:1;display:flex}
+  .hud{grid-row:1;grid-column:1}
+  .scenebox{position:relative;inset:auto;flex:1;min-width:0}
+  .slot{position:static;transform:none;flex:none;width:20rem;padding:5.2rem .8rem .2rem 0;align-items:center}
+  .slot:empty{display:flex}
+  .caption{border-radius:1.3rem;font-size:1.05rem}
+  .card{padding:.7rem .8rem .8rem}
+  .card h2{font-size:1.6rem}
+  .card p{font-size:1.05rem}
+  .card.hintcard{flex-direction:column;text-align:center;gap:.3rem}
+  .card.oops{grid-template-columns:1fr;text-align:center;gap:.25rem}
+  .card.oops .pic{grid-row:auto;justify-self:center}
+  .card.think .who{width:3.6rem;height:3.6rem}
+  .card.win .stars{margin-top:-1.9rem}
+  .card.win .stars svg{width:2.4rem;height:2.4rem}
+  .card.win .stars svg:nth-child(2){width:3.1rem;height:3.1rem}
+  .card.win .best{display:none}
+  .card.win .row .btn:not(.primary) span{display:none}
+  .card.win .row .btn:not(.primary){width:3.4rem;padding:0}
+  .score b{font-size:2rem}
+  .row{margin-top:.5rem;gap:.5rem}
+  .btn.pill{height:3.4rem;font-size:1.05rem;padding:0 1rem}
+  .mapview{top:5rem}
+  .maphead{padding:.5rem 1rem 0}
+  .maphead p{display:none}
+  .dock{padding-top:.2rem;padding-bottom:.6rem}
+}
+@media (max-width:480px){
+  .mocktabs button span{display:none}
+  .mocktabs button[aria-selected="true"] span{display:inline}
+}
+
+/* ───────── Scene art & motion ───────── */
+#fx,#elG,#shadows,#flyG{pointer-events:none}
+.tapk{outline:none}
+.hit{fill:transparent;pointer-events:none}
+.tapk.tap{cursor:pointer}
+.tapk.tap .hit{pointer-events:all}
+.ring{fill:rgba(255,255,255,.22);stroke:#fff;stroke-width:5;stroke-dasharray:11 9;stroke-linecap:round;opacity:0;transition:opacity .15s}
+.tapk.tap:focus-visible .ring{opacity:1;stroke:var(--ink)}
+@media (hover:hover){ .tapk.tap:hover .ring{opacity:.85} }
+.tapk.hintme .ring{opacity:1;stroke:var(--yellow);animation:ringPulse 1s ease-in-out infinite}
+.jar.dim{opacity:.42}
+.jar.fit .ring{opacity:1;stroke:#fff;animation:march 7s linear infinite}
+.jar.fit .jb{animation:fitBob 1.3s ease-in-out infinite alternate}
+.jb,.cb{transform-box:fill-box;transform-origin:50% 100%}
+.cb.press{animation:press .25s ease-out}
+.fly{transition:transform .38s cubic-bezier(.45,.05,.35,1)}
+#matG.nope{animation:nope .4s ease-in-out;transform-box:fill-box;transform-origin:center}
+.pbounce{animation:pbounce .7s ease-in-out infinite alternate}
+.idle,.blink,.hopper,.wig{transform-origin:0 0}
+.idle{animation:breathe 2.6s ease-in-out infinite alternate}
+.blink{animation:blink 4.6s infinite}
+.hopper.jump{animation:jump .85s ease-in-out infinite}
+.wig{animation:wig 2.2s ease-in-out infinite alternate}
+.wig.fast{animation-duration:.3s}
+.drop{animation:drop 1.2s ease-in infinite}
+.tdot{animation:tdot 1.6s ease-in-out infinite}
+.cloud{animation:drift 46s ease-in-out infinite alternate}
+.flagw{animation:flag 1.6s ease-in-out infinite alternate;transform-origin:0 0}
+.sway{animation:sway 3.4s ease-in-out infinite alternate;transform-origin:0 0}
+.dangerring{animation:march 2.4s linear infinite}
+.bang{transform-origin:0 0;animation:bang .7s ease-in-out infinite alternate}
+.conf{transform-box:fill-box;transform-origin:center;animation:fall linear infinite}
+@keyframes breathe{from{transform:scale(1,1)}to{transform:scale(.988,1.025)}}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1.04,.95)}45%{transform:translateY(-22px) scale(.97,1.04)}}
+@keyframes wig{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes press{0%{transform:scale(1)}40%{transform:scale(.9,.86)}100%{transform:scale(1)}}
+@keyframes fitBob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@keyframes drop{0%{transform:translateY(-4px);opacity:0}25%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+@keyframes tdot{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes march{to{stroke-dashoffset:-160}}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(50px)}}
+@keyframes flag{from{transform:skewY(-5deg)}to{transform:skewY(6deg) scaleX(.94)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes ringPulse{0%,100%{stroke-width:5}50%{stroke-width:9}}
+@keyframes pbounce{from{transform:translateY(-8px)}to{transform:translateY(6px)}}
+@keyframes bang{from{transform:scale(.9) rotate(-8deg)}to{transform:scale(1.12) rotate(8deg)}}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(800px) rotate(600deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .conf{transform:translateY(var(--rest)) rotate(var(--rot))}
+}
+</style>
+</head>
+<body>
+
+<!-- Shared symbols: UI icons. The coins, the elephant's head, the jars and the logo are added to #genDefs by the script, from the same art functions as the scene. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 4 10.5l5 5"/><path d="M4.5 10.5H14a5 5 0 0 1 0 10h-3.5"/></g></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 12.4a7.6 7.6 0 1 1-2.5-6"/><path d="M18 2.6v4.6h-4.6"/></g></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 18.2h5.2M10.4 21.2h3.2"/><path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.5 1.1 1.2 1.1 2h5.2c0-.8.4-1.5 1.1-2A6.2 6.2 0 0 0 12 2.8Z"/></g></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.2a8 8 0 0 1 0 11.6"/></g></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="m15.8 9.4 5.2 5.2M21 9.4l-5.2 5.2"/></g></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></g></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></g></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/></g></symbol>
+    <symbol id="i-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V6.6a1.7 1.7 0 0 1 3.4 0V11l4.3 1c1.2.3 2 1.4 1.8 2.6l-.5 3.4a3 3 0 0 1-3 2.6h-3.2a3 3 0 0 1-2.4-1.2l-3.2-4.2c-.6-.8-.3-1.9.5-2.3.7-.4 1.5-.2 2 .4l.3.4"/><path d="M6.6 6.4A5.4 5.4 0 0 1 11.7 2a5.4 5.4 0 0 1 5.1 4.4" opacity=".55"/></g></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+  <defs id="genDefs"></defs>
+</svg>
+
+<!-- ═════════ MOCK NAVIGATION — not part of the game UI ═════════ -->
+<nav class="mocknav" aria-label="Mock navigation">
+  <span class="mocktag"><span class="long" data-i18n="mockTag"></span><span class="short">MOCK</span></span>
+  <div class="mocktabs" role="tablist">
+    <button role="tab" data-go="start"><b>1</b><span data-i18n="navStart"></span></button>
+    <button role="tab" data-go="mid"><b>2</b><span data-i18n="navMid"></span></button>
+    <button role="tab" data-go="oops"><b>3</b><span data-i18n="navOops"></span></button>
+    <button role="tab" data-go="fewer"><b>4</b><span data-i18n="navFewer"></span></button>
+    <button role="tab" data-go="jars"><b>5</b><span data-i18n="navJars"></span></button>
+    <button role="tab" data-go="win"><b>6</b><span data-i18n="navWin"></span></button>
+    <button role="tab" data-go="map"><b>7</b><span data-i18n="navMap"></span></button>
+  </div>
+</nav>
+<div class="mocknote" id="mockNote" role="status"></div>
+
+<!-- ═════════ THE GAME UI ═════════ -->
+<main class="game" id="game" data-screen="start">
+
+  <header class="hud">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#m-logo"/></svg></span>
+      <h1 data-i18n="title"></h1>
+    </div>
+    <div class="counter" id="counter">
+      <svg aria-hidden="true" viewBox="0 0 26 26"><use href="#m-coin"/></svg>
+      <span class="lbl" data-i18n="coinsLbl"></span>
+      <b id="count">0</b>
+    </div>
+    <div class="tools">
+      <div class="lang" role="group" aria-label="语言 / Language">
+        <button type="button" data-lang="zh" lang="zh-CN"><span class="l">简体中文</span><span class="s">中文</span></button>
+        <button type="button" data-lang="en" lang="en"><span class="l">English</span><span class="s">EN</span></button>
+      </div>
+      <button type="button" class="btn round" id="muteBtn" aria-pressed="false"><svg aria-hidden="true"><use id="muteIcon" href="#i-sound"/></svg></button>
+    </div>
+  </header>
+
+  <section class="stagewrap">
+    <div class="scenebox">
+    <svg class="scene" id="scene" viewBox="0 0 1200 590" preserveAspectRatio="xMidYMax meet" role="img" aria-labelledby="sceneTitle">
+      <title id="sceneTitle"></title>
+      <g id="bg"></g>
+      <g id="shelfG"></g>
+      <g id="elG"></g>
+      <g id="itemG"></g>
+      <g id="matG"></g>
+      <g id="purseG"></g>
+      <g id="flyG"></g>
+      <g id="fx"></g>
+    </svg>
+    </div>
+
+    <div class="mapview" id="mapview">
+      <div class="maphead"><h2 data-i18n="mapTitle"></h2><p data-i18n="mapSub"></p></div>
+      <div class="mapscroll"><svg id="map" viewBox="0 0 1300 600" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="mapTitleSvg"><title id="mapTitleSvg"></title><g id="mapG"></g></svg></div>
+    </div>
+
+    <div class="slot" id="slot" aria-live="polite"></div>
+  </section>
+
+  <footer class="dock">
+    <div class="dock-game">
+      <div class="grp">
+        <button type="button" class="btn sq" id="undoBtn"><svg aria-hidden="true"><use href="#i-undo"/></svg><span data-i18n="undo"></span></button>
+        <button type="button" class="btn sq" id="restartBtn"><svg aria-hidden="true"><use href="#i-restart"/></svg><span data-i18n="restart"></span></button>
+      </div>
+      <button type="button" class="btn go dim" id="payBtn"><span data-i18n="pay"></span><svg aria-hidden="true" viewBox="0 0 26 26"><use href="#m-coin"/></svg></button>
+      <div class="grp right">
+        <button type="button" class="btn sq hint" id="hintBtn"><svg aria-hidden="true"><use href="#i-bulb"/></svg><span data-i18n="hint"></span></button>
+      </div>
+    </div>
+    <div class="dock-map">
+      <div class="legend">
+        <span class="chip"><svg viewBox="0 0 52 34" aria-hidden="true" id="chipJar"></svg><span data-i18n="legJar"></span></span>
+        <span class="chip"><svg viewBox="0 0 52 34" aria-hidden="true" id="chipArc"></svg><span data-i18n="legArc"></span></span>
+        <span class="chip"><svg viewBox="0 0 52 34" aria-hidden="true" id="chipPath"></svg><span data-i18n="legPath"></span></span>
+        <span class="chip"><svg viewBox="0 0 52 34" aria-hidden="true" id="chipGreedy"></svg><span data-i18n="legGreedy"></span></span>
+      </div>
+      <button type="button" class="btn pill primary" id="mapBack"><svg aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="back"></span></button>
+    </div>
+  </footer>
+</main>
+
+<noscript><p style="color:#fff;padding:1rem">This mock needs JavaScript to draw its scenes.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ───────── All strings in one place ('|' marks a preferred line break, keeping Chinese phrases whole) ───────── */
+var STR={
+  zh:{docTitle:'大象小卖部 · 界面样稿',mockTag:'样稿导航 · 不属于游戏界面',navStart:'开始',navMid:'付钱中',navOops:'哎呀',navFewer:'还能更少',navJars:'小罐子',navWin:'胜利',navMap:'地图',
+    title:'大象小卖部',coinsLbl:'硬币',undo:'退一步',restart:'重来',hint:'提示',pay:'付钱！',soundOn:'声音：开',soundOff:'声音：关',
+    sceneAlt:'大象的小卖部。柜台上铺着绿色的垫子，垫子上有 {p} 个圆点，旁边是一个标着 {p} 元的冰淇淋。下面的钱包里有 1 元、3 元和 4 元的硬币。',
+    jarsAlt:'架子上有 10 个罐子。1 号到 9 号罐子里，装着凑出这个数最少的硬币；10 号罐子还是空的。柜台上有一个标着 10 元的气球。',
+    caption:'点钱包里的硬币，|放到垫子上。|用最少的硬币，|正好填满 {p} 个圆点！',
+    captionLeft:'还差 {r} 个圆点。|点垫子上的硬币，|可以拿回来。',captionFull:'{p} 个圆点都填满了！|按“付钱”。',
+    captionJar:'还差 {r} 个圆点。|点一枚硬币，|或者点一个罐子。',captionNotYet:'还没填满，|还差 {r} 个圆点。',
+    hint1:'想一想：|只用 {b} 枚硬币，|能填满 {p} 个圆点吗？',hint1Jars:'想一想：|最后放的硬币是 1、3 还是 4？|剩下的，|在哪个罐子里？',
+    hintPut:'放一枚 {c} 元的硬币。',hintBack:'把 {c} 元的硬币拿回来，|换成 {d} 元的试试。',hintBackOnly:'把 {c} 元的硬币拿回来。',
+    hintJar:'倒出 {n} 号罐子：|剩下的 {n} 元|都在里面。',hintPay:'填得刚刚好！|按“付钱”。',
+    oopsTitle:'太多啦！',oopsWhy:'{a} 加 {c} 是 {s}，|可是价钱只有 {p}。|大象没有零钱找给你。',oopsBack:'拿回来',
+    fewerTitle:'还能更少吗？',fewerWhy:'正好 {p} 元，谢谢！|我知道只用 {b} 枚硬币的办法，|你能找到吗？',fewerAgain:'再试一次',fewerKeep:'就这样吧',
+    jarsTitle:'我的硬币罐子',jarsSay:'每个罐子里，|装着凑出这个数|最少的硬币。|点一个罐子，|就能把它倒到垫子上。',
+    winTitle:'刚刚好！',winUnit:'枚硬币',winBest:'这是最少的硬币数！',winMore:'最少只要 {b} 枚，|再试一次？',
+    again:'再玩一次',seeMap:'看看地图',next:'下一关',
+    mapTitle:'谜题地图',mapSub:'每个罐子里，装着凑出这个数最少的硬币。|每个罐子，都是一枚硬币|加上一个更小的罐子，|所以大象从小到大，一个一个装。',
+    mapAlt:'用 1、3、4 元的硬币时，从 0 到 12 每个数都有一个罐子，装着最少的硬币。弧线说明每个罐子是哪个更小的罐子加上一枚硬币。先拿最大的硬币：付 6 元要 3 枚（4 + 1 + 1），其实 2 枚就够（3 + 3）；付 10 元要 4 枚，其实 3 枚就够。',
+    legJar:'最少的硬币',legArc:'一枚硬币 + 小罐子',legPath:'你付的 6 元：3 + 3',legGreedy:'先拿最大的：多用了',back:'返回',
+    rowFew:'最少',rowGreedy:'先拿|最大的',paidLbl:'你付的',
+    coinLbl:'{c} 元的硬币',matCoin:'垫子上的 {c} 元硬币，点一下拿回来',jarLbl:'{n} 号罐子：{k} 枚硬币',jarTarget:'{n} 号罐子：还是空的',
+    mockUnwired:'样稿：这个按钮在这一屏是静态的。',mockStatic:'样稿：这一屏是静态的。第 1 到 5 屏可以试着付钱。',
+    mockSound:'样稿：没有接入声音，只切换图标。',mockNothing:'样稿：现在没有可以撤销的操作。',mockNext:'样稿：后面一关的样子请看第 5 屏（10 元，有罐子）。',
+    mockMapPath:'样稿：地图上画的是付 6 元的示范。',mockJarWin:'样稿：付对以后，大象会把这几枚硬币装进 10 号罐子，再换下一位客人。'},
+  en:{docTitle:'Elephant Shop · UI mock',mockTag:'MOCK NAVIGATION · not part of the game UI',navStart:'Start',navMid:'Paying',navOops:'Oops',navFewer:'Fewer?',navJars:'Jars',navWin:'Win',navMap:'Map',
+    title:'Elephant Shop',coinsLbl:'Coins',undo:'Undo',restart:'Restart',hint:'Hint',pay:'Pay!',soundOn:'Sound: on',soundOff:'Sound: off',
+    sceneAlt:'The elephant’s shop. A green mat on the counter has {p} dots, next to an ice cream that costs {p}. Below is a purse with coins worth 1, 3 and 4.',
+    jarsAlt:'A shelf of 10 jars. Jars 1 to 9 hold the fewest coins that make their number; jar 10 is still empty. A balloon that costs 10 is on the counter.',
+    caption:'Tap a coin to put it on the mat. Fill all {p} dots with as few coins as you can!',
+    captionLeft:'{r} dots to go. Tap a coin on the mat to take it back.',captionFull:'All {p} dots are filled! Press Pay.',
+    captionJar:'{r} dots to go. Tap a coin, or tap a jar.',captionNotYet:'Not yet: {r} dots are still empty.',
+    captionLeft1:'1 dot to go. Tap a coin on the mat to take it back.',captionJar1:'1 dot to go. Tap a coin, or tap a jar.',captionNotYet1:'Not yet: 1 dot is still empty.',
+    hint1:'Think: could just {b} coins fill all {p} dots?',hint1Jars:'Think: the last coin is a 1, 3 or 4. Which jar holds the rest?',
+    hintPut:'Put in a {c}.',hintBack:'Take the {c} back and try a {d}.',hintBackOnly:'Take the {c} back.',
+    hintJar:'Pour jar {n}: it holds the other {n}.',hintPay:'Filled the best way. Press Pay!',
+    oopsTitle:'Too much!',oopsWhy:'{a} and {c} make {s}, but the price is {p}. The elephant has no change.',oopsBack:'Take it back',
+    fewerTitle:'Even fewer?',fewerWhy:'Exactly {p}, thank you! I know a way with just {b} coins. Can you find it?',fewerAgain:'Try again',fewerKeep:'Keep it',
+    jarsTitle:'My coin jars',jarsSay:'Each jar holds the fewest coins that make its number. Tap a jar to pour it onto the mat.',
+    winTitle:'Just right!',winUnit:'coins',winBest:'That’s the fewest possible!',winMore:'It can be done with {b}. Try again?',
+    again:'Play again',seeMap:'See the map',next:'Next level',
+    mapTitle:'Puzzle map',mapSub:'Each jar holds the fewest coins that make its number. Every jar is one coin plus a smaller jar, so the elephant fills them from small to big.',
+    mapAlt:'With coins worth 1, 3 and 4, a jar for every number from 0 to 12, each holding the fewest coins. Arcs show which smaller jar plus one coin makes each jar. Biggest coin first, paying 6 takes 3 coins (4 + 1 + 1) but 2 is enough (3 + 3); paying 10 takes 4 but 3 is enough.',
+    legJar:'Fewest coins',legArc:'One coin + a smaller jar',legPath:'Your 6: 3 + 3',legGreedy:'Biggest first: more coins',back:'Back',
+    rowFew:'Fewest',rowGreedy:'Biggest|first',paidLbl:'You paid',
+    coinLbl:'Coin worth {c}',matCoin:'The {c} on the mat. Tap to take it back',jarLbl:'Jar {n}: {k} coins',jarTarget:'Jar {n}: still empty',
+    mockUnwired:'Mock: this button is static on this screen.',mockStatic:'Mock: this screen is static. Screens 1 to 5 let you pay.',
+    mockSound:'Mock: no audio is wired up, the icon just toggles.',mockNothing:'Mock: nothing to undo right now.',mockNext:'Mock: see screen 5 for a later level (price 10, with jars).',
+    mockMapPath:'Mock: the map shows a sample payment of 6.',mockJarWin:'Mock: after a best payment, the elephant puts those coins in jar 10 and the next customer comes.'}
+};
+
+var $=function(s){return document.querySelector(s);};
+var state={screen:'start',lang:'zh',muted:false,hint:0,lv:'shop',mat:[],oops:null,fewer:false,intro:false,play:false,busy:false,win:null,tok:0};
+function raw(k){return STR[state.lang][k]!=null?STR[state.lang][k]:k;}
+function fill(s,o){return s.replace(/\{(\w)\}/g,function(_,k){return o[k]!=null?o[k]:'';});}
+function t(k,o){var v=raw(k);if(o) v=fill(v,o);return v.replace(/\|/g,'');}
+function phs(v){return v.indexOf('|')<0?v:v.split('|').map(function(x){return '<span class="ph">'+x+'</span>';}).join('');}
+function ph(k,o){var v=raw(k);if(o) v=fill(v,o);return phs(v);}
+var q=function(v){return Math.round(v*10)/10;};
+
+/* ───────── Levels (the rules are data) ───────── */
+/* coins: what the purse holds (as many of each as you like). price: the dots on the mat. jars: the coin-jar shelf is out. */
+var LV={
+  shop:{coins:[1,3,4],price:6,item:'ice',jars:false},
+  jars:{coins:[1,3,4],price:10,item:'balloon',jars:true}
+};
+/* mat entries are groups: one coin from the purse, or everything poured from one jar ({j: jar number}) */
+var SCENES={
+  start:{lv:'shop',mat:[],play:true,mood:'idle'},
+  mid:{lv:'shop',mat:[[4],[1]],play:true,mood:'idle'},
+  oops:{lv:'shop',mat:[[4],[3]],play:true,oops:true,mood:'worried'},
+  fewer:{lv:'shop',mat:[[4],[1],[1]],play:true,fewer:true,mood:'think'},
+  jars:{lv:'jars',mat:[[3]],play:true,intro:true,mood:'think'},
+  win:{lv:'shop',mat:[[3],[3]],mood:'happy'}
+};
+function L(){return LV[state.lv];}
+
+/* ───────── The solver: fewest coins for every amount, from small to big (the source of truth for hints, jars and the map) ───────── */
+/* best[n] = fewest coins that make n; last[n] = a coin to put last (the biggest that works), so jar n = coin last[n] + jar n-last[n] */
+function table(coins,max){
+  var cs=coins.slice().sort(function(a,b){return b-a;}),best=[0],last=[0];
+  for(var n=1;n<=max;n++){var b=Infinity,lc=0;
+    cs.forEach(function(c){if(c<=n&&best[n-c]+1<b){b=best[n-c]+1;lc=c;}});
+    best[n]=b;last[n]=lc;}
+  return {best:best,last:last};
+}
+function jarCoins(tb,n){var out=[];while(n>0&&tb.last[n]){out.push(tb.last[n]);n-=tb.last[n];}return out;}
+/* what a child (or a hurried cashier) does without thinking: the biggest coin that still fits, again and again */
+function greedy(coins,n){var cs=coins.slice().sort(function(a,b){return b-a;}),out=[];cs.forEach(function(c){while(n>=c){out.push(c);n-=c;}});return n?null:out;}
+/* every way to make n with exactly k coins (as lists, biggest first) */
+function ways(coins,n,k){
+  var cs=coins.slice().sort(function(a,b){return b-a;}),out=[];
+  (function rec(i,left,kk,acc){
+    if(kk===0){if(left===0) out.push(acc.slice());return;}
+    for(var j=i;j<cs.length;j++){if(cs[j]<=left){acc.push(cs[j]);rec(j,left-cs[j],kk-1,acc);acc.pop();}}
+  })(0,n,k,[]);
+  return out;
+}
+function coinsOf(g){return g.j?g.c:g;}
+function flat(mat){var a=[];mat.forEach(function(g){a=a.concat(coinsOf(g));});return a;}
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+function TB(){var lv=L();if(!lv._tb) lv._tb=table(lv.coins,Math.max(lv.price,12));return lv._tb;}
+function bestFor(p){return TB().best[p];}
+/* what is still missing if the mat is part of a fewest-coin payment (multiset inclusion), or null if it can't be */
+function remainder(have,want){var w=want.slice();for(var i=0;i<have.length;i++){var j=w.indexOf(have[i]);if(j<0) return null;w.splice(j,1);}return w;}
+function onTrack(have){var P=L().price,opt=ways(L().coins,P,bestFor(P));for(var i=0;i<opt.length;i++){var r=remainder(have,opt[i]);if(r) return r;}return null;}
+function paid(){return sum(flat(state.mat));}
+function left(){return L().price-paid();}
+
+/* ───────── Art ───────── */
+var ink='#2B2850';
+/* Coin colours: value, colour, size and the dots all name a coin, so it reads without colour vision and before reading numbers.
+   2 and 5 are for the first level's "home coins" (1, 2, 5), where biggest-first always works. */
+var CC={1:{c:'#E99B5F',d:'#B5652C',l:'#FBD2AC',t:'#6E3510',bar:'#F7C9A0'},
+        2:{c:'#8FD3C3',d:'#3F8F7C',l:'#D5F3EC',t:'#1F5246',bar:'#BFE8DE'},
+        3:{c:'#D6DEEA',d:'#8491AC',l:'#FFFFFF',t:'#3A4562',bar:'#E9EEF5'},
+        4:{c:'#F8CB4A',d:'#C79215',l:'#FFEBA6',t:'#6B4B00',bar:'#FCE29A'},
+        5:{c:'#F2A3B8',d:'#B85A76',l:'#FFE0E8',t:'#6A2238',bar:'#F9CCD8'}};
+var CR={1:44,2:47,3:50,4:54,5:56};   /* purse coin sizes: a bigger value is a bigger coin */
+/* A coin, face on. Origin = centre. */
+function coin(v,r){
+  var k=CC[v]||CC[1],s='';
+  s+='<circle r="'+r+'" fill="'+k.d+'"/>';
+  s+='<circle cy="'+q(-r*.07)+'" r="'+q(r*.93)+'" fill="'+k.c+'"/>';
+  s+='<circle cy="'+q(-r*.07)+'" r="'+q(r*.72)+'" fill="none" stroke="'+k.d+'" stroke-width="'+q(Math.max(1,r*.06))+'" opacity=".4"/>';
+  s+='<path d="M'+q(-r*.6)+','+q(-r*.42)+'A'+q(r*.72)+' '+q(r*.72)+' 0 0 1 '+q(-r*.12)+','+q(-r*.79)+'" fill="none" stroke="'+k.l+'" stroke-width="'+q(r*.11)+'" stroke-linecap="round" opacity=".9"/>';
+  if(r>=16){
+    s+='<text y="'+q(r*.2)+'" text-anchor="middle" font-size="'+q(r*.78)+'" fill="'+k.t+'">'+v+'</text>';
+    var gap=r*.19,x0=-(v-1)*gap/2;
+    for(var i=0;i<v;i++) s+='<circle cx="'+q(x0+i*gap)+'" cy="'+q(r*.47)+'" r="'+q(r*.065)+'" fill="'+k.t+'" opacity=".75"/>';
+  }else s+='<text y="'+q(r*.33)+'" text-anchor="middle" font-size="'+q(r*1.02)+'" fill="'+k.t+'">'+v+'</text>';
+  return s;
+}
+function dotEye(x,y){return '<g transform="translate('+x+','+y+')"><g class="blink"><ellipse rx="5" ry="6.3" fill="'+ink+'"/><circle cx="1.7" cy="-2.2" r="1.8" fill="#fff"/></g></g>';}
+function bigEye(x,y,r,px,py,pr){return '<g transform="translate('+x+','+y+')"><g class="blink"><ellipse rx="'+r+'" ry="'+q(r*1.14)+'" fill="#fff"/><circle cx="'+px+'" cy="'+py+'" r="'+pr+'" fill="'+ink+'"/><circle cx="'+q(px+pr*.35)+'" cy="'+q(py-pr*.4)+'" r="'+q(pr*.34)+'" fill="#fff"/></g></g>';}
+function arcEye(x,y,w){return '<path d="M'+(x-w)+' '+(y+2)+'Q'+x+' '+(y-w-1)+' '+(x+w)+' '+(y+2)+'" fill="none" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/>';}
+
+/* The elephant shopkeeper. Moods: idle, think, happy, worried. */
+var EL={b:'#A9B4D9',d:'#8C97C2',d2:'#6F7AA8',l:'#D3DAF0',ear:'#F6BACB'};
+var TRUNK={idle:'M0,-120 C0,-84 -4,-62 10,-50 C22,-40 36,-48 32,-62',
+           think:'M0,-120 C0,-96 18,-84 36,-92 C50,-98 50,-114 38,-120',
+           happy:'M0,-116 C22,-110 56,-120 62,-152 C67,-176 54,-190 44,-181',
+           worried:'M0,-120 C0,-90 -4,-72 -20,-66 C-34,-62 -40,-78 -28,-85'};
+var TIP={idle:[32,-62],think:[38,-120],happy:[44,-181],worried:[-28,-85]};
+function elHead(mood){
+  var rot=mood==='happy'?14:mood==='worried'?-9:3,s='';
+  function ear(sd){return '<g transform="translate('+(sd*70)+',-134) rotate('+(sd*rot)+')"><g class="'+(mood==='happy'?'wig fast':'')+'">'+
+    '<path d="M0,-58C'+(sd*70)+',-80 '+(sd*100)+',-22 '+(sd*84)+',28C'+(sd*70)+',70 '+(sd*22)+',74 0,54Z" fill="'+EL.b+'"/>'+
+    '<path d="M'+(sd*10)+',-38C'+(sd*58)+',-54 '+(sd*78)+',-12 '+(sd*66)+',24C'+(sd*56)+',50 '+(sd*24)+',52 '+(sd*10)+',38Z" fill="'+EL.ear+'"/></g></g>';}
+  s+=ear(-1)+ear(1);
+  s+='<ellipse cy="-132" rx="70" ry="66" fill="'+EL.b+'"/>';
+  s+='<ellipse cx="-22" cy="-172" rx="24" ry="10" fill="'+EL.l+'" opacity=".6"/>';
+  s+='<path d="M-7-196q-4-12-12-15M0-197q0-14 4-20M7-196q6-10 14-11" fill="none" stroke="'+EL.d2+'" stroke-width="3.5" stroke-linecap="round"/>';
+  s+='<circle cx="-46" cy="-110" r="11" fill="#F58A8A" opacity=".5"/><circle cx="46" cy="-110" r="11" fill="#F58A8A" opacity=".5"/>';
+  /* mouth sits under the trunk, so it goes first */
+  if(mood==='happy') s+='<path d="M-30-104Q0-58 30-104Z" fill="#8C2F2F" stroke="#8C2F2F" stroke-width="3" stroke-linejoin="round"/><path d="M-14-80Q0-70 14-80Q0-88-14-80Z" fill="#F58A8A"/>';
+  else if(mood==='worried') s+='<path d="M-22-92q5.5-5 11 0t11 0 11 0 11 0" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
+  else if(mood==='think') s+='<path d="M-24-98Q-12-92-2-97" fill="none" stroke="'+ink+'" stroke-width="3.2" stroke-linecap="round"/>';
+  else s+='<path d="M-30-102Q0-78 30-102" fill="none" stroke="'+ink+'" stroke-width="3.4" stroke-linecap="round"/>';
+  /* eyes and brows */
+  if(mood==='happy') s+=arcEye(-26,-140,8)+arcEye(26,-140,8);
+  else if(mood==='worried') s+=bigEye(-26,-140,9,0,1.5,4)+bigEye(26,-140,9,0,1.5,4)+'<path d="M-38-158-16-164M16-164 38-158" fill="none" stroke="'+ink+'" stroke-width="3.4" stroke-linecap="round"/>';
+  else if(mood==='think') s+=bigEye(-26,-142,8.5,2.5,-3,4)+bigEye(26,-142,8.5,2.5,-3,4)+'<path d="M14-162Q26-170 38-163" fill="none" stroke="'+ink+'" stroke-width="3.4" stroke-linecap="round"/>';
+  else s+=dotEye(-26,-140)+dotEye(26,-140);
+  /* trunk: a thick round stroke, with short dashes of a darker stroke for its wrinkles */
+  var d=TRUNK[mood]||TRUNK.idle,tp=TIP[mood]||TIP.idle;
+  s+='<path d="'+d+'" fill="none" stroke="'+EL.b+'" stroke-width="30" stroke-linecap="round"/>';
+  s+='<path d="'+d+'" fill="none" stroke="'+EL.d+'" stroke-width="22" stroke-dasharray="2.5 13" stroke-dashoffset="-20" opacity=".55"/>';
+  s+='<circle cx="'+tp[0]+'" cy="'+tp[1]+'" r="8" fill="'+EL.d+'"/><circle cx="'+(tp[0]-3)+'" cy="'+tp[1]+'" r="2.3" fill="'+EL.d2+'"/><circle cx="'+(tp[0]+3)+'" cy="'+tp[1]+'" r="2.3" fill="'+EL.d2+'"/>';
+  /* the pencil the elephant writes the jar labels with */
+  s+='<g transform="translate(58,-184) rotate(40)"><rect x="-5" y="-30" width="10" height="50" rx="2" fill="#FFD24A"/><rect x="-5" y="-30" width="10" height="9" rx="2" fill="#F7A8C4"/><path d="M-5 20 0 32 5 20Z" fill="#F3D9A8"/><path d="M-1.7 28 0 32 1.7 28Z" fill="'+ink+'"/></g>';
+  if(mood==='worried') s+='<g fill="#8FD8F5" stroke="#5DC1E0" stroke-width="1.4"><path class="drop" d="M-84-176q-7 10 0 14 7-4 0-14Z"/><path class="drop" style="animation-delay:-.6s" d="M92-184q-7 10 0 14 7-4 0-14Z"/></g>';
+  if(mood==='think') s+='<g fill="#fff" stroke="#CFC3F2" stroke-width="2"><circle class="tdot" cx="-78" cy="-214" r="6"/><circle class="tdot" style="animation-delay:-.3s" cx="-98" cy="-234" r="8.5"/><circle class="tdot" style="animation-delay:-.6s" cx="-124" cy="-256" r="11"/></g>';
+  return s;
+}
+/* The whole shopkeeper behind the counter. Origin = middle of the counter's back edge; only the top half shows. */
+function elephant(mood){
+  var s='';
+  s+='<path d="M-84,6C-86-40-64-76 0-76S86-40 84,6Z" fill="'+EL.b+'"/>';
+  s+='<path d="M-40-62-58-86M40-62 58-86" stroke="#FFF8E6" stroke-width="11" stroke-linecap="round"/>';
+  s+='<path d="M-46-64H46L56,6H-56Z" fill="#FFF8E6"/>';
+  s+='<g fill="#FFD0A0"><rect x="-36" y="-64" width="12" height="70"/><rect x="-6" y="-64" width="12" height="70"/><rect x="24" y="-64" width="12" height="70"/></g>';
+  s+='<g transform="translate(0,-40)">'+coin(4,10)+'</g><rect x="-17" y="-38" width="34" height="26" rx="7" fill="#FF8F3F"/><path d="M-17-30h34" stroke="#D9651C" stroke-width="2.5"/>';
+  s+=elHead(mood);
+  /* front feet resting on the counter */
+  [-62,62].forEach(function(x){s+='<g transform="translate('+x+',2)"><rect x="-27" y="-32" width="54" height="34" rx="16" fill="'+EL.b+'"/><path d="M-27-14h54" stroke="'+EL.d+'" stroke-width="2" opacity=".4"/>'+
+    '<g fill="#FFF5E2"><ellipse cx="-14" cy="-3" rx="6.5" ry="5"/><ellipse cx="0" cy="-2" rx="6.5" ry="5"/><ellipse cx="14" cy="-3" rx="6.5" ry="5"/></g></g>';});
+  return s;
+}
+/* The child's purse: an open kiss-lock purse. Origin = middle of its mouth. w = half width. */
+function purseBack(w){
+  return '<path d="M'+(-w+6)+',8C'+(-w+20)+',-66 '+(w-20)+',-66 '+(w-6)+',8Z" fill="#C94F6C"/>'+
+    '<path d="M'+(-w+6)+',8C'+(-w+20)+',-66 '+(w-20)+',-66 '+(w-6)+',8" fill="none" stroke="#E2A72E" stroke-width="10" stroke-linecap="round"/>'+
+    '<circle cx="-12" cy="-48" r="10" fill="#F8CB4A" stroke="#C79215" stroke-width="2.5"/>';
+}
+function purseFront(w){
+  var s='<path d="M'+(-w)+',4C'+(-w-6)+',70 '+(-w+30)+',126 '+(-w+80)+',130H'+(w-80)+'C'+(w-30)+',126 '+(w+6)+',70 '+w+',4Z" fill="#F27D98"/>';
+  s+='<path d="M'+(-w+16)+',70C'+(-w+30)+',112 '+(-w+70)+',122 '+(-w+100)+',122H'+(w-100)+'C'+(w-70)+',122 '+(w-30)+',112 '+(w-16)+',70" fill="none" stroke="#D95F7C" stroke-width="8" stroke-linecap="round" opacity=".55"/>';
+  var dots=[[-0.72,40],[-0.4,78],[-0.1,46],[0.22,92],[0.5,50],[0.78,84],[-0.62,104],[0.04,112]];
+  dots.forEach(function(d){s+='<circle cx="'+q(d[0]*w)+'" cy="'+d[1]+'" r="7" fill="#FFC2D0" opacity=".8"/>';});
+  s+='<path d="M'+(-w-2)+',6C'+(-w/2)+',24 '+(w/2)+',24 '+(w+2)+',6" fill="none" stroke="#F4BF3A" stroke-width="11" stroke-linecap="round"/>';
+  s+='<circle cx="14" cy="21" r="10" fill="#F8CB4A" stroke="#C79215" stroke-width="2.5"/>';
+  return s;
+}
+/* Things for sale. Origin = where they stand on the counter. */
+function iceCream(){
+  return '<ellipse cx="0" cy="2" rx="30" ry="6" fill="'+ink+'" opacity=".14"/>'+
+    '<path d="M-24-8h48l-5 10h-38Z" fill="#B97A45"/><rect x="-28" y="-18" width="56" height="12" rx="5" fill="#C98B4E"/>'+
+    '<path d="M-27-92 0-6 27-92Z" fill="#EDB36C" stroke="#EDB36C" stroke-width="6" stroke-linejoin="round"/>'+
+    '<path d="M-17-86-2-40M-5-90 9-48M7-92 15-66M-23-78 15-80M-15-56 9-58" stroke="#C9884A" stroke-width="3" stroke-linecap="round" opacity=".8"/>'+
+    '<circle cx="0" cy="-104" r="32" fill="#F7A8C4"/><path d="M-30-96q6 14 12 2 6 16 14 2 8 14 14 0 7 12 14-2" fill="#F7A8C4"/>'+
+    '<circle cx="3" cy="-140" r="27" fill="#A8E6CF"/><path d="M-22-130q6 12 12 0 6 12 12 0 7 12 13 0 6 10 9-4" fill="#A8E6CF"/>'+
+    '<ellipse cx="-8" cy="-150" rx="9" ry="5" fill="#fff" opacity=".6"/><ellipse cx="-12" cy="-112" rx="9" ry="5" fill="#fff" opacity=".55"/>'+
+    '<g stroke-width="4" stroke-linecap="round"><path d="M10-118l6-3" stroke="#FFD24A"/><path d="M-14-100l4 5" stroke="#4474D9"/><path d="M14-96l5 3" stroke="#3DB37A"/><path d="M-4-132l5-2" stroke="#EC5A43"/><path d="M16-146l3 5" stroke="#FFD24A"/></g>'+
+    '<path d="M6-166q4-14 14-18" stroke="#3E8E4A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="5" cy="-167" r="9" fill="#E5533D"/><circle cx="2" cy="-170" r="2.5" fill="#fff" opacity=".7"/>';
+}
+function balloon(){
+  return '<ellipse cx="0" cy="2" rx="22" ry="5" fill="'+ink+'" opacity=".14"/>'+
+    '<g class="sway"><path d="M0-20C-14-70 18-110 4-150" stroke="#6E7394" stroke-width="2.6" fill="none"/>'+
+    '<path d="M4-150l-7 8h14Z" fill="#C8432F" transform="translate(0,-2)"/>'+
+    '<ellipse cx="4" cy="-196" rx="40" ry="48" fill="#EC5A43"/><ellipse cx="-10" cy="-218" rx="10" ry="16" fill="#fff" opacity=".45" transform="rotate(-20 -10 -218)"/></g>'+
+    '<path d="M-16 0-12-22H12L16 0Z" fill="#7A7FA0"/><path d="M-12-22H12" stroke="#5D6280" stroke-width="3" stroke-linecap="round"/>';
+}
+/* The price tag. Origin = the hole it hangs from. */
+function priceTag(p){
+  return '<g transform="rotate(10)"><rect x="-14" y="-6" width="64" height="48" rx="11" fill="#FFF8E6" stroke="#E3CF9F" stroke-width="3.5"/>'+
+    '<circle cx="0" cy="0" r="4.5" fill="#E3CF9F"/>'+
+    '<text x="22" y="32" text-anchor="middle" font-size="'+(p>9?30:34)+'" fill="'+ink+'">'+p+'</text></g>';
+}
+/* A coin jar: glass, a paper label with its number, the coins inside, and a lid. Origin = bottom centre.
+   o.target: the empty jar still being worked out (a "?"); o.big: a little larger for the map. */
+function jarArt(n,coins,o){
+  o=o||{};var w=62,h=86,s='',cr=10;
+  s+='<ellipse cx="0" cy="2" rx="'+(w/2+4)+'" ry="5" fill="'+ink+'" opacity=".14"/>';
+  s+='<rect x="'+(-w/2)+'" y="'+(-h)+'" width="'+w+'" height="'+h+'" rx="15" fill="'+(o.target?'#FFFFFF':'#E3F3F8')+'" fill-opacity="'+(o.target?'.55':'.9')+'" stroke="'+(o.target?'#7C67D0':'#9CC6D4')+'" stroke-width="3"'+(o.target?' stroke-dasharray="7 6"':'')+'/>';
+  var P=[[0,-16]];
+  if(coins.length===2) P=[[-13,-16],[13,-16]];
+  if(coins.length===3) P=[[-13,-16],[13,-16],[0,-37]];
+  if(coins.length>=4) P=[[-13,-16],[13,-16],[-13,-37],[13,-37]];
+  coins.forEach(function(c,i){if(P[i]) s+='<g transform="translate('+P[i][0]+','+P[i][1]+')">'+coin(c,cr)+'</g>';});
+  if(o.target) s+='<text y="-24" text-anchor="middle" font-size="30" fill="#7C67D0">?</text>';
+  s+='<path d="M'+(-w/2+8)+','+(-h+28)+'V-12" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>';
+  s+='<rect x="-21" y="'+(-h+6)+'" width="42" height="24" rx="6" fill="#FFF8E6" stroke="#E3CF9F" stroke-width="2"/>';
+  s+='<text y="'+(-h+25)+'" text-anchor="middle" font-size="'+(n>9?17:19)+'" fill="'+(o.lbl||ink)+'">'+n+'</text>';
+  if(!o.target) s+='<rect x="'+(-w/2+5)+'" y="'+(-h-13)+'" width="'+(w-10)+'" height="16" rx="6" fill="#FF8F3F"/><rect x="'+(-w/2+5)+'" y="'+(-h-13)+'" width="'+(w-10)+'" height="6" rx="3" fill="#FFB27A"/>';
+  return s;
+}
+/* Little coins for the cards: (4)(1)(1), or (3)+(3), or (?)(?) */
+function cmini(v){return '<svg viewBox="0 0 26 26" aria-hidden="true"><use href="#m-c'+v+'"/></svg>';}
+function coinRow(list,o){
+  o=o||{};var s='<span class="coins">';
+  list.forEach(function(v,i){if(i&&o.plus) s+='<i>+</i>';s+=v==='?'?'<span class="qc">?</span>':cmini(v);});
+  if(o.tot!=null) s+='<span class="tot'+(o.good?' good':'')+'">'+o.tot+'</span>';
+  return s+'</span>';
+}
+/* A small mat for the oops card: n dots, the coins on it, and what spills over the end */
+function miniMat(n,list){
+  var cw=24,pad=8,tot=sum(list),cells=Math.max(n,tot),W=pad*2+cells*cw+6,H=46,s='';
+  s+='<rect x="2" y="4" width="'+(pad*2+n*cw-4)+'" height="'+(H-8)+'" rx="12" fill="#3DB37A"/>';
+  for(var i=0;i<cells;i++){var cx=pad+i*cw+cw/2;
+    s+='<circle cx="'+cx+'" cy="'+(H/2)+'" r="7" fill="none" stroke="'+(i<n?'#E9F7EE':'#EC5A43')+'" stroke-width="2" stroke-dasharray="3 2.5"/>';}
+  var x=pad;
+  list.forEach(function(v){var k=CC[v],over=x+v*cw>pad+n*cw;
+    s+='<rect x="'+(x+2)+'" y="'+(H/2-10)+'" width="'+(v*cw-4)+'" height="20" rx="10" fill="'+k.bar+'" stroke="'+(over?'#EC5A43':k.d)+'" stroke-width="2"'+(over?' stroke-dasharray="4 3"':'')+'/>'+
+      '<g transform="translate('+(x+v*cw/2)+','+(H/2)+')">'+coin(v,10)+'</g>';x+=v*cw;});
+  return '<svg class="mst" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+s+'</svg>';
+}
+function buildDefs(){
+  var d='';
+  ['idle','think','worried','happy'].forEach(function(m){d+='<symbol id="m-el-'+m+'" viewBox="-160 -262 320 250">'+elHead(m)+'</symbol>';});
+  [1,2,3,4,5].forEach(function(v){d+='<symbol id="m-c'+v+'" viewBox="-13 -13 26 26">'+coin(v,12)+'</symbol>';});
+  d+='<symbol id="m-coin" viewBox="-13 -13 26 26"><circle r="12" fill="#C79215"/><circle cy="-.8" r="11.2" fill="#F8CB4A"/><circle cy="-.8" r="8.2" fill="none" stroke="#C79215" stroke-width="1.3" opacity=".5"/>'+
+     '<path fill="#C79215" d="M0-6.4l1.9 3.9 4.3.6-3.1 3 .7 4.3L0 3.4-3.8 5.4l.7-4.3-3.1-3 4.3-.6z"/></symbol>';
+  d+='<symbol id="m-logo" viewBox="0 0 48 48"><path d="M8 22C9 13 39 13 40 22Z" fill="#C94F6C"/><g transform="translate(24,15)">'+coin(4,9)+'</g>'+
+     '<path d="M6 21C4 36 12 43 18 43h12c6 0 14-7 12-22Z" fill="#F27D98"/><path d="M6 21Q24 27 42 21" fill="none" stroke="#F4BF3A" stroke-width="3.4" stroke-linecap="round"/>'+
+     '<circle cx="21" cy="11.5" r="2.6" fill="#F8CB4A" stroke="#C79215" stroke-width="1"/><circle cx="17" cy="33" r="2" fill="#FFC2D0"/><circle cx="29" cy="36" r="2" fill="#FFC2D0"/></symbol>';
+  $('#genDefs').innerHTML=d;
+  $('#chipJar').innerHTML='<g transform="translate(26,33) scale(.31)">'+jarArt(5,[4,1])+'</g>';
+  var arc='M8 28Q26 -10 44 28';
+  $('#chipArc').innerHTML='<path d="'+arc+'" fill="none" stroke="#8FB6CC" stroke-width="4" stroke-linecap="round"/><path d="M44 28l-7.5-4.5 6.5-2.5" fill="none" stroke="#8FB6CC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(26,9)">'+coin(3,8)+'</g>';
+  $('#chipPath').innerHTML='<path d="'+arc+'" fill="none" stroke="#FF8F3F" stroke-width="8" stroke-linecap="round"/><path d="'+arc+'" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 7"/><g transform="translate(26,9)">'+coin(3,8)+'</g>';
+  $('#chipGreedy').innerHTML='<rect x="9" y="6" width="34" height="22" rx="11" fill="#EC5A43" stroke="#fff" stroke-width="2.5"/><text x="26" y="22.5" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">3</text>';
+}
+
+/* ───────── Scene layout ─────────
+   Everything is drawn in a 1200-wide space; the counter's back edge is y=296 and the mat lies on it. Scenery bleeds far past the
+   edges so any window shape is filled. Portrait re-arranges the pieces (jars on a high shelf, elephant in the middle, bigger coins). */
+var POS={
+  wide:{vb:'0 0 1200 590',ay:0,el:[1025,296,1],item:[842,300],matR:772,matW:660,shelf:[64,830,270],jar0:120,jarDX:72,purse:[400,470,1],logo:[935,492]},
+  portrait:{vb:'230 -150 740 760',ay:-130,el:[600,296,.92],item:[892,300],matC:600,matW:700,shelf:[236,964,62],jar0:276,jarDX:72,purse:[600,474,1.28],logo:null},
+  short:{vb:'40 40 1160 552',ay:0,el:[1036,296,.8],item:[842,300],matR:772,matW:660,shelf:[64,830,270],jar0:120,jarDX:72,purse:[400,470,1.08],logo:[935,492]}
+};
+var mqP=window.matchMedia('(max-aspect-ratio:4/5)'),mqS=window.matchMedia('(max-height:560px) and (min-aspect-ratio:3/2)');
+function mode(){return mqP.matches?'portrait':(mqS.matches?'short':'wide');}
+function PS(){return POS[mode()];}
+var MAT_Y=330;
+function matGeo(){
+  var p=PS(),n=L().price,cw=Math.min(80,p.matW/n),x0=p.matC!=null?p.matC-n*cw/2:p.matR-n*cw;
+  return {n:n,cw:cw,x0:x0,r:Math.min(26,cw*.36)};
+}
+function renderBg(){
+  var p=PS(),ay=p.ay,s='',x;
+  s+='<defs><linearGradient id="gSky" gradientUnits="userSpaceOnUse" x1="0" y1="'+(ay-700)+'" x2="0" y2="'+ay+'"><stop offset="0" stop-color="#A6DCF2"/><stop offset="1" stop-color="#E6F6F8"/></linearGradient>'+
+     '<pattern id="pWall" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="#FFE6C4"/><rect width="22" height="56" fill="#FFDDB4"/><circle cx="39" cy="18" r="3" fill="#FFD1A1"/><circle cx="39" cy="46" r="3" fill="#FFD1A1"/></pattern>'+
+     '<pattern id="pFront" width="74" height="74" patternUnits="userSpaceOnUse"><rect width="74" height="74" fill="#5FB9B4"/><rect width="4" height="74" fill="#4FA6A1"/><rect x="4" width="3" height="74" fill="#79CBC6"/></pattern>'+
+     '<linearGradient id="gTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D49A"/><stop offset="1" stop-color="#E7B573"/></linearGradient>'+
+     '<g id="cloudShape"><ellipse cx="0" cy="0" rx="58" ry="20" fill="#fff"/><circle cx="-22" cy="-13" r="21" fill="#fff"/><circle cx="12" cy="-20" r="27" fill="#fff"/><circle cx="38" cy="-6" r="17" fill="#fff"/></g></defs>';
+  /* sky and bunting above the awning (seen only when the window has room above the scene) */
+  s+='<rect x="-1400" y="-2000" width="4000" height="'+(2000+ay)+'" fill="url(#gSky)"/>';
+  s+='<g opacity=".95"><g transform="translate(180,'+(ay-120)+') scale(.8)"><use href="#cloudShape" class="cloud"/></g><g transform="translate(860,'+(ay-170)+')"><use href="#cloudShape" class="cloud" style="animation-delay:-14s"/></g><g transform="translate(-260,'+(ay-90)+')"><use href="#cloudShape" class="cloud" style="animation-delay:-7s"/></g><g transform="translate(1420,'+(ay-110)+') scale(.9)"><use href="#cloudShape" class="cloud" style="animation-delay:-22s"/></g></g>';
+  var bc=['#FF8F3F','#FFD24A','#3DB37A','#4474D9','#F7A8C4','#EC5A43'],by=ay-46;
+  s+='<path d="M-1400 '+by+'Q-700 '+(by+26)+' 0 '+by+'T1400 '+by+'T2800 '+by+'" fill="none" stroke="#8A5A3A" stroke-width="2.5"/>';
+  for(x=-1380,i=0;x<2600;x+=58,i++){var yy=by+Math.sin((x+1400)/1400*Math.PI*2)*-13+6;s+='<path d="M'+x+' '+q(yy-4)+'l22 0-11 26Z" fill="'+bc[i%bc.length]+'"/>';}
+  /* back wall */
+  s+='<rect x="-1400" y="'+(ay-14)+'" width="4000" height="'+(310-ay+14)+'" fill="url(#pWall)"/>';
+  /* awning: stripes with a scalloped edge */
+  s+='<rect x="-1400" y="'+(ay-22)+'" width="4000" height="16" fill="#B9472A"/>';
+  var i;
+  for(x=-1408,i=0;x<2600;x+=64,i++) s+='<path d="M'+x+' '+(ay-8)+'H'+(x+64)+'V'+(ay+50)+'A32 18 0 0 1 '+x+' '+(ay+50)+'Z" fill="'+(i%2?'#FFF8E6':'#FF8F3F')+'"/>';
+  s+='<rect x="-1400" y="'+(ay+56)+'" width="4000" height="26" fill="'+ink+'" opacity=".05"/>';
+  /* counter top, front edge and front panel */
+  s+='<rect x="-1400" y="292" width="4000" height="94" fill="url(#gTop)"/>';
+  s+='<rect x="-1400" y="292" width="4000" height="6" fill="#FBE3B6"/>';
+  s+='<rect x="-1400" y="382" width="4000" height="16" fill="#C98B4E"/><rect x="-1400" y="396" width="4000" height="5" fill="#A86F3A"/>';
+  s+='<rect x="-1400" y="401" width="4000" height="1600" fill="url(#pFront)"/>';
+  s+='<path d="M-1400 401H2600" stroke="#FFF8E6" stroke-width="8"/>';
+  for(x=-1400;x<2600;x+=48) s+='<circle cx="'+x+'" cy="420" r="5" fill="#FFF8E6" opacity=".55"/>';
+  /* the shop's sign, painted on the front of the counter */
+  if(p.logo) s+='<g transform="translate('+p.logo[0]+','+p.logo[1]+')"><circle r="66" fill="#FFF8E6" opacity=".92"/><circle r="66" fill="none" stroke="#FFD24A" stroke-width="7"/><circle r="56" fill="none" stroke="#FF8F3F" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/>'+
+    '<use href="#m-el-happy" x="-56" y="-52" width="112" height="88"/></g>';
+  $('#bg').innerHTML=s;
+}
+
+/* The back shelf: shop goods on most levels, the coin jars on jar levels */
+function decor(kind){
+  if(kind==='pops') return '<ellipse cx="0" cy="2" rx="38" ry="5" fill="'+ink+'" opacity=".12"/><path d="M-12-70V-110M2-70V-122M14-70V-104" stroke="#FFF8E6" stroke-width="4" stroke-linecap="round"/>'+
+    '<circle cx="-12" cy="-112" r="15" fill="#F7A8C4"/><path d="M-12-112m-9 0a9 9 0 1 1 9 9" fill="none" stroke="#fff" stroke-width="3"/><circle cx="2" cy="-126" r="15" fill="#A8E6CF"/><path d="M2-126m-9 0a9 9 0 1 1 9 9" fill="none" stroke="#fff" stroke-width="3"/><circle cx="16" cy="-106" r="14" fill="#FFD24A"/><path d="M16-106m-8 0a8 8 0 1 1 8 8" fill="none" stroke="#fff" stroke-width="3"/>'+
+    '<rect x="-34" y="-82" width="68" height="82" rx="16" fill="#E3F3F8" fill-opacity=".85" stroke="#9CC6D4" stroke-width="3"/><path d="M-24-62V-14" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/><rect x="-22" y="-44" width="44" height="18" rx="5" fill="#FFF8E6"/>';
+  if(kind==='sweets'){var c=['#EC5A43','#FFD24A','#4474D9','#3DB37A','#F7A8C4','#FF8F3F','#A8E6CF','#9A6AD8'],s='<ellipse cx="0" cy="2" rx="40" ry="5" fill="'+ink+'" opacity=".12"/><circle cy="-44" r="42" fill="#E3F3F8" fill-opacity=".85" stroke="#9CC6D4" stroke-width="3"/>';
+    [[-18,-20],[0,-16],[18,-22],[-24,-40],[-6,-36],[12,-40],[26,-44],[-12,-56],[6,-58],[20,-62],[-26,-60]].forEach(function(p,i){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="8.5" fill="'+c[i%c.length]+'"/>';});
+    return s+'<path d="M-26-70Q-30-50-24-32" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/><rect x="-24" y="-96" width="48" height="16" rx="6" fill="#EC5A43"/>';}
+  if(kind==='gifts') return '<ellipse cx="0" cy="2" rx="42" ry="5" fill="'+ink+'" opacity=".12"/><rect x="-38" y="-44" width="76" height="44" rx="6" fill="#4474D9"/><rect x="-6" y="-44" width="12" height="44" fill="#FFD24A"/>'+
+    '<rect x="-26" y="-82" width="52" height="38" rx="6" fill="#F7A8C4"/><rect x="-5" y="-82" width="10" height="38" fill="#fff"/><path d="M0-82c-14-16-22-2-6 0M0-82c14-16 22-2 6 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+  if(kind==='duck') return '<ellipse cx="0" cy="2" rx="34" ry="5" fill="'+ink+'" opacity=".12"/><path d="M-32-24C-34-2 30 4 34-22 28-12 10-14 4-22 2-40-16-44-24-36Z" fill="#FFD24A"/><circle cx="-4" cy="-52" r="20" fill="#FFD24A"/>'+
+    '<path d="M12-54l18 4-16 6Z" fill="#FF8F3F"/><circle cx="2" cy="-56" r="3.5" fill="'+ink+'"/><path d="M-18-20q12 8 26 0" stroke="#E5B22A" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="-36" y="-2" width="72" height="8" rx="4" fill="#C98B4E"/>';
+  return '';
+}
+function jarPos(n){var p=PS();return [p.jar0+(n-1)*p.jarDX,p.shelf[2]];}
+function renderShelf(){
+  var p=PS(),sh=p.shelf,lv=L(),s='';
+  s+='<rect x="'+sh[0]+'" y="'+sh[2]+'" width="'+(sh[1]-sh[0])+'" height="14" rx="4" fill="#C98B4E"/><rect x="'+sh[0]+'" y="'+(sh[2]+10)+'" width="'+(sh[1]-sh[0])+'" height="5" rx="2" fill="#A86F3A"/>';
+  s+='<path d="M'+(sh[0]+30)+' '+(sh[2]+14)+'v16l20-16M'+(sh[1]-30)+' '+(sh[2]+14)+'v16l-20-16" fill="#A86F3A" stroke="#A86F3A" stroke-width="5" stroke-linejoin="round"/>';
+  if(lv.jars){
+    var tb=TB();
+    for(var n=1;n<=lv.price;n++){var jp=jarPos(n),tg=n===lv.price;
+      s+='<g class="tapk jar'+(tg?' target':'')+'" data-j="'+n+'" transform="translate('+jp[0]+','+jp[1]+')">'+
+        '<rect class="hit" x="-36" y="-108" width="72" height="116" rx="14"/><rect class="ring" x="-38" y="-108" width="76" height="114" rx="18"/>'+
+        '<g class="jb">'+jarArt(n,tg?[]:jarCoins(tb,n),{target:tg})+'</g></g>';}
+  }else{
+    var span=sh[1]-sh[0],items=['pops','sweets','gifts','duck'];
+    items.forEach(function(k,i){s+='<g transform="translate('+q(sh[0]+span*(i+.5)/items.length)+','+sh[2]+')">'+decor(k)+'</g>';});
+  }
+  $('#shelfG').innerHTML=s;
+}
+var curMood=null;
+function setMood(m){
+  curMood=m;var e=PS().el;
+  $('#elG').innerHTML='<g transform="translate('+e[0]+','+e[1]+') scale('+e[2]+')"><g class="hopper'+(m==='happy'?' jump':'')+'"><g class="idle">'+elephant(m)+'</g></g></g>';
+}
+function renderItem(){
+  var p=PS(),it=p.item,lv=L(),s='';
+  if(lv.item==='ice') s='<g transform="translate('+it[0]+','+it[1]+')">'+iceCream()+'<path d="M20-62C30-58 34-56 36-50" stroke="#8A5A3A" stroke-width="2.4" fill="none"/><g transform="translate(36,-50)">'+priceTag(lv.price)+'</g></g>';
+  else s='<g transform="translate('+it[0]+','+it[1]+')">'+balloon()+'<path d="M-6-80C8-76 16-74 18-66" stroke="#8A5A3A" stroke-width="2.4" fill="none"/><g transform="translate(18,-66)">'+priceTag(lv.price)+'</g></g>';
+  $('#itemG').innerHTML=s;
+}
+
+/* The mat: one dot per unit of the price. A coin covers as many dots as it is worth, so "pay exactly" means "fill every dot". */
+function renderMat(){
+  var g=matGeo(),n=g.n,cw=g.cw,x0=g.x0,s='',tot=paid(),cells=Math.max(n,tot),live=isPlay()&&!state.busy&&!state.fewer;
+  s+='<rect x="'+q(x0-16)+'" y="302" width="'+q(n*cw+32)+'" height="78" rx="20" fill="'+ink+'" opacity=".12"/>';
+  s+='<rect x="'+q(x0-16)+'" y="298" width="'+q(n*cw+32)+'" height="78" rx="20" fill="#3DB37A"/>';
+  s+='<rect x="'+q(x0-8)+'" y="305" width="'+q(n*cw+16)+'" height="64" rx="14" fill="none" stroke="#A6E4C1" stroke-width="2.5" stroke-dasharray="7 6"/>';
+  var cr=Math.min(19,cw*.27);
+  for(var i=0;i<cells;i++){var cx=q(x0+(i+.5)*cw),over=i>=n;
+    s+='<circle cx="'+cx+'" cy="'+MAT_Y+'" r="'+q(cr)+'" fill="'+(over?'rgba(236,90,67,.12)':'rgba(255,255,255,.12)')+'" stroke="'+(over?'#EC5A43':'#E9F7EE')+'" stroke-width="3" stroke-dasharray="5 4"/>';
+    if(!over) s+='<text x="'+cx+'" y="371" text-anchor="middle" font-size="'+(i===n-1?16:13)+'" fill="'+(i===n-1?'#FFF8E6':'#C6EBD5')+'">'+(i+1)+'</text>';}
+  var x=x0;
+  state.mat.forEach(function(gr,gi){
+    var cs=coinsOf(gr),gx=x,gw=sum(cs)*cw,cs2='';
+    cs.forEach(function(v){var k=CC[v],over=(x-x0)/cw+v>n+.01,x1=x+v*cw;
+      cs2+='<rect x="'+q(x+4)+'" y="306" width="'+q(v*cw-8)+'" height="48" rx="24" fill="'+k.bar+'" stroke="'+(over?'#EC5A43':k.d)+'" stroke-width="3"'+(over?' stroke-dasharray="7 5"':'')+'/>';
+      for(var j=1;j<v;j++){var nx=q(x+j*cw);cs2+='<path d="M'+nx+' 309v8M'+nx+' 343v8" stroke="'+k.d+'" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>';}
+      cs2+='<g transform="translate('+q(x+v*cw/2)+','+MAT_Y+')">'+coin(v,q(g.r))+'</g>';
+      x=x1;});
+    var lbl=gr.j?t('jarLbl',{n:gr.j,k:cs.length}):t('matCoin',{c:cs[0]});
+    s+='<g class="tapk matg'+(live?' tap':'')+'" data-g="'+gi+'"'+(live?' tabindex="0" role="button"':'')+' aria-label="'+lbl+'">'+
+      '<rect class="hit" x="'+q(gx)+'" y="296" width="'+q(gw)+'" height="72" rx="20"/><rect class="ring" x="'+q(gx-2)+'" y="300" width="'+q(gw+4)+'" height="60" rx="30"/>'+cs2+'</g>';
+    if(gr.j) s+='<g transform="translate('+q(gx+gw/2)+',299)"><path d="M'+q(-gw/2+10)+' 4V0H'+q(gw/2-10)+'V4" fill="none" stroke="#7C67D0" stroke-width="3" stroke-linecap="round"/>'+
+      '<rect x="-22" y="-12" width="44" height="22" rx="11" fill="#F1ECFF" stroke="#7C67D0" stroke-width="2.5"/><path d="M-13-6h9v12h-9Z" fill="#E3F3F8" stroke="#7C67D0" stroke-width="1.8"/><text x="7" y="5" text-anchor="middle" font-size="14" fill="#5B47AE">'+gr.j+'</text></g>';
+  });
+  $('#matG').innerHTML=s;
+  $('#count').textContent=flat(state.mat).length;
+}
+/* The purse with one of each coin on top: tap a coin to put one like it on the mat (there are always more). */
+function purseCoinPos(v){var p=PS().purse,cs=L().coins,i=cs.indexOf(v),dx=(i-(cs.length-1)/2)*140;return [p[0]+dx*p[2],p[1]-24*p[2],p[2]];}
+function renderPurse(){
+  var p=PS().purse,w=210,cs=L().coins,live=isPlay()&&!state.busy&&!state.fewer&&!state.oops,s='';
+  s+='<g transform="translate('+p[0]+','+p[1]+') scale('+p[2]+')">'+purseBack(w)+purseFront(w);
+  cs.forEach(function(v,i){var dx=(i-(cs.length-1)/2)*140,r=CR[v];
+    s+='<g class="tapk coinbtn'+(live?' tap':'')+'" data-c="'+v+'" transform="translate('+dx+',-24)"'+(live?' tabindex="0" role="button"':'')+' aria-label="'+t('coinLbl',{c:v})+'">'+
+      '<circle class="hit" r="66"/><ellipse cx="3" cy="'+(r-3)+'" rx="'+q(r*.92)+'" ry="9" fill="'+ink+'" opacity=".18"/><circle class="ring" r="'+(r+10)+'"/><g class="cb">'+coin(v,r)+'</g></g>';});
+  $('#purseG').innerHTML=s+'</g>';
+}
+function confetti(){
+  var seed=11,cols=['#FF8F3F','#FFD24A','#EC5A43','#3DB37A','#4474D9','#F7A8C4','#FFFDF5'],s='';
+  function r(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  for(var i=0;i<46;i++){
+    var x=Math.round(-260+r()*1720),rest=Math.round(60+r()*560),dur=(3.6+r()*3.4).toFixed(2),del=(-r()*7).toFixed(2),rot=Math.round(r()*360),c=cols[i%cols.length];
+    var shape=i%3===0?'<circle class="conf" r="7" cx="0" cy="0" fill="'+c+'"':'<rect class="conf" x="-6" y="-10" width="12" height="20" rx="3" fill="'+c+'"';
+    s+='<g transform="translate('+x+',-40)">'+shape+' style="--rest:'+rest+'px;--rot:'+rot+'deg;animation-duration:'+dur+'s;animation-delay:'+del+'s"/></g>';
+  }
+  return s;
+}
+function drawFx(){
+  var s='',g=matGeo();
+  if(state.oops){var x1=g.x0+g.n*g.cw,x2=g.x0+paid()*g.cw;
+    s+='<rect class="dangerring" x="'+q(x1-34)+'" y="288" width="'+q(x2-x1+68)+'" height="96" rx="40" fill="rgba(236,90,67,.10)" stroke="#EC5A43" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 16"/>'+
+       '<g transform="translate('+q(x2+30)+',380)"><g class="bang"><circle r="24" fill="#EC5A43" stroke="#fff" stroke-width="5"/><rect x="-4.5" y="-14" width="9" height="17" rx="4.5" fill="#fff"/><circle cy="10.5" r="4.8" fill="#fff"/></g></g>';}
+  if(state.screen==='win') s+=confetti();
+  s+='<g id="pointer" style="display:none"><g class="pbounce"><path d="M-12-32h24v18h13L0 14-25-14h13Z" fill="#FFD24A" stroke="'+ink+'" stroke-width="5" stroke-linejoin="round"/></g></g>';
+  $('#fx').innerHTML=s;
+}
+/* Jars glow when they fit exactly what is left, and fade when they are too big to fit. */
+function markJars(){
+  if(!L().jars) return;
+  var r=left(),live=isPlay()&&!state.busy&&!state.fewer&&!state.oops;
+  [].forEach.call(document.querySelectorAll('#shelfG .jar'),function(el){
+    var n=+el.getAttribute('data-j'),tg=el.classList.contains('target'),fit=!tg&&n===r,can=live&&!tg&&n<=r;
+    el.classList.toggle('dim',!tg&&n>r);el.classList.toggle('fit',fit&&live);el.classList.toggle('tap',can);
+    if(can){el.setAttribute('tabindex','0');el.setAttribute('role','button');}else{el.removeAttribute('tabindex');el.removeAttribute('role');}
+    el.setAttribute('aria-label',tg?t('jarTarget',{n:n}):t('jarLbl',{n:n,k:bestFor(n)}));
+  });
+}
+function renderAll(){renderBg();renderShelf();renderItem();setMood(curMood||'idle');renderMat();renderPurse();drawFx();markJars();}
+
+/* ───────── Playing on screens 1 to 5 (real rules; the oops, "even fewer?" and jar cards are the real ones) ───────── */
+var RM=window.matchMedia('(prefers-reduced-motion: reduce)');
+function T(){return RM.matches?0:380;}
+function isPlay(){return state.play&&!state.win;}
+function refresh(){renderMat();renderPurse();drawFx();markJars();applyHint();updatePay();}
+/* fly coins (from a purse coin or a jar) to where they will lie on the mat, then add them as one group */
+function addGroup(gr,from){
+  if(!isPlay()||state.busy||state.fewer) return;
+  if(state.oops){nopeMat();return;}
+  var g=matGeo(),cs=coinsOf(gr),x=g.x0+paid()*g.cw,s='';
+  state.intro=false;state.notYet=false;state.hint=0;state.busy=true;
+  cs.forEach(function(v,i){var tx=x+v*g.cw/2,src=from(i),k=g.r/(CR[v]||40);
+    s+='<g class="fly" data-tx="'+q(tx)+'" data-k="'+q(k)+'" style="transform:translate('+q(src[0])+'px,'+q(src[1])+'px) scale('+q(src[2])+')">'+coin(v,CR[v])+'</g>';
+    x+=v*g.cw;});
+  var fly=$('#flyG');fly.innerHTML=s;fly.getBoundingClientRect();
+  [].forEach.call(fly.children,function(el){el.style.transform='translate('+el.getAttribute('data-tx')+'px,'+MAT_Y+'px) scale('+el.getAttribute('data-k')+')';});
+  renderPurse();markJars();
+  var tok=state.tok;
+  setTimeout(function(){if(tok!==state.tok) return;
+    fly.innerHTML='';state.busy=false;
+    var before=paid();state.mat.push(gr);
+    if(paid()>L().price){state.oops={a:before,c:sum(cs),s:paid()};setMood('worried');}
+    else setMood('idle');
+    refresh();
+  },T()+40);
+}
+function addCoin(v){
+  var el=document.querySelector('.coinbtn[data-c="'+v+'"] .cb');if(el){el.classList.remove('press');el.getBoundingClientRect();el.classList.add('press');}
+  addGroup([v],function(){return purseCoinPos(v);});
+}
+function pourJar(n){
+  if(n>left()){nopeMat();return;}
+  var jp=jarPos(n),cs=jarCoins(TB(),n);
+  addGroup({j:n,c:cs},function(i){return [jp[0]+(i%2?13:-13),jp[1]-20-(i>1?20:0),.24];});
+}
+function takeBack(gi){
+  if(!isPlay()||state.busy||state.fewer) return;
+  state.mat.splice(gi,1);state.oops=null;state.notYet=false;state.hint=0;setMood('idle');refresh();
+}
+function clearOops(){if(state.oops) takeBack(state.mat.length-1);}
+function nopeMat(){var m=$('#matG');m.classList.remove('nope');m.getBoundingClientRect();m.classList.add('nope');}
+function undo(){
+  if(!isPlay()){note('mockUnwired');return;}
+  if(state.busy) return;
+  if(state.fewer){state.fewer=false;setMood('idle');refresh();return;}
+  if(!state.mat.length){note('mockNothing');return;}
+  takeBack(state.mat.length-1);
+}
+function updatePay(){
+  var b=$('#payBtn'),live=isPlay()&&!state.fewer&&!state.oops,full=live&&left()===0;
+  b.classList.toggle('dim',!full);b.classList.toggle('ready',full&&state.hint!==2);
+}
+function pay(){
+  if(!isPlay()){note('mockUnwired');return;}
+  if(state.busy||state.fewer) return;
+  if(state.oops){nopeMat();return;}
+  if(left()>0){var b=$('#payBtn');b.classList.remove('nope');b.getBoundingClientRect();b.classList.add('nope');setTimeout(function(){b.classList.remove('nope');},450);nopeMat();state.notYet=true;state.hint=0;applyHint();return;}
+  var n=flat(state.mat).length,best=bestFor(L().price);
+  state.hint=0;
+  if(n>best){state.fewer=true;setMood('think');refresh();return;}
+  state.win={lv:state.lv,mat:state.mat.map(function(g){return g.j?{j:g.j,c:g.c.slice()}:g.slice();}),n:n};
+  setMood('happy');refresh();
+  if(state.lv==='jars') note('mockJarWin');
+  var tok=state.tok;setTimeout(function(){if(tok===state.tok) show('win',true);},RM.matches?0:650);
+}
+
+/* ───────── Hint (two stages, from the solver, from wherever the child is) ───────── */
+function hintInfo(){
+  if(!isPlay()||state.oops||state.fewer) return null;
+  var have=flat(state.mat),P=L().price,r=left(),need=onTrack(have);
+  if(need){
+    if(!need.length) return {key:'hintPay',pay:true};
+    if(L().jars&&have.length&&r<P&&bestFor(r)===need.length) return {key:'hintJar',o:{n:r},jar:r};
+    var c=Math.max.apply(null,need);return {key:'hintPut',o:{c:c},coin:c};
+  }
+  /* off track: take back one group, the latest whose removal gets back on track; else the biggest coin no best payment uses */
+  for(var i=state.mat.length-1;i>=0;i--){
+    var rest=state.mat.slice(0,i).concat(state.mat.slice(i+1)),nd=onTrack(flat(rest));
+    if(nd){var gv=sum(coinsOf(state.mat[i])),d=nd.length?Math.max.apply(null,nd):null;
+      return {key:d!=null&&!state.mat[i].j?'hintBack':'hintBackOnly',o:{c:gv,d:d},grp:i};}
+  }
+  var opt=ways(L().coins,P,bestFor(P)),bi=state.mat.length-1,bv=-1;
+  state.mat.forEach(function(g,k){var cs=coinsOf(g),ok=opt.some(function(w){return remainder(cs,w);});if(!ok&&sum(cs)>bv){bv=sum(cs);bi=k;}});
+  return {key:'hintBackOnly',o:{c:sum(coinsOf(state.mat[bi]))},grp:bi};
+}
+function applyHint(){
+  [].forEach.call(document.querySelectorAll('.hintme'),function(e){e.classList.remove('hintme');});
+  $('#payBtn').classList.remove('hinted');
+  var p=$('#pointer');if(p) p.style.display='none';
+  if(isPlay()&&state.hint===2&&!state.busy){
+    var hi=hintInfo(),x=null,y=null;
+    if(hi&&hi.pay) $('#payBtn').classList.add('hinted');
+    else if(hi&&hi.coin){var cp=purseCoinPos(hi.coin);document.querySelector('.coinbtn[data-c="'+hi.coin+'"]').classList.add('hintme');x=cp[0];y=cp[1]-(CR[hi.coin]+20)*cp[2];}
+    else if(hi&&hi.jar){var jp=jarPos(hi.jar);document.querySelector('.jar[data-j="'+hi.jar+'"]').classList.add('hintme');x=jp[0];y=jp[1]-118;}
+    else if(hi&&hi.grp!=null){var g=matGeo(),before=sum(flat(state.mat.slice(0,hi.grp))),w=sum(coinsOf(state.mat[hi.grp]));
+      document.querySelector('.matg[data-g="'+hi.grp+'"]').classList.add('hintme');x=g.x0+(before+w/2)*g.cw;y=292;}
+    if(x!=null&&p){p.setAttribute('transform','translate('+q(x)+','+q(y)+')');p.style.display='';}
+  }
+  renderSlot();updatePay();
+}
+
+/* ───────── Message slot ───────── */
+function ico(id,cls){return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" aria-hidden="true"><use href="#i-'+id+'"/></svg>';}
+function who(m){return '<svg class="who" viewBox="-160 -262 320 250" aria-hidden="true"><use href="#m-el-'+m+'" x="-160" y="-262" width="320" height="250"/></svg>';}
+function sceneKey(){return state.screen==='map'?'win':state.screen;}
+/* the singular form, where a language has one (English "1 dot") */
+function one(k,r){return r===1&&STR[state.lang][k+'1']!=null?k+'1':k;}
+function renderSlot(){
+  var s='',lv=L(),P=lv.price,r=left();
+  if(isPlay()){
+    if(state.oops){var o=state.oops;
+      s='<div class="card oops" role="alertdialog" aria-labelledby="oopsH"><div class="pic">'+miniMat(P,flat(state.mat))+'</div>'+
+        '<h2 id="oopsH">'+t('oopsTitle')+'</h2><p>'+ph('oopsWhy',{a:o.a,c:o.c,s:o.s,p:P})+'</p>'+
+        '<button type="button" class="btn pill primary" data-act="oopsBack">'+ico('undo')+'<span>'+t('oopsBack')+'</span></button></div>';}
+    else if(state.fewer){var mine=flat(state.mat),b=bestFor(P),qs=[];for(var i=0;i<b;i++) qs.push('?');
+      s='<div class="card think" role="status">'+who('think')+'<h2>'+t('fewerTitle')+'</h2><p>'+ph('fewerWhy',{p:P,b:b})+'</p>'+
+        '<div class="pic">'+coinRow(mine,{tot:mine.length})+ico('arrow','arr')+coinRow(qs,{tot:b,good:true})+'</div>'+
+        '<div class="row"><button type="button" class="btn pill" data-act="keep">'+ico('check')+'<span>'+t('fewerKeep')+'</span></button>'+
+        '<button type="button" class="btn pill primary" data-act="again">'+ico('restart')+'<span>'+t('fewerAgain')+'</span></button></div></div>';}
+    else if(state.hint===1){
+      if(lv.jars) s='<div class="card hintcard">'+ico('bulb')+'<p>'+ph('hint1Jars')+'</p><span class="q">'+coinRow([4,3,1])+'</span></div>';
+      else{var b1=bestFor(P),q1=[];for(var j=0;j<b1;j++) q1.push('?');
+        s='<div class="card hintcard">'+ico('bulb')+'<p>'+ph('hint1',{b:b1,p:P})+'</p><span class="q">'+miniMat(P,[])+coinRow(q1)+'</span></div>';}}
+    else if(state.hint===2){var hi=hintInfo();if(hi) s='<div class="card hintcard">'+ico('bulb')+'<p>'+ph(hi.key,hi.o)+'</p></div>';}
+    else if(state.intro) s='<div class="card think" role="status">'+who('think')+'<h2>'+t('jarsTitle')+'</h2><p>'+ph('jarsSay')+'</p></div>';
+    else if(state.notYet) s='<div class="caption">'+ico('tap')+'<span>'+ph(one('captionNotYet',r),{r:r})+'</span></div>';
+    else if(!state.mat.length) s='<div class="caption">'+ico('tap')+'<span>'+ph('caption',{p:P})+'</span></div>';
+    else if(r===0) s='<div class="caption">'+ico('check')+'<span>'+ph('captionFull',{p:P})+'</span></div>';
+    else s='<div class="caption">'+ico('tap')+'<span>'+ph(one(lv.jars?'captionJar':'captionLeft',r),{r:r})+'</span></div>';
+  }else if(state.screen==='win'){
+    var w=state.win||{lv:'shop',mat:SCENES.win.mat},wc=flat(w.mat),best=bestFor(LV[w.lv].price),isBest=wc.length<=best;
+    s='<div class="card win"><div class="stars">'+ico('star')+ico('star')+ico('star',isBest?'':'off')+'</div>'+
+      '<h2>'+t('winTitle')+'</h2>'+
+      '<div><span class="score">'+coinRow(wc,{plus:true})+'<b>'+wc.length+'</b><span>'+t('winUnit')+'</span></span></div>'+
+      (isBest?'<div class="best">'+t('winBest')+'</div>':'<div class="best more">'+ph('winMore',{b:best})+'</div>')+
+      '<div class="row"><button type="button" class="btn pill" data-act="again">'+ico('restart')+'<span>'+t('again')+'</span></button>'+
+      '<button type="button" class="btn pill" data-act="seeMap">'+ico('map')+'<span>'+t('seeMap')+'</span></button>'+
+      '<button type="button" class="btn pill primary" data-act="next"><span>'+t('next')+'</span>'+ico('next')+'</button></div></div>';
+  }
+  $('#slot').innerHTML=s;
+}
+
+/* ───────── Puzzle map: the filled-in table. One jar for every amount from 0 to 12, filled from small to big. ───────── */
+/* Each jar is drawn with an arc from the smaller jar it was made from (jar n = coin last[n] + jar n−last[n]).
+   Below: how many coins each jar holds, and how many "biggest coin first" would use; it uses more at 6 and 10. */
+function renderMap(){
+  var coins=LV.shop.coins,max=12,tb=table(coins,max),you=6,chain={},s='';
+  var X=function(n){return 232+n*82;},TOP=292,JB=400;
+  for(var c=you;c>0;c-=tb.last[c]) chain[c]=1;
+  function arc(m,n,col,w,dash){var H=28+24*(n-m),x1=X(m),x2=X(n),mx=(x1+x2)/2,cy=TOP-2*H;
+    var d='M'+x1+' '+TOP+'Q'+mx+' '+cy+' '+x2+' '+TOP,a=Math.atan2(2*H,(x2-x1)/2)*180/Math.PI;
+    var o='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+    if(dash) o+='<path d="'+d+'" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 10"/>';
+    o+='<path transform="translate('+x2+','+TOP+') rotate('+q(a)+')" d="M-13-8 0 0-13 8" fill="none" stroke="'+col+'" stroke-width="'+(w>6?5:4)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+    return {d:o,apex:[mx,TOP-H]};}
+  /* order: other arcs, your arcs, then the coin on each arc (yours last), so no coin is hidden under a line */
+  var arcs='',mine='',chips='',myChips='';
+  for(var n=1;n<=max;n++){var m=n-tb.last[n],on=chain[n],A=arc(m,n,on?'#FF8F3F':'#8FB6CC',on?9:5,on),
+      chip='<g transform="translate('+A.apex[0]+','+A.apex[1]+')">'+coin(tb.last[n],on?16:14)+'</g>';
+    if(on){mine+=A.d;myChips+=chip;}else{arcs+=A.d;chips+=chip;}}
+  s+=arcs+mine+chips+myChips;
+  /* your price */
+  s+='<rect x="'+(X(you)-41)+'" y="276" width="82" height="170" rx="20" fill="rgba(255,143,63,.12)" stroke="#FF8F3F" stroke-width="5"/>';
+  /* row labels */
+  s+='<text x="178" y="434" text-anchor="end" font-size="17" fill="'+ink+'">'+t('rowFew')+'</text>';
+  raw('rowGreedy').split('|').forEach(function(Ln,k,a){s+='<text x="178" y="'+(478-(a.length-1)*10+k*20)+'" text-anchor="end" font-size="16" fill="#5E5A82">'+Ln+'</text>';});
+  for(n=0;n<=max;n++){
+    var x=X(n),jc=jarCoins(tb,n),g=greedy(coins,n),gn=g.length,worse=gn>tb.best[n];
+    s+='<g transform="translate('+x+','+JB+')">'+jarArt(n,jc,{lbl:n===you?'#D9651C':ink})+'</g>';
+    s+='<g transform="translate('+x+',428)"><rect x="-19" y="-13" width="38" height="26" rx="13" fill="#3DB37A" stroke="#fff" stroke-width="2.5"/><text y="6" text-anchor="middle" font-size="16" fill="#fff">'+tb.best[n]+'</text></g>';
+    s+='<g transform="translate('+x+',472)"><rect x="-19" y="-13" width="38" height="26" rx="13" fill="'+(worse?'#EC5A43':'#C9C4DE')+'" stroke="#fff" stroke-width="2.5"/><text y="6" text-anchor="middle" font-size="16" fill="#fff">'+gn+'</text></g>';
+    if(worse){var gx=x-(gn-1)*12;
+      s+='<rect x="'+(gx-17)+'" y="494" width="'+((gn-1)*24+34)+'" height="32" rx="16" fill="#FDE7E2" stroke="#EC5A43" stroke-width="2" stroke-dasharray="5 4"/>';
+      g.forEach(function(v,i){s+='<g transform="translate('+(gx+i*24)+',510)">'+coin(v,11)+'</g>';});}
+  }
+  $('#mapG').innerHTML=s;
+  $('#map').setAttribute('viewBox','92 132 1158 404');
+}
+
+/* ───────── Chrome: language, screens, buttons ───────── */
+function sceneAlt(){return t(L().jars?'jarsAlt':'sceneAlt',{p:L().price});}
+function applyLang(){
+  document.documentElement.lang=state.lang==='zh'?'zh-CN':'en';
+  document.title=t('docTitle');
+  [].forEach.call(document.querySelectorAll('[data-i18n]'),function(el){el.innerHTML=ph(el.getAttribute('data-i18n'));});
+  [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-lang')===state.lang));});
+  $('#sceneTitle').textContent=sceneAlt();$('#mapTitleSvg').textContent=t('mapAlt');
+  $('#muteBtn').setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));
+  ['undo','restart','hint'].forEach(function(k){$('#'+k+'Btn').setAttribute('aria-label',t(k));});
+  $('#payBtn').setAttribute('aria-label',t('pay'));
+  renderMat();renderPurse();markJars();applyHint();renderMap();
+}
+function setLang(l){state.lang=l;try{localStorage.setItem('cc-mock-lang',l);}catch(e){} applyLang();}
+function initFrom(key){
+  var sc=SCENES[key],cl=function(g){return g.j?{j:g.j,c:g.c.slice()}:g.slice();};
+  if(key==='win'&&state.win){state.lv=state.win.lv;state.mat=state.win.mat.map(cl);}
+  else{state.lv=sc.lv;state.mat=sc.mat.map(cl);}
+  state.play=!!sc.play;state.busy=false;state.oops=null;state.fewer=!!sc.fewer;state.intro=!!sc.intro;state.notYet=false;
+  if(sc.oops){var cs=flat(state.mat),last=cs[cs.length-1];state.oops={a:sum(cs)-last,c:last,s:sum(cs)};}
+  curMood=sc.mood;
+}
+var lastMode=null;
+function show(screen,keepWin){
+  if(!keepWin) state.win=null;
+  state.tok++;state.screen=screen;state.hint=0;
+  $('#game').setAttribute('data-screen',screen);
+  [].forEach.call(document.querySelectorAll('.mocktabs button'),function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-go')===screen));});
+  initFrom(sceneKey());
+  $('#flyG').innerHTML='';
+  lastMode=mode();$('#scene').setAttribute('viewBox',PS().vb);
+  renderAll();applyHint();
+  if(screen==='map') renderMap();
+  $('#sceneTitle').textContent=sceneAlt();
+  try{history.replaceState(null,'','#'+screen+'-'+state.lang);}catch(e){}
+}
+var noteTimer;
+function note(k){var n=$('#mockNote');n.textContent=t(k);n.classList.add('show');clearTimeout(noteTimer);noteTimer=setTimeout(function(){n.classList.remove('show');},2800);}
+window.addEventListener('resize',function(){var m=mode();if(m===lastMode) return;lastMode=m;$('#scene').setAttribute('viewBox',PS().vb);renderAll();applyHint();});
+
+document.querySelector('.mocktabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b) show(b.getAttribute('data-go'));});
+document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setLang(b.getAttribute('data-lang'));try{history.replaceState(null,'','#'+state.screen+'-'+state.lang);}catch(err){}}});
+$('#muteBtn').addEventListener('click',function(){state.muted=!state.muted;$('#muteIcon').setAttribute('href',state.muted?'#i-mute':'#i-sound');this.setAttribute('aria-pressed',String(state.muted));this.setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));note('mockSound');});
+$('#hintBtn').addEventListener('click',function(){
+  if(!isPlay()){note('mockUnwired');return;}
+  if(state.busy) return;
+  if(state.oops){clearOops();}
+  if(state.fewer){state.fewer=false;setMood('idle');refresh();}
+  state.intro=false;state.notYet=false;state.hint=(state.hint+1)%3;applyHint();
+});
+$('#undoBtn').addEventListener('click',undo);
+$('#restartBtn').addEventListener('click',function(){if(isPlay()){state.tok++;state.mat=[];state.oops=null;state.fewer=false;state.notYet=false;state.hint=0;state.busy=false;$('#flyG').innerHTML='';setMood('idle');refresh();} else note('mockUnwired');});
+$('#payBtn').addEventListener('click',pay);
+$('#payBtn').addEventListener('animationend',function(e){if(e.animationName==='nope') this.classList.remove('nope');});
+$('#matG').addEventListener('animationend',function(e){if(e.animationName==='nope') this.classList.remove('nope');});
+$('#mapBack').addEventListener('click',function(){show('win',true);});
+$('#slot').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b) return;var a=b.getAttribute('data-act');
+  if(a==='oopsBack') clearOops();
+  else if(a==='keep'){state.fewer=false;state.win={lv:state.lv,mat:state.mat.map(function(g){return g.j?{j:g.j,c:g.c.slice()}:g.slice();})};show('win',true);}
+  else if(a==='again'&&state.screen!=='win'){state.fewer=false;state.mat=[];state.hint=0;setMood('idle');refresh();}
+  else if(a==='seeMap'){if(state.win&&(state.win.lv!=='shop'||flat(state.win.mat).join()!=='3,3')) note('mockMapPath');show('map',true);}
+  else if(a==='next'){note('mockNext');show('jars');}
+  else show('start');});
+var scene=$('#scene');
+function act(el){
+  var c=el.closest('.coinbtn'),j=el.closest('.jar'),m=el.closest('.matg');
+  if(c){if(c.classList.contains('tap')) addCoin(+c.getAttribute('data-c'));else if(state.oops) nopeMat();else if(!isPlay()) note('mockStatic');return true;}
+  if(j&&j.classList.contains('tap')){pourJar(+j.getAttribute('data-j'));return true;}
+  if(m&&m.classList.contains('tap')){takeBack(+m.getAttribute('data-g'));return true;}
+  return false;
+}
+scene.addEventListener('click',function(e){act(e.target);});
+scene.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest&&act(e.target)) e.preventDefault();});
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey) return;
+  var i='1234567'.indexOf(e.key); if(i>=0) show(['start','mid','oops','fewer','jars','win','map'][i]);
+});
+
+/* ───────── Boot ───────── */
+(function(){
+  buildDefs();
+  var lang=null,screen='start',h=(location.hash||'').replace('#','').split('-');
+  if(SCENES[h[0]]||h[0]==='map') screen=h[0];
+  if(h[1]==='en'||h[1]==='zh') lang=h[1];
+  if(!lang){try{lang=localStorage.getItem('cc-mock-lang');}catch(e){}}
+  if(lang!=='zh'&&lang!=='en') lang=/^zh/i.test(navigator.language||'')?'zh':'en';
+  state.lang=lang;
+  show(screen);applyLang();
+  /* optional deep link for reviewers: #start-en-h1, #mid-zh-h2, #jars-en-h2 */
+  if(h[2]==='h1'||h[2]==='h2'){state.intro=false;state.hint=+h[2].charAt(1);applyHint();}
+})();
+})();
+</script>
+</body>
+</html>
