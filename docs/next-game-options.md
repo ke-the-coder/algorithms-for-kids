@@ -1,6 +1,6 @@
 # Choosing the next game
 
-Status: **proposal, for discussion.** Written 2026-11-27.
+Status: **proposal, for discussion.** Written 2026-11-27. Updated 2026-12-01: the pandas (#30) are won't do, and twelve candidates are held for review (see "Held for review").
 
 River Crossing (农夫过河) is the first game in this repo. This document lists the games that could come next, grouped by the area of computer science each idea comes from (artificial intelligence first, then the rest of a typical CS curriculum), and recommends one.
 
@@ -59,7 +59,7 @@ Effort is relative to River Crossing (M). "Map?" asks whether the whole state sp
 | # | Game | The child's discovery | Topic | States | Map? | Effort | Best in |
 |---|---|---|---|---|---|---|---|
 | 10 | **Treasure cave**: a grid where a breeze means a hole next door and a smell means a sleeping monster next door<br>寻宝山洞：有微风说明旁边有洞，有气味说明旁边睡着怪兽 | What am I *sure* of? Keep only the caves that fit every clue<br>我能确定什么？只保留符合所有线索的山洞 | propositional logic, the wumpus world | a few hundred possible caves | as a gallery of "caves that still fit" | M | 2D |
-| 11 | **Birds fly, except…**: sorting cards by rules with exceptions<br>鸟会飞，除了……：按带例外的规则给卡片分类 | A general rule can be overruled by a more specific one<br>更具体的规则可以推翻一般的规则 | default reasoning, frames and inheritance | tiny | n/a | S, thin as a game | 2D |
+| 11 | **Birds fly, except…**: sorting cards by rules with exceptions<br>鸟会飞，除了……：按带例外的规则给卡片分类<br>*Held for review* | A general rule can be overruled by a more specific one<br>更具体的规则可以推翻一般的规则 | default reasoning, frames and inheritance | tiny | n/a | S, thin as a game | 2D |
 
 ### Planning
 
@@ -72,10 +72,10 @@ Effort is relative to River Crossing (M). "Map?" asks whether the whole state sp
 
 | # | Game | The child's discovery | Topic | States | Map? | Effort | Best in |
 |---|---|---|---|---|---|---|---|
-| 14 | **Icy pond**: steer a penguin that sometimes slides sideways, past a hole, to the fish<br>冰湖：小企鹅有时会往旁边滑，要绕过冰洞找到鱼 | With chancy moves, the safe route can beat the short one<br>每一步都有运气成分时，安全的路线可能比最短的更好 | Markov decision processes, value iteration on the 4×3 world | 11 squares | yes, as "how good is each square" | M | 2D |
+| 14 | **Icy pond**: steer a penguin that sometimes slides sideways, past a hole, to the fish<br>冰湖：小企鹅有时会往旁边滑，要绕过冰洞找到鱼<br>*Held for review* | With chancy moves, the safe route can beat the short one<br>每一步都有运气成分时，安全的路线可能比最短的更好 | Markov decision processes, value iteration on the 4×3 world | 11 squares | yes, as "how good is each square" | M | 2D |
 | 15 | **Guess the animal in few questions** (a 20-questions game, not a copy of any boxed game)<br>用最少的问题猜动物（“二十个问题”式的游戏，不照搬任何桌游） | Good questions split the group in half<br>好问题能把剩下的分成两半 | classification trees and information gain | small | as the question tree | M | 2D |
-| 16 | **Teach the robot to sort fruit**<br>教机器人给水果分类 | A robot learns from examples by nudging a line; some sortings no straight line can do (XOR)<br>机器人从例子里学习，一点点挪动一条线；有些分法任何直线都做不到（异或） | perceptrons, XOR | continuous | as the moving line | M | 2D; 3D for the XOR level |
-| 17 | **Share or keep?** against characters with fixed strategies<br>分享还是独占？对手是策略固定的角色 | Copying what the other did last time does well over many rounds<br>玩很多轮时，照着对方上一次的做法去做，效果很好 | the iterated Prisoner's Dilemma | small | as a score table | M; the theme needs care for young children, and it must not copy the existing web explainers on this | 2D |
+| 16 | **Teach the robot to sort fruit**<br>教机器人给水果分类<br>*Held for review* | A robot learns from examples by nudging a line; some sortings no straight line can do (XOR)<br>机器人从例子里学习，一点点挪动一条线；有些分法任何直线都做不到（异或） | perceptrons, XOR | continuous | as the moving line | M | 2D; 3D for the XOR level |
+| 17 | **Share or keep?** against characters with fixed strategies<br>分享还是独占？对手是策略固定的角色<br>*Held for review* | Copying what the other did last time does well over many rounds<br>玩很多轮时，照着对方上一次的做法去做，效果很好 | the iterated Prisoner's Dilemma | small | as a score table | M; the theme needs care for young children, and it must not copy the existing web explainers on this | 2D |
 
 ### From the wider CS curriculum
 
@@ -84,8 +84,8 @@ Effort is relative to River Crossing (M). "Map?" asks whether the whole state sp
 | # | Game | The child's discovery | Topic | States | Map? | Effort | Best in |
 |---|---|---|---|---|---|---|---|
 | 18 | **Tower of Hanoi** (a stack of rings, three poles, never a big ring on a small one)<br>汉诺塔（一叠圆环、三根柱子，大环不能压在小环上） | To move a big tower, first move the smaller tower on top of it out of the way: the same puzzle, one size down (recursion)<br>要搬动大塔，先把上面的小塔挪开：同一个谜题，小了一号（递归） | recurrence relations; also a common logic-programming exercise | 27 (3 rings, 7 moves), 81 (4 rings, 15 moves) | yes, and it is a Sierpiński triangle | S–M | 2D (3D optional) |
-| 19 | **Biggest square tiles**: cover a rectangle with the largest squares possible<br>最大的正方形瓷砖：用尽量大的正方形铺满长方形 | Cutting off squares again and again finds the size that fits both sides (Euclid's algorithm, the greatest common divisor)<br>一次次切掉正方形，就能找到两条边都能整除的尺寸（辗转相除法，最大公约数） | the Euclidean algorithm | a few steps | as the cut-up rectangle | S, thin | 2D |
-| 20 | **Light-up number cards** (cards worth 1, 2, 4, 8, 16, face up or down)<br>会亮的数字卡片（卡片代表 1、2、4、8、16，正面朝上或朝下） | Every number can be made exactly one way (binary)<br>每个数都正好只有一种拼法（二进制） | number bases | 32 | n/a | S, thin | 2D |
+| 19 | **Biggest square tiles**: cover a rectangle with the largest squares possible<br>最大的正方形瓷砖：用尽量大的正方形铺满长方形<br>*Held for review* | Cutting off squares again and again finds the size that fits both sides (Euclid's algorithm, the greatest common divisor)<br>一次次切掉正方形，就能找到两条边都能整除的尺寸（辗转相除法，最大公约数） | the Euclidean algorithm | a few steps | as the cut-up rectangle | S, thin | 2D |
+| 20 | **Light-up number cards** (cards worth 1, 2, 4, 8, 16, face up or down)<br>会亮的数字卡片（卡片代表 1、2、4、8、16，正面朝上或朝下）<br>*Held for review* | Every number can be made exactly one way (binary)<br>每个数都正好只有一种拼法（二进制） | number bases | 32 | n/a | S, thin | 2D |
 
 **Algorithms and data structures**
 
@@ -93,11 +93,11 @@ Effort is relative to River Crossing (M). "Map?" asks whether the whole state sp
 |---|---|---|---|---|---|---|---|
 | 21 | **Weigh and sort**: put five parcels in order using only a two-pan balance<br>称重排序：只用天平给五个包裹排好顺序 | Each weighing is precious; a clever order of weighings needs fewer (at least 7 for five parcels)<br>每称一次都很宝贵；聪明的称法用的次数更少（五个包裹至少称 7 次） | comparison sorting (bubble, insertion, mergesort) | 120 orders | as "orders still possible" | M | 2D |
 | 22 | **Train yard**: reorder carriages using one dead-end siding<br>火车调度场：用一条尽头岔道给车厢重新排序 | A siding is a stack (last in, first out), so some orders are impossible (5 of 6 orders for 3 carriages, 14 of 24 for 4)<br>岔道就是栈（后进先出），所以有些顺序排不出来（3 节车厢的 6 种顺序能排出 5 种，4 节的 24 种能排出 14 种） | stacks; bracket matching | small | yes | M | 2D |
-| 23 | **Bridges between islands**: connect every island as cheaply as possible<br>岛屿之间的桥：用最少的钱把所有岛连起来 | Always build the cheapest bridge that doesn't close a loop; here greedy is provably best<br>总是先建不会围成圈的最便宜的桥；这里贪心一定是最好的 | minimum spanning trees and union-find; Prim's algorithm | a dozen bridges | as the chosen bridges | M | 2D |
+| 23 | **Bridges between islands**: connect every island as cheaply as possible<br>岛屿之间的桥：用最少的钱把所有岛连起来<br>*Held for review* | Always build the cheapest bridge that doesn't close a loop; here greedy is provably best<br>总是先建不会围成圈的最便宜的桥；这里贪心一定是最好的 | minimum spanning trees and union-find; Prim's algorithm | a dozen bridges | as the chosen bridges | M | 2D |
 | 24 | **Water to the village**: pipes of different widths from the lake<br>把水引到村子：从湖边接来粗细不同的水管 | How much gets through is set by the narrowest cut (max flow, min cut)<br>能流过多少水，由最窄的那一刀决定（最大流、最小割） | maximum flow and minimum cut | small | as the pipe network | M–L, for ages 9–10 | 2D |
 | 25 | **Coin purse**: pay an exact price with the fewest coins<br>零钱包：用最少的硬币正好付清 | Grabbing the biggest coin works for real money but not for odd coins (with 1, 3 and 4, paying 6 greedily takes 3 coins; 3 + 3 takes 2), so you need to remember the best answer for smaller prices (dynamic programming)<br>先拿最大的硬币，对真钱管用，对奇怪的硬币不管用（面值 1、3、4 付 6，贪心要 3 枚，3 + 3 只要 2 枚），所以要记住更小金额的最佳答案（动态规划） | dynamic programming versus greedy | a table | as the filled-in table | S–M | 2D |
 | 26 | **Postman's round**: visit every house and come home by the shortest loop<br>邮递员的路线：走遍每户人家再回家，路线越短越好 | Trying every order explodes quickly; good guesses and small improvements help<br>每种顺序都试一遍，数量会飞快变大；好的猜测加上一点点改进会有帮助 | the travelling salesman: dynamic programming, local search | 4!–6! orders | for small towns | M | 2D |
-| 27 | **Beep code**: give letters codes of short and long beeps<br>嘀嗒密码：用长短嘀声给字母编码 | Common letters should get short codes, and the trick is to keep joining the two rarest (Huffman)<br>常用的字母应该用短码；诀窍是不断把最少用的两个合在一起（哈夫曼编码） | Huffman coding | n/a | as the code tree | M | 2D |
+| 27 | **Beep code**: give letters codes of short and long beeps<br>嘀嗒密码：用长短嘀声给字母编码<br>*Held for review* | Common letters should get short codes, and the trick is to keep joining the two rarest (Huffman)<br>常用的字母应该用短码；诀窍是不断把最少用的两个合在一起（哈夫曼编码） | Huffman coding | n/a | as the code tree | M | 2D |
 
 **Theory and logic programming**
 
@@ -111,16 +111,16 @@ Effort is relative to River Crossing (M). "Map?" asks whether the whole state sp
 | # | Game | The child's discovery | Topic | States | Map? | Effort | Best in |
 |---|---|---|---|---|---|---|---|
 | 30 | **Five pandas, five chopsticks** (dining philosophers)<br>五只熊猫、五根筷子（哲学家就餐问题） | If every panda grabs the left chopstick first, everyone can get stuck; a simple numbering rule makes that impossible<br>如果每只熊猫都先拿左边的筷子，大家可能一起卡住；一条简单的编号规则让这种事不可能发生 | dining philosophers, deadlock, the resource-hierarchy solution | 82 with one deadlock; 70 with the numbering rule and none | yes | M | 2D |
-| 31 | **The lift**: pick people up and drop them off on a tall building<br>电梯：在高楼里接人送人 | Sweeping up then down beats always going to the nearest call (SCAN, the elevator algorithm)<br>先一路往上再一路往下，比总去最近的呼叫更好（SCAN，电梯算法） | disk scheduling | small | as the lift's path over time | M | 2D |
-| 32 | **Lunch queue**: in what order should the cook serve orders?<br>午餐排队：厨师应该按什么顺序做菜？ | Quick orders first makes the average wait shortest (shortest job first)<br>先做快的，平均等待时间最短（短作业优先） | scheduling policies | n! orders | as a waiting-time chart | S | 2D |
+| 31 | **The lift**: pick people up and drop them off on a tall building<br>电梯：在高楼里接人送人<br>*Held for review* | Sweeping up then down beats always going to the nearest call (SCAN, the elevator algorithm)<br>先一路往上再一路往下，比总去最近的呼叫更好（SCAN，电梯算法） | disk scheduling | small | as the lift's path over time | M | 2D |
+| 32 | **Lunch queue**: in what order should the cook serve orders?<br>午餐排队：厨师应该按什么顺序做菜？<br>*Held for review* | Quick orders first makes the average wait shortest (shortest job first)<br>先做快的，平均等待时间最短（短作业优先） | scheduling policies | n! orders | as a waiting-time chart | S | 2D |
 | 33 | **Light the lamp**: wire switches through AND, OR and NOT gates<br>点亮台灯：用与、或、非门连接开关 | Simple gates combine into anything, even adding numbers<br>简单的门组合起来什么都能做，连加法都行 | logic gates and combinational circuits | small | the circuit is the map | M | 2D |
-| 34 | **Parity card trick**: flip one card in a grid and the computer finds which<br>奇偶卡片魔术：翻动方阵里的一张卡片，电脑能找出是哪一张 | An extra "make it even" card in each row and column catches a single change<br>每行每列多放一张“凑成偶数”的卡片，就能发现一处改动 | error detection (parity) | n/a | n/a | S, thin | 2D |
+| 34 | **Parity card trick**: flip one card in a grid and the computer finds which<br>奇偶卡片魔术：翻动方阵里的一张卡片，电脑能找出是哪一张<br>*Held for review* | An extra "make it even" card in each row and column catches a single change<br>每行每列多放一张“凑成偶数”的卡片，就能发现一处改动 | error detection (parity) | n/a | n/a | S, thin | 2D |
 
 **Clustering, project planning and programming paradigms**
 
 | # | Game | The child's discovery | Topic | States | Map? | Effort | Best in |
 |---|---|---|---|---|---|---|---|
-| 35 | **Campfires**: place 3 campfires in a field of campers; everyone walks to the nearest fire, then each fire moves to the middle of its group, and again<br>篝火：在露营的人群里放 3 堆篝火；每人走向最近的篝火，然后每堆篝火移到自己那群人的中间，再重复 | Repeating "join the nearest, move to the middle" settles into groups, but where you start changes where you end up<br>反复“去最近的、移到中间”，人群自己就分好了组；但从哪里开始，会影响最后分成什么样 | k-means clustering and the effect of its starting points | continuous | as rounds of the fires moving | M | 2D |
+| 35 | **Campfires**: place 3 campfires in a field of campers; everyone walks to the nearest fire, then each fire moves to the middle of its group, and again<br>篝火：在露营的人群里放 3 堆篝火；每人走向最近的篝火，然后每堆篝火移到自己那群人的中间，再重复<br>*Held for review* | Repeating "join the nearest, move to the middle" settles into groups, but where you start changes where you end up<br>反复“去最近的、移到中间”，人群自己就分好了组；但从哪里开始，会影响最后分成什么样 | k-means clustering and the effect of its starting points | continuous | as rounds of the fires moving | M | 2D |
 | 36 | **Picnic prep**: jobs with times (wash fruit, make sandwiches, pack the bag), some must wait for others, with one or two helpers<br>野餐准备：每件事要花时间（洗水果、做三明治、装包），有些要等别的做完，有一两个帮手 | The longest chain of waiting jobs decides how soon you can leave (critical path)<br>最长的那条等待链决定了最早什么时候能出发（关键路径） | project networks and the critical path; topological order; `make` | small | as the job network | M | 2D |
 | 37 | **Pack the suitcases**: fit toys of different sizes into as few cases as possible<br>装行李箱：把大小不同的玩具装进尽量少的箱子 | Putting the biggest things in first usually works well (first-fit decreasing), but not always perfectly<br>先放最大的东西通常效果不错（首次适应递减），但不一定最好 | bin packing in logic programming | small | as the packings tried | M | 2D |
 | 38 | **The snack bag**: the tastiest snacks that fit under a weight limit<br>零食袋：在重量限制内装最好吃的零食 | Taking the tastiest first can go wrong; checking "best for each smaller bag" doesn't (knapsack)<br>先拿最好吃的可能会出错；算出“每个更小的袋子最好装什么”就不会（背包问题） | the knapsack problem in constraint logic programming; dynamic programming | a table | as the filled-in table | S–M | 2D |
@@ -134,6 +134,25 @@ Not from the areas above; it is here because it is the one puzzle on the list th
 | # | Game | The child's discovery | Topic | States | Map? | Effort | Best in |
 |---|---|---|---|---|---|---|---|
 | 41 | **Twisty cube**: a 2×2×2 colour cube (a generic one, with pictures on the faces, not a copy of the branded toy), starting 1, then 2, then 3 twists from solved<br>扭扭魔方：2×2×2 的彩色方块（用图案装饰的通用方块，不照搬品牌玩具），从差 1 步、2 步、3 步开始 | To undo a scramble, reverse the twists in reverse order; a solver knows how far every position is from solved<br>要还原，就把转过的步骤倒过来、反着做；求解器知道每个状态离还原还有几步 | search, and "God's number" for the cube | 3,674,160; every position within 11 turns; 9 are 1 twist away, 54 two, 321 three | no; a "warmer/colder" meter instead | M–L | 3D |
+
+### Held for review
+
+Added 2026-12-01, after the pandas (#30) mock turned out to be more demo than game. The candidates marked *Held for review* above carry a high risk of the same problem: the child mostly watches, the lesson only shows over many runs or as an average, or a fixed procedure (or the obvious move) always wins. They are not dropped, but they come after every other candidate, and each needs more planning before a brief is written: a clear answer to "what does the child decide, and how can that go wrong?", and a mock that is fun to play.
+
+| # | Game | Why it is held |
+|---|---|---|
+| 14 | Icy pond | The lesson (the safe way beats the short way) is an average, and one crossing is mostly luck: on the first level the two ways splash 1.4% and 2.7% of the time. **Redesigned 2026-12-01** (`games/grid-world/`): the child puts up signposts and ten chicks follow them at once, so one run shows the average; a seal and a seagull make both the splashes and the long way cost fish. It stays held until the new mock (`ui-mock.html`) has been played and judged fun. |
+| 35 | Campfires | The child places the fires, then watches rounds. "Where you start changes where you end up" only shows across several runs. |
+| 17 | Share or keep? | "Copying the other player does well" only holds over many rounds against many strategies; one game shows who you happened to meet. |
+| 31 | The lift | "Sweeping beats nearest call" is an average over many calls; steering one run is busywork. |
+| 32 | Lunch queue | One choice of order, then a chart; once "quick ones first" is seen, there is nothing left to play. |
+| 16 | Teach the robot to sort fruit | The robot does the learning; the child feeds it examples and watches. |
+| 23 | Bridges between islands | "Always the cheapest bridge" is provably best, so the obvious move always wins. |
+| 27 | Beep code | "Keep joining the two rarest" is a procedure to carry out, not a choice. |
+| 19 | Biggest square tiles | A fixed procedure; already thin. |
+| 34 | Parity card trick | A trick to watch, not a game. |
+| 11 | Birds fly, except… | Sorting cards by rules is closer to a worksheet. |
+| 20 | Light-up number cards | One fact to find; already thin. |
 
 ## The short list
 
@@ -190,6 +209,7 @@ Coloured blocks on a table and a crane that moves one top block at a time. Each 
 - **What the child discovers:** if each panda picks up the chopstick on its left first, they can all end up holding one and waiting forever. Numbering the chopsticks and always taking the smaller number first makes that impossible.
 - **For:** a completely different idea from everything else here (several actors sharing things), it uses the classic resource-hierarchy solution, and it is funny (five hungry pandas glaring at each other). The state space is small: 82 states with exactly one deadlock, or 70 with the numbering rule and none, so the map can show the single dead end and then show it gone.
 - **Against:** the child controls several pandas, or watches them act on their own, which is a new interaction model for the repo. It needs a mock before committing to it.
+- **Status (2026-12-01): won't do.** The UI mock in `games/dining-philosophers/docs/ui-mock.html` felt more like a demo than a game: not much fun to play. The mock is kept for reference, but the game won't be built.
 
 ### H. Four dragons (#28): constraints and backtracking
 
@@ -202,10 +222,11 @@ Coloured blocks on a table and a crane that moves one top block at a time. Each 
 - **What the child discovers:** a simple rule repeated ("everyone goes to the nearest fire, then each fire moves to the middle of its campers") sorts a crowd into groups by itself. Then the twist: start the fires in different places and you can end up with different, worse groups.
 - **For:** there are several well-known ways to choose the starting points (random, median-cut tree, maximal cover, minimal spanning tree, hierarchical partitioning), and those can become "helpers" who suggest where to put the fires. It also introduces machine learning without labels, which nothing else on the list does.
 - **Against:** the space is continuous, so there is no state map or exact solver in River Crossing's sense; "how good are the groups" (total walking distance) has to stand in for it. Dragging fires and watching rounds suits 8-to-10-year-olds better than 6-year-olds.
+- **Status (2026-12-01): held for review.** The child mostly watches the rounds, and the lesson only shows across several runs, the same problem the pandas mock had. It needs more planning (see "Held for review") and drops below the other later options.
 
 ## Recommendation
 
-**Build A, the take-away game against a robot, next.** Then F (Tower of Hanoi) as game 3. Hold B (block stacking), G (pandas) and I (campfires) as strong later options, and choose among C, D and H after that.
+**Build A, the take-away game against a robot, next.** Then F (Tower of Hanoi) as game 3. Hold B (block stacking) as a strong later option, and choose among C, D and H after that. (Later changes: G, the pandas, was marked won't do, and I, campfires, is held for review with the other candidates listed under "Held for review", which come last.)
 
 Reasons:
 

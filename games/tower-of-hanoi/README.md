@@ -6,6 +6,18 @@ The point is what it teaches, which is **recursion: to move a big tower, first m
 
 A wrong move is never "game over". "Too heavy!" puts the turtle back, lifted and ready, as if nothing happened; a long route just costs stars, and the map shows it.
 
+## The puzzle and the algorithm · 谜题和算法
+
+**Puzzle:** the Tower of Hanoi, invented by Édouard Lucas in 1883. Move a tower of discs from one peg to another, one disc at a time, never putting a bigger disc on a smaller one.
+
+**谜题：** 汉诺塔，由爱德华·卢卡斯在 1883 年发明。把一叠圆盘从一根柱子搬到另一根，每次只能搬一个，大盘子永远不能压在小盘子上。
+
+**Algorithm: recursion.** To move a tower of *n*, move the tower of *n* − 1 on top out of the way, move the biggest disc, then move the *n* − 1 tower back on top: the same puzzle, one size down. The fewest moves are 1, 3, 7, 15, 31, …, or 2ⁿ − 1 (double the last and add one). All 3ⁿ positions, drawn with their moves, form a Sierpiński triangle: a picture of the recursion.
+
+**算法：递归。** 要搬 *n* 个圆盘的塔，先把上面 *n* − 1 个的塔挪开，再搬最大的那个，然后把 *n* − 1 个的塔搬回它上面：同一个谜题，小了一号。最少的步数是 1、3、7、15、31……也就是 2ⁿ − 1（把上一个数翻倍再加一）。把全部 3ⁿ 个局面和它们之间的走法画出来，就是一个谢尔宾斯基三角形：递归的一幅画像。
+
+All the games' puzzles and algorithms: [docs/algorithms.md](../../docs/algorithms.md). · 所有游戏的谜题和算法，见 [docs/algorithms.md](../../docs/algorithms.md)。
+
 ## Run it
 
 From the repo root (see the [root README](../../README.md)), with Node 20 or newer:

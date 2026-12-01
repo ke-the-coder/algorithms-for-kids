@@ -6,6 +6,18 @@ The point is what it teaches, which is **cross out what a choice rules out, and 
 
 A wrong move is never "game over". "I can see you!" shows who sees whom, and **Put it back** returns the dragon as if nothing happened. There is no score: going back is the method here, not a mistake.
 
+## The puzzle and the algorithm · 谜题和算法
+
+**Puzzle:** the N-queens puzzle, which grew out of the eight queens puzzle posed by Max Bezzel in 1848. Place *N* queens on an *N*×*N* board so that no two share a row, column or diagonal. A 4×4 board has 2 solutions, 5×5 has 10, 6×6 has 4 and the standard 8×8 board has 92.
+
+**谜题：** N 皇后问题，源自马克斯·贝瑟尔在 1848 年提出的八皇后问题。在 *N*×*N* 的棋盘上放 *N* 个皇后，任意两个都不在同一行、同一列或同一条斜线上。4×4 的棋盘有 2 种解法，5×5 有 10 种，6×6 有 4 种，标准的 8×8 棋盘有 92 种。
+
+**Algorithm: backtracking, with constraint propagation.** Place one queen per row, top to bottom. After each placement, cross out every square it attacks in the rows below (constraint propagation, or forward checking), so dead ends show up early. When a row has no square left, go back to the last choice and try its next option (backtracking). This is a depth-first search over partial solutions, and its tree is small enough to draw.
+
+**算法：回溯，加上约束传播。** 每行放一个皇后，从上往下放。每放一个，就把它在下面各行能攻击到的格子都划掉（约束传播，也叫前向检查），这样死胡同会提前显现出来。当某一行没有格子可放时，就回到上一个选择，试它的下一个选项（回溯）。这是对部分解的深度优先搜索，它的搜索树小到可以画出来。
+
+All the games' puzzles and algorithms: [docs/algorithms.md](../../docs/algorithms.md). · 所有游戏的谜题和算法，见 [docs/algorithms.md](../../docs/algorithms.md)。
+
 ## Run it
 
 From the repo root (see the [root README](../../README.md)), with Node 20 or newer:

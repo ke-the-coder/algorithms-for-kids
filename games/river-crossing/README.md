@@ -4,6 +4,18 @@ A small browser game for children aged about 6 to 10, built around the classic p
 
 The point is the thinking, not the puzzle: looking ahead, seeing a situation as a state you can reason about, and finding out for yourself that sometimes you have to bring something back to go forwards. So a wrong move is never "game over". The boat goes, the bank left behind shows what would happen (nothing is ever eaten), and one tap puts everything back.
 
+## The puzzle and the algorithm · 谜题和算法
+
+**Puzzle:** the wolf, goat and cabbage problem (also told as a fox, a goose and a bag of beans), one of the river-crossing puzzles collected by Alcuin of York around the year 800. Here the goat is a sheep. The boat holds the farmer and one passenger; left alone, the wolf eats the sheep and the sheep eats the cabbage.
+
+**谜题：** 狼、羊和白菜过河问题（也有狐狸、鹅和一袋豆子的版本），是约克的阿尔昆在公元 800 年前后收集的过河谜题之一。原题是山羊，这里是绵羊。船上除了农夫只能再坐一个；没人看着的时候，狼会吃羊，羊会吃白菜。
+
+**Algorithm: state-space search, breadth-first search.** Describe the puzzle as *states* (who is on which bank) joined by *moves* (one crossing), and it becomes a maze from the start state to the goal state. Breadth-first search explores the maze in rings (every state 1 move away, then 2, and so on), so the first time it reaches the goal it has found a shortest route. There are 10 safe states, and the shortest solution takes 7 crossings, including bringing the sheep back: going backwards to go forwards.
+
+**算法：状态空间搜索，广度优先搜索。** 把谜题写成一个个"状态"（谁在河的哪一边），用"走法"（过一次河）把状态连起来，谜题就变成一座从起始状态通向目标状态的迷宫。广度优先搜索一圈一圈地探索它（先是走 1 步能到的所有状态，再是 2 步，依此类推），所以第一次碰到目标时，找到的就是一条最短的路。这个谜题有 10 个安全状态，最短的解法要过 7 次河，其中要把羊带回去一次：退一步才能前进。
+
+All the games' puzzles and algorithms: [docs/algorithms.md](../../docs/algorithms.md). · 所有游戏的谜题和算法，见 [docs/algorithms.md](../../docs/algorithms.md)。
+
 ## Run it
 
 From the repo root (see the [root README](../../README.md)), with Node 20 or newer:

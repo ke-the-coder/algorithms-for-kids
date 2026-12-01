@@ -6,6 +6,18 @@ The point is what it teaches, which is the core of minimax: **the other player m
 
 Beep thinks out loud. How far it looks ahead is its difficulty (a minimax cut-off), shown as lights on its antenna; on its turn a thought bubble shows each move it could make and how it scores it, with "?" for what lies past its horizon. A wrong move is never "game over": the first time Beep can see what it means, it says so, and one tap takes the move back.
 
+## The puzzle and the algorithm · 谜题和算法
+
+**Puzzle:** the take-away game, also called the subtraction game or Bachet's game (after Claude-Gaspard Bachet, 1612): the one-pile form of Nim. Players take turns removing 1 or 2 from a pile, and whoever takes the last one wins. Later levels change the allowed takes, and one plays the *misère* form, where taking the last one loses.
+
+**谜题：** 取石子游戏，也叫减法游戏或巴歇游戏（得名于 1612 年的克洛德-加斯帕尔·巴歇），是尼姆游戏只有一堆时的形式。两人轮流从一堆里拿走 1 个或 2 个，拿到最后一个的人赢。后面的关卡会改变能拿的数量，还有一关是"反常"玩法：拿到最后一个的人输。
+
+**Algorithm: game trees and minimax, with alpha-beta pruning.** A game tree lists every move and every reply to the end. Minimax scores it from the end backwards: a position is winning if *some* move leaves the opponent a losing position, and losing if *every* move leaves them a winning one. Alpha-beta pruning skips branches that cannot change the answer, and a depth cut-off makes a weaker player that only sees a few moves ahead. Worked backwards, the losing positions form a pattern (with takes of 1 or 2, the multiples of 3), so leaving your opponent one of those always wins.
+
+**算法：博弈树和极小化极大算法，加上 α-β 剪枝。** 博弈树列出每一种走法和每一种应对，直到结束。极小化极大算法从结尾往回打分：如果"有某一步"能留给对手必输的局面，这个局面就是必胜的；如果"每一步"都只会留给对手必胜的局面，它就是必输的。α-β 剪枝跳过不可能改变结果的分支；把搜索截断在固定深度，就得到一个只能往前看几步的较弱对手。从后往前算，必输的局面会排成一个规律（每次拿 1 或 2 个时，是 3 的倍数），把这样的数量留给对手就一定能赢。
+
+All the games' puzzles and algorithms: [docs/algorithms.md](../../docs/algorithms.md). · 所有游戏的谜题和算法，见 [docs/algorithms.md](../../docs/algorithms.md)。
+
 ## Run it
 
 From the repo root (see the [root README](../../README.md)), with Node 20 or newer:

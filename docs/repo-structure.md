@@ -50,7 +50,7 @@ algorithms-for-kids/
 │  ├─ tower-of-hanoi/index.html
 │  └─ n-queens/index.html
 │
-└─ docs/                 repo-wide docs only: this file, next-game-options.md
+└─ docs/                 repo-wide docs only: this file, next-game-options.md, algorithms.md
 ```
 
 ## Rules
