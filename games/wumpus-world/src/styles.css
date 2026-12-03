@@ -1,0 +1,1868 @@
+/*
+ * Treasure Cave's look, from the approved mock and the repo's newer UI
+ * sample: a HUD row, the scene, a dock of buttons, and a side column with the
+ * message slot on top and Pip's notebook under it. It follows the newer
+ * palette, so it overrides the shared tokens; behaviour (focus ring, credit
+ * line) still comes from shared/.
+ */
+
+:root {
+  --ink: #2b2850;
+  --ink-soft: #5e5a82;
+  --paper: #fff8e6;
+  --paper-edge: #e3cf9f;
+  --orange: #ff8f3f;
+  --orange-d: #d9651c;
+  --yellow: #ffd24a;
+  --yellow-d: #d9a514;
+  --coral: #ec5a43;
+  --green: #3db37a;
+  --sky: #a6dcf2;
+  --soil: #b98150;
+  --grass: #7cc66a;
+  --breeze: #3e8dba;
+  --snore: #7b5fd0;
+  --font: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'PingFang SC',
+    'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif;
+}
+
+html {
+  font-size: 16px;
+}
+
+@media (max-width: 760px), (max-height: 560px) {
+  html {
+    font-size: 12.5px;
+  }
+}
+
+@media (min-width: 1280px) and (min-height: 860px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+body {
+  background: #93603a;
+  color: var(--ink);
+}
+
+svg {
+  display: block;
+}
+
+/* The symbols every small picture reuses, drawn once. */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ frame */
+
+.game {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: linear-gradient(var(--sky) 0 24%, var(--grass) 24% 27%, var(--soil) 27%);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+
+.hud,
+.dock {
+  position: relative;
+  z-index: 3;
+}
+
+.stagewrap {
+  position: relative;
+  min-height: 0;
+  z-index: 1;
+}
+
+.scenebox {
+  position: absolute;
+  inset: 0;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.kf-foot {
+  color: #fff8e6;
+}
+
+/* ------------------------------------------------------------------ toy buttons */
+
+.toy {
+  border: 0;
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 0.3rem 0 var(--paper-edge),
+    0 0.55rem 0.9rem rgba(43, 40, 80, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    filter 0.2s,
+    opacity 0.2s,
+    background 0.2s;
+}
+
+.toy:not(:disabled):active {
+  transform: translateY(0.22rem);
+  box-shadow:
+    0 0.08rem 0 var(--paper-edge),
+    0 0.2rem 0.4rem rgba(43, 40, 80, 0.2);
+}
+
+.toy:focus-visible,
+.langs button:focus-visible,
+.cv.tap:focus-visible {
+  outline: 0.22rem solid var(--ink);
+  outline-offset: 0.18rem;
+}
+
+.toy:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.toy svg {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+
+.toy.sq {
+  flex-direction: column;
+  gap: 0.1rem;
+  width: 4.9rem;
+  height: 4.9rem;
+  font-size: 0.9rem;
+  line-height: 1.1;
+}
+
+.toy.hint {
+  background: var(--yellow);
+  box-shadow:
+    0 0.3rem 0 var(--yellow-d),
+    0 0.55rem 0.9rem rgba(43, 40, 80, 0.22);
+}
+
+.toy.hint:not(:disabled):active {
+  box-shadow: 0 0.08rem 0 var(--yellow-d);
+}
+
+.toy.hint.is-active {
+  box-shadow:
+    0 0.3rem 0 var(--yellow-d),
+    0 0 0 0.35rem rgba(255, 210, 74, 0.45);
+}
+
+.toy.primary,
+.toy.go {
+  background: var(--orange);
+  box-shadow:
+    0 0.36rem 0 var(--orange-d),
+    0 0.6rem 1rem rgba(43, 40, 80, 0.25);
+}
+
+.toy.primary:not(:disabled):active,
+.toy.go:not(.dim):active {
+  box-shadow: 0 0.1rem 0 var(--orange-d);
+}
+
+/* Go: the big centre button. Tap a dark room to look at it, then Go to walk in. It is dim until a room is picked. */
+.toy.go {
+  height: 5.4rem;
+  min-width: 13rem;
+  padding: 0 2rem;
+  border-radius: 2.7rem;
+  font-size: 2rem;
+  letter-spacing: 0.02em;
+  border: 0.25rem solid #ffe3c2;
+  white-space: nowrap;
+}
+
+.toy.go svg {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+
+.toy.go.dim {
+  background: #e9dec3;
+  box-shadow:
+    0 0.36rem 0 #c7b994,
+    0 0.6rem 1rem rgba(43, 40, 80, 0.18);
+  border-color: #f5eedb;
+  color: #8d87a8;
+  cursor: default;
+}
+
+.toy.go.dim:active {
+  transform: none;
+}
+
+.toy.go.ready {
+  animation: ready 1.1s ease-in-out infinite;
+}
+
+.toy.pill {
+  height: 3.6rem;
+  padding: 0 1.3rem;
+  border-radius: 1.8rem;
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+
+.toy.pill svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.toy.roundbtn {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+}
+
+.toy.roundbtn svg {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.toy.roundbtn.is-off {
+  color: var(--ink-soft);
+}
+
+@keyframes ready {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-0.3rem) scale(1.03);
+  }
+}
+
+/* ------------------------------------------------------------------ HUD */
+
+.hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem 0.3rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.logo {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: 0 0.22rem 0 var(--paper-edge);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.logo svg {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+  text-shadow:
+    0 2px 0 #fff,
+    2px 0 0 #fff,
+    -2px 0 0 #fff,
+    0 -2px 0 #fff,
+    0 0.28rem 0 rgba(43, 40, 80, 0.15);
+}
+
+/* The counter says what is hidden in this cave. Knowing "exactly one hole" is part of the logic. */
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--paper);
+  border-radius: 1.6rem;
+  padding: 0.3rem 1rem 0.3rem 0.9rem;
+  box-shadow: 0 0.22rem 0 var(--paper-edge);
+  font-weight: 800;
+}
+
+.counter .lbl {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.counter .items {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.counter .it {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.counter .it svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.counter .it b {
+  font-size: 1.6rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter .it i {
+  font-style: normal;
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.langs {
+  display: flex;
+  background: var(--paper);
+  border-radius: 1.5rem;
+  padding: 0.25rem;
+  box-shadow: 0 0.22rem 0 var(--paper-edge);
+}
+
+.langs button {
+  border: 0;
+  background: transparent;
+  border-radius: 1.25rem;
+  min-height: 3rem;
+  padding: 0 0.9rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  color: var(--ink-soft);
+  box-shadow: none;
+}
+
+.langs button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.langs .s {
+  display: none;
+}
+
+@media (max-width: 760px), (max-height: 560px) {
+  .counter .lbl {
+    display: none;
+  }
+  .toy.sq .lbl {
+    display: none;
+  }
+  .toy.sq {
+    width: 4.6rem;
+    height: 4.6rem;
+  }
+  .toy.sq svg {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+  .toy.roundbtn,
+  .logo {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+  .langs button {
+    min-height: 3.1rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .langs .l {
+    display: none;
+  }
+  .langs .s {
+    display: inline;
+  }
+}
+
+@media (max-width: 620px) {
+  .brand h1 {
+    display: none;
+  }
+  .toy.go {
+    min-width: 0;
+    padding: 0 1.4rem;
+  }
+}
+
+/* Very narrow phones: the logo makes way for the counter and the tools. */
+@media (max-width: 400px) {
+  .logo {
+    display: none;
+  }
+  .hud {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+    gap: 0.4rem;
+  }
+  .tools {
+    gap: 0.4rem;
+  }
+}
+
+/* ------------------------------------------------------------------ dock */
+
+.dock {
+  padding: 0.4rem 0.9rem 0.9rem;
+}
+
+.dock-game {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.grp {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.grp.right {
+  justify-content: flex-end;
+}
+
+.dock-map {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.dock-map > .toy {
+  flex: none;
+}
+
+.legend {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.6rem;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--paper);
+  border-radius: 1.2rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.5rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 0.2rem 0 var(--paper-edge);
+}
+
+.chip svg {
+  width: 2.4rem;
+  height: 2rem;
+}
+
+.game[data-screen='map'] .dock-game {
+  display: none;
+}
+
+.game[data-screen='map'] .dock-map {
+  display: flex;
+}
+
+.game[data-screen='map'] .counter {
+  visibility: hidden;
+}
+
+/* ------------------------------------------------------------------ the side column
+   The message slot on top, Pip's notebook under it. On tablets and laptops it
+   sits right of the hill; the game sets --sideL to just past the cave. */
+
+.side {
+  position: absolute;
+  z-index: 2;
+  left: var(--sideL, 60%);
+  right: 0.9rem;
+  top: 0.6rem;
+  bottom: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: none;
+  min-height: 0;
+}
+
+/* Positioned and stacked, so the scenery (which bleeds past its box) never paints over them. */
+.side > * {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 30rem;
+  position: relative;
+  z-index: 2;
+}
+
+.slot {
+  flex: none;
+  display: flex;
+  justify-content: center;
+}
+
+.slot:empty {
+  display: none;
+}
+
+.game[data-screen='map'] .side {
+  display: none;
+}
+
+.phrase {
+  display: inline-block;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(255, 248, 230, 0.96);
+  border-radius: 1.6rem;
+  padding: 0.55rem 1.1rem 0.55rem 0.7rem;
+  font-weight: 800;
+  font-size: 1.1rem;
+  line-height: 1.3;
+  text-wrap: balance;
+  box-shadow:
+    0 0.22rem 0 var(--paper-edge),
+    0 0.5rem 1rem rgba(43, 40, 80, 0.15);
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.caption > svg {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  color: var(--orange-d);
+}
+
+.caption .k {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: -0.45rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin: 0 0.1rem;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.caption .k svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.msg {
+  position: relative;
+  background: var(--paper);
+  border-radius: 1.6rem;
+  padding: 1rem 1.2rem 1.1rem;
+  box-shadow:
+    0 0.3rem 0 var(--paper-edge),
+    0 0.9rem 1.8rem rgba(43, 40, 80, 0.28);
+  border: 0.2rem solid #fff;
+  animation: pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  text-align: center;
+}
+
+.msg h2 {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.msg p {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.msg.hintcard {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: left;
+  background: #fff3c4;
+  border-color: var(--yellow);
+}
+
+.msg.hintcard > svg {
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  color: var(--yellow-d);
+}
+
+.msg.hintcard p {
+  margin: 0;
+}
+
+/* The wrong step: picture on the left, title and reason on the right, one button underneath. */
+.msg.oops {
+  border: 0.2rem dashed var(--coral);
+  padding: 0.8rem 1.2rem 0.9rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 1rem;
+  align-items: center;
+  text-align: left;
+}
+
+.msg.oops .pic {
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+}
+
+.msg.oops .pic svg {
+  width: 5.4rem;
+  height: 4.8rem;
+}
+
+.msg.oops h2 {
+  color: var(--coral);
+  align-self: end;
+}
+
+.msg.oops p {
+  align-self: start;
+}
+
+.msg.oops .toy {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin-top: 0.55rem;
+  height: 3.3rem;
+}
+
+/* The win card: gems on top, "Treasure!", sure and maybe steps. */
+.slot[data-kind='win'] {
+  padding-top: 2.4rem;
+}
+
+.gems {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.2rem;
+  margin-top: -3.3rem;
+}
+
+.gems svg {
+  width: 3.2rem;
+  height: 3.2rem;
+  filter: drop-shadow(0 0.2rem 0 rgba(43, 40, 80, 0.2));
+  animation: starPop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.gems svg:nth-child(2) {
+  width: 4.2rem;
+  height: 4.2rem;
+  animation-delay: 0.15s;
+}
+
+.gems svg:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.gems svg.off {
+  filter: grayscale(1);
+  opacity: 0.3;
+}
+
+@keyframes starPop {
+  from {
+    transform: scale(0) rotate(-40deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  padding: 0.25rem 0.8rem 0.25rem 0.3rem;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.stat .mk {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.stat .mk.sure {
+  background: var(--green);
+}
+
+.stat .mk.maybe {
+  background: #f2b417;
+}
+
+.stat b {
+  font-size: 1.6rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.msg p.sure {
+  font-size: 1.05rem;
+  color: #2a8a5c;
+  font-weight: 800;
+  margin-top: 0.45rem;
+}
+
+.msg p.sure.some {
+  color: var(--orange-d);
+}
+
+.row {
+  display: flex;
+  gap: 0.7rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+}
+
+/* ------------------------------------------------------------------ Pip's notebook */
+
+.gallery {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: var(--paper);
+  border-radius: 1.5rem;
+  border: 0.2rem solid #fff;
+  box-shadow:
+    0 0.3rem 0 var(--paper-edge),
+    0 0.8rem 1.6rem rgba(43, 40, 80, 0.24);
+  padding: 0.6rem 0.8rem 0.75rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.galhead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 900;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.galhead > svg {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+
+.galsec {
+  margin-top: 0.5rem;
+}
+
+.galsec h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.galsec h3 svg {
+  width: 1.8rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+/* Each list's own count. */
+.galsec h3 b {
+  margin-left: auto;
+  flex: none;
+  background: #fff;
+  border-radius: 1rem;
+  padding: 0.15rem 0.65rem;
+  font-size: 1.05rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.galsec h3 b small {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.gallery {
+  --tile: 4.7rem;
+}
+
+.gallery.n4 {
+  --tile: 3.9rem;
+}
+
+.gallery.n5 {
+  --tile: 3.7rem;
+}
+
+.cards {
+  --gap: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+.cv {
+  position: relative;
+  flex: none;
+  border: 0;
+  padding: 0.2rem;
+  border-radius: 0.85rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 var(--paper-edge);
+  line-height: 0;
+  cursor: default;
+  transition:
+    opacity 0.35s,
+    filter 0.35s,
+    background 0.35s;
+}
+
+.cv > svg {
+  width: var(--tile);
+  height: var(--tile);
+}
+
+.cv.tap {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .cv.tap:hover {
+    box-shadow:
+      0 0.2rem 0 var(--paper-edge),
+      0 0 0 0.2rem #fff,
+      0 0 0 0.38rem rgba(255, 143, 63, 0.55);
+  }
+}
+
+/* While crossing out by hand, the pictures that can be tapped stand up a little. */
+.gallery.sorting .cv.tap {
+  box-shadow:
+    0 0.25rem 0 var(--paper-edge),
+    0 0 0 0.16rem rgba(255, 143, 63, 0.35);
+}
+
+/* A crossed-out picture stays readable: faded, with a small ✗ badge and a dashed ring on the clue it breaks. */
+.cv .xo {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  width: 2rem;
+  height: 2rem;
+  display: none;
+  pointer-events: none;
+}
+
+.cv .xo svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cv.out {
+  background: #f1e8d2;
+  box-shadow: none;
+}
+
+.cv.out > svg {
+  opacity: 0.5;
+  filter: grayscale(0.6);
+}
+
+.cv.out .xo {
+  display: block;
+}
+
+.cv.just {
+  animation: poof 0.5s ease-out both;
+  animation-delay: var(--d, 0s);
+}
+
+.cv.just .xo svg {
+  animation: markPop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+.cv.hl {
+  animation: cardGlow 1s ease-in-out infinite;
+}
+
+/* "+ 38 more": the same size as a picture, so it never needs a row of its own. */
+.more {
+  display: grid;
+  place-content: center;
+  width: calc(var(--tile) + 0.4rem);
+  height: calc(var(--tile) + 0.4rem);
+  padding: 0 0.2rem;
+  border-radius: 0.85rem;
+  border: 0.18rem dashed #cdbe98;
+  font-weight: 900;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.7rem 0.4rem 0.45rem;
+  border-radius: 1rem;
+  background: #fff0b8;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.prompt svg {
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: none;
+  color: var(--orange-d);
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  padding: 0.45rem 0.8rem 0.45rem 0.45rem;
+  border-radius: 1.1rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  animation: slideIn 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.verdict > svg {
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+}
+
+.verdict.safe {
+  background: #ddf5e7;
+  color: #1d6542;
+}
+
+.verdict.maybe {
+  background: #ffedb0;
+  color: #6e5100;
+}
+
+.verdict.danger {
+  background: #ffe0da;
+  color: #9e2e1c;
+}
+
+@keyframes poof {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.88) rotate(-3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes cardGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 0.2rem 0 var(--paper-edge),
+      0 0 0 0 rgba(255, 210, 74, 0.95);
+  }
+  50% {
+    box-shadow:
+      0 0.2rem 0 var(--paper-edge),
+      0 0 0 0.55rem rgba(255, 210, 74, 0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(0.6rem);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ the map */
+
+.mapview {
+  position: absolute;
+  inset: 0.2rem 0.8rem 0.3rem;
+  z-index: 2;
+  display: none;
+  flex-direction: column;
+  background: var(--paper);
+  border-radius: 1.6rem;
+  border: 0.2rem solid #fff;
+  box-shadow:
+    0 0.3rem 0 var(--paper-edge),
+    0 0.9rem 1.8rem rgba(43, 40, 80, 0.28);
+  overflow: hidden;
+  background-image: radial-gradient(rgba(43, 40, 80, 0.09) 1.5px, transparent 1.6px);
+  background-size: 22px 22px;
+}
+
+.game[data-screen='map'] .mapview {
+  display: flex;
+}
+
+.maphead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 0.7rem 1.2rem 0.1rem;
+  flex-wrap: wrap;
+}
+
+.maphead h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.maphead p {
+  margin: 0;
+  flex: 1 1 16rem;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.mapscroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  -webkit-overflow-scrolling: touch;
+}
+
+#map {
+  flex: none;
+  margin: auto;
+}
+
+#map text {
+  font-family: var(--font);
+  font-weight: 900;
+}
+
+/* ------------------------------------------------------------------ layouts
+   wide (default)  : tablet and laptop. HUD row, scene, dock; the side column sits right of the hill.
+   portrait        : the message slot on top, the hill cropped to the cave in the middle, the notebook under it.
+   short landscape : phones on their side. The HUD floats over the sky and the side column keeps the right edge. */
+
+@media (max-aspect-ratio: 4/5) {
+  .hud {
+    grid-template-columns: auto 1fr auto;
+  }
+  .counter {
+    justify-self: center;
+  }
+  .stagewrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0 0.8rem 0.3rem;
+  }
+  .side {
+    display: contents;
+  }
+  .side > * {
+    align-self: center;
+  }
+  .slot {
+    order: -1;
+  }
+  .scenebox {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 10rem;
+    order: 0;
+    margin: 0 -0.8rem;
+  }
+  .gallery {
+    order: 1;
+    flex: none;
+    max-height: 44%;
+  }
+  .slot > .msg {
+    max-width: 31rem;
+  }
+  .slot[data-kind='win'] {
+    padding-top: 2.6rem;
+  }
+}
+
+@media (max-aspect-ratio: 4/5) and (max-width: 620px) {
+  .gallery {
+    --tile: 3.9rem;
+    padding: 0.5rem 0.6rem 0.6rem;
+  }
+  .gallery.n4 {
+    --tile: 3.3rem;
+  }
+  .gallery.n5 {
+    --tile: 3.2rem;
+  }
+  .msg.win > p.sub {
+    display: none;
+  }
+}
+
+@media (max-height: 560px) and (min-aspect-ratio: 3/2) {
+  .stagewrap {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    display: flex;
+  }
+  .hud {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .scenebox {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-width: 0;
+  }
+  .side {
+    position: static;
+    flex: none;
+    width: 22rem;
+    padding: 5.2rem 0.8rem 0.3rem 0;
+    overflow: auto;
+  }
+  .caption {
+    border-radius: 1.3rem;
+    font-size: 1.05rem;
+  }
+  .msg {
+    padding: 0.7rem 0.8rem 0.8rem;
+  }
+  .msg h2 {
+    font-size: 1.6rem;
+  }
+  .msg p {
+    font-size: 1.05rem;
+  }
+  .msg.hintcard {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.3rem;
+  }
+  .msg.oops {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 0.25rem;
+  }
+  .msg.oops .pic {
+    grid-row: auto;
+    justify-content: center;
+  }
+  .msg.oops .pic svg {
+    width: 4.2rem;
+    height: 3.8rem;
+  }
+  .slot[data-kind='win'] {
+    padding-top: 1.9rem;
+  }
+  .msg.win .gems {
+    margin-top: -2.5rem;
+  }
+  .msg.win .gems svg {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+  .msg.win .gems svg:nth-child(2) {
+    width: 3.1rem;
+    height: 3.1rem;
+  }
+  .msg.win > p.sub {
+    display: none;
+  }
+  .row {
+    margin-top: 0.5rem;
+    gap: 0.5rem;
+  }
+  .toy.pill {
+    height: 3.4rem;
+    font-size: 1.05rem;
+    padding: 0 1rem;
+  }
+  .gallery {
+    --tile: 3.6rem;
+  }
+  .gallery.n4 {
+    --tile: 3.1rem;
+  }
+  .gallery.n5 {
+    --tile: 3rem;
+  }
+  .gallery {
+    flex: none;
+    padding: 0.5rem 0.6rem 0.6rem;
+  }
+  .mapview {
+    top: 5rem;
+  }
+  .maphead {
+    padding: 0.5rem 1rem 0;
+  }
+  .maphead p {
+    display: none;
+  }
+  .dock {
+    padding-top: 0.2rem;
+    padding-bottom: 0.6rem;
+  }
+}
+
+/* ------------------------------------------------------------------ scene art and motion */
+
+.no-hit {
+  pointer-events: none;
+}
+
+.scene text {
+  font-family: var(--font);
+}
+
+.room {
+  outline: none;
+}
+
+.room .hit {
+  fill: transparent;
+}
+
+.room.tap {
+  cursor: pointer;
+}
+
+.ring {
+  fill: rgba(255, 255, 255, 0.1);
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-dasharray: 11 9;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+
+.room:focus-visible .ring {
+  opacity: 1;
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+
+@media (hover: hover) {
+  .room.tap:hover .ring {
+    opacity: 0.9;
+  }
+}
+
+.room.sel .ring {
+  opacity: 1;
+  fill: rgba(255, 210, 74, 0.08);
+  stroke: var(--yellow);
+  stroke-dasharray: none;
+  stroke-width: 7;
+}
+
+.room.hintme .ring {
+  opacity: 1;
+  stroke: var(--yellow);
+  stroke-dasharray: none;
+  animation: ringPulse 1s ease-in-out infinite;
+}
+
+/* Things that move about their own middle. */
+.rm-in,
+.twinkle,
+.zz,
+.q-picked,
+.pop,
+.conf,
+.coin,
+.blink,
+.r-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Things that move about the point they are drawn around. */
+.pip-at,
+.pip-hop,
+.p-up,
+.p-tail,
+.p-ear,
+.breathe,
+.cheer,
+.shiver,
+.sink-in,
+.flame,
+.flick,
+.leaf,
+.snooze,
+.grumpy,
+.bangmark,
+.pbounce,
+.dizzy,
+.lid-fly,
+.door,
+.cloud {
+  transform-origin: 0 0;
+}
+
+.blink {
+  animation: blink 4.6s infinite;
+}
+
+.breathe .p-up {
+  animation: breathe 2.8s ease-in-out infinite alternate;
+}
+
+.p-tail {
+  animation: sway 2.4s ease-in-out infinite alternate;
+}
+
+.p-ear.l {
+  animation: earL 6s ease-in-out infinite;
+}
+
+.p-ear.r {
+  animation: earR 6s ease-in-out 1.3s infinite;
+}
+
+.p-glow {
+  animation: glow 2.2s ease-in-out infinite alternate;
+}
+
+.cheer {
+  animation: cheer 0.8s ease-in-out infinite;
+}
+
+.shiver {
+  animation: shiver 0.14s linear infinite alternate;
+}
+
+.flame {
+  animation: flame 1.6s ease-in-out infinite alternate;
+}
+
+.flick {
+  animation: flick 0.5s ease-in-out infinite alternate;
+}
+
+.leaf {
+  animation: leaf 1.6s ease-in-out infinite alternate;
+}
+
+.gust {
+  animation: gust 2.2s linear infinite;
+}
+
+.zz {
+  animation: zz 3s ease-in-out infinite;
+}
+
+.twinkle {
+  animation: twinkle 1.2s ease-in-out infinite alternate;
+}
+
+.glow {
+  animation: glow 2.6s ease-in-out infinite alternate;
+}
+
+.snooze {
+  animation: snooze 3.2s ease-in-out infinite alternate;
+}
+
+.grumpy {
+  animation: grumble 0.5s ease-in-out;
+}
+
+/* Woken: one grumpy eye snaps open. */
+.r-eye {
+  animation: eyeOpen 0.45s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.q-picked {
+  animation: qPulse 1.2s ease-in-out infinite alternate;
+}
+
+.beam-in {
+  animation: beamIn 0.45s ease-out both;
+}
+
+.beam {
+  animation: glow 1.2s ease-in-out infinite alternate;
+}
+
+/* The clue in a room Pip has just walked into shows a beat after the room lights up. */
+.rm.fresh .clue-fx {
+  animation: clueIn 0.45s ease-out both;
+}
+
+.dangerring {
+  animation: march 2.4s linear infinite;
+}
+
+.bangmark {
+  animation: bang 0.7s ease-in-out infinite alternate;
+}
+
+.pbounce {
+  animation: pbounce 0.7s ease-in-out infinite alternate;
+}
+
+.dizzy {
+  animation: dizzy 1.8s linear infinite;
+}
+
+.cloud {
+  animation: drift 46s ease-in-out infinite alternate;
+}
+
+.sun {
+  animation: glow 5s ease-in-out infinite alternate;
+}
+
+.pop {
+  animation: markPop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.conf {
+  animation: fall linear infinite;
+}
+
+.coin {
+  animation: coin 1.4s ease-out infinite;
+}
+
+@keyframes blink {
+  0%,
+  46%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes breathe {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(0.985, 1.03);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes earL {
+  0%,
+  88%,
+  100% {
+    transform: rotate(0);
+  }
+  92% {
+    transform: rotate(-14deg);
+  }
+  96% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes earR {
+  0%,
+  88%,
+  100% {
+    transform: rotate(0);
+  }
+  92% {
+    transform: rotate(14deg);
+  }
+  96% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes cheer {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes shiver {
+  from {
+    transform: translateX(-1.4px);
+  }
+  to {
+    transform: translateX(1.4px);
+  }
+}
+
+@keyframes flame {
+  from {
+    transform: scale(0.94, 0.96) skewX(-3deg);
+  }
+  to {
+    transform: scale(1.04, 1.06) skewX(3deg);
+  }
+}
+
+@keyframes flick {
+  from {
+    transform: skewX(-14deg) scaleY(0.92);
+  }
+  to {
+    transform: skewX(-30deg) scaleY(1.05);
+  }
+}
+
+@keyframes leaf {
+  from {
+    transform: translate(-4px, 2px) rotate(-10deg);
+  }
+  to {
+    transform: translate(10px, -4px) rotate(12deg);
+  }
+}
+
+@keyframes gust {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes zz {
+  0% {
+    transform: translate(0, 6px) scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(10px, -22px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes twinkle {
+  from {
+    transform: scale(0.4);
+    opacity: 0.3;
+  }
+  to {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes snooze {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(1.025, 0.96);
+  }
+}
+
+@keyframes grumble {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px) rotate(-2deg);
+  }
+  75% {
+    transform: translateX(4px) rotate(2deg);
+  }
+}
+
+@keyframes eyeOpen {
+  from {
+    transform: scaleY(0.1);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes qPulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes beamIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes clueIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ringPulse {
+  0%,
+  100% {
+    stroke-width: 5;
+  }
+  50% {
+    stroke-width: 9;
+  }
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: -160;
+  }
+}
+
+@keyframes bang {
+  from {
+    transform: scale(0.9) rotate(-8deg);
+  }
+  to {
+    transform: scale(1.12) rotate(8deg);
+  }
+}
+
+@keyframes pbounce {
+  from {
+    transform: translateY(-8px);
+  }
+  to {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes dizzy {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-30px);
+  }
+  to {
+    transform: translateX(50px);
+  }
+}
+
+@keyframes markPop {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(0) rotate(0);
+  }
+  to {
+    transform: translateY(800px) rotate(600deg);
+  }
+}
+
+@keyframes coin {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-46px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: state changes still show (Pip still moves room to room, pictures still get crossed out), decoration stops. */
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html.calm .conf {
+  transform: translateY(var(--rest)) rotate(var(--rot));
+}
+
+html.calm .zz,
+html.calm .coin {
+  opacity: 1;
+}
+
+html.calm .room.hintme .ring {
+  stroke-width: 8;
+}

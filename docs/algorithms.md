@@ -12,11 +12,11 @@ Every game in this repo is a classic puzzle or a textbook example from computer 
 | [Golden Acorn · 金橡子](#golden-acorn--金橡子) | `take-away` | built<br>已完成 | the take-away game (Bachet's game, a one-pile Nim)<br>取石子游戏（巴歇游戏，单堆尼姆游戏） | game trees, minimax, alpha-beta pruning<br>博弈树，极小化极大算法，α-β 剪枝 |
 | [Turtle Tower · 乌龟搬家](#turtle-tower--乌龟搬家) | `tower-of-hanoi` | built<br>已完成 | the Tower of Hanoi<br>汉诺塔 | recursion, the recurrence 2ⁿ − 1<br>递归，递推式 2ⁿ − 1 |
 | [Shy Dragons · 害羞的小龙](#shy-dragons--害羞的小龙) | `n-queens` | built<br>已完成 | the N-queens puzzle (the eight queens puzzle)<br>N 皇后问题（八皇后问题） | backtracking, constraint propagation<br>回溯，约束传播 |
-| [Treasure Cave · 寻宝山洞](#treasure-cave--寻宝山洞) | `wumpus-world` | brief and mock<br>有设计说明和界面样稿 | the wumpus world<br>怪兽世界（wumpus 世界） | propositional logic, entailment by model checking<br>命题逻辑，用模型检验判断蕴涵 |
+| [Treasure Cave · 寻宝山洞](#treasure-cave--寻宝山洞) | `wumpus-world` | built<br>已完成 | the wumpus world<br>怪兽世界（wumpus 世界） | propositional logic, entailment by model checking<br>命题逻辑，用模型检验判断蕴涵 |
 | [Icy Pond · 滑滑冰湖](#icy-pond--滑滑冰湖) | `grid-world` | brief and mock, held for review<br>有设计说明和界面样稿，暂缓待评估 | the 4×3 grid world<br>4×3 网格世界 | Markov decision processes, policies, value iteration<br>马尔可夫决策过程，策略，值迭代 |
 | [Little Crane · 小吊车](#little-crane--小吊车) | `blocks-world` | brief and mock<br>有设计说明和界面样稿 | the blocks world, the Sussman anomaly<br>积木世界，Sussman 异常 | STRIPS planning, interacting goals<br>STRIPS 规划，互相影响的目标 |
 | [Elephant Shop · 大象小卖部](#elephant-shop--大象小卖部) | `coin-change` | brief and mock<br>有设计说明和界面样稿 | the change-making (coin change) problem<br>找零钱问题（硬币找零） | greedy algorithms versus dynamic programming<br>贪心算法与动态规划 |
-| [Little Train Yard · 火车排排队](#little-train-yard--火车排排队) | `train-yard` | brief and mock<br>有设计说明和界面样稿 | railway shunting, sorting with a stack<br>铁路调车，用栈排序 | stacks (last in, first out), bracket matching<br>栈（后进先出），括号匹配 |
+| [Little Train Yard · 火车排排队](#little-train-yard--火车排排队) | `train-yard` | built<br>已完成 | railway shunting, sorting with a stack<br>铁路调车，用栈排序 | stacks (last in, first out), bracket matching<br>栈（后进先出），括号匹配 |
 | [Five pandas, five chopsticks · 五只熊猫、五根筷子](#five-pandas-five-chopsticks--五只熊猫五根筷子) | `dining-philosophers` | mock only, won't do<br>只有界面样稿，不做 | the dining philosophers problem<br>哲学家就餐问题 | deadlock, the resource-hierarchy solution<br>死锁，资源分级解法 |
 
 The second half of this page, [Ideas in the plan](#ideas-in-the-plan--计划中的想法), covers every other candidate in [next-game-options.md](next-game-options.md), including the ones held for review. That document also says how the games were chosen.
