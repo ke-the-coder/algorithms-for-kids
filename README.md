@@ -12,6 +12,8 @@ Small browser games that teach children (about 6 to 10) computer-science ideas b
 | [Shy Dragons · 害羞的小龙](games/n-queens/README.md) | backtracking: cross out what a choice rules out, and when you're stuck, go back to your last choice | [play/n-queens/index.html](play/n-queens/index.html) |
 | [Treasure Cave · 寻宝山洞](games/wumpus-world/README.md) | logic: a room is sure to be safe only when it is safe in every cave that still fits the clues | [play/wumpus-world/index.html](play/wumpus-world/index.html) |
 | [Little Train Yard · 火车排排队](games/train-yard/README.md) | stacks: a dead-end siding is last in, first out, so some trains can't be made at all | [play/train-yard/index.html](play/train-yard/index.html) |
+| [Elephant Shop · 大象小卖部](games/coin-change/README.md) | greedy versus dynamic programming: the biggest coin first isn't always fewest, so remember the best way to pay each smaller amount | [play/coin-change/index.html](play/coin-change/index.html) |
+| [Lantern Bridge · 夜过独木桥](games/bridge-and-torch/README.md) | uniform-cost search: when steps cost different amounts, the obvious plan isn’t the cheapest, so always grow the cheapest plan so far | [play/bridge-and-torch/index.html](play/bridge-and-torch/index.html) |
 
 The classic puzzle and the algorithm behind every game, including the ones still being designed, are explained in [docs/algorithms.md](docs/algorithms.md).
 
@@ -23,7 +25,7 @@ You need Node 20 or newer.
 
 ```
 npm install
-npm run dev -- games/river-crossing   # play one game at http://localhost:5173 (or games/take-away, games/tower-of-hanoi, games/n-queens, games/wumpus-world, games/train-yard)
+npm run dev -- games/river-crossing   # play one game at http://localhost:5173 (or games/take-away, games/tower-of-hanoi, games/n-queens, games/wumpus-world, games/train-yard, games/coin-change, games/bridge-and-torch)
 npm test                              # every game's tests
 npm run build                         # type-check, build every game to games/<slug>/dist/
 npm run release                       # same, but into play/<slug>/index.html, plus play/index.html and play/404.html (committed)

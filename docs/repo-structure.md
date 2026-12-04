@@ -1,8 +1,8 @@
 # Repo structure: `algorithms-for-kids`
 
-Status: **applied.** Steps 1 and 2 are done, and games 3 to 6 are in: River Crossing, Golden Acorn (take-away), Turtle Tower (tower-of-hanoi), Shy Dragons (n-queens), Treasure Cave (wumpus-world) and Little Train Yard (train-yard) live in `games/`, and `shared/` holds their common code, including the breadth-first search. Shy Dragons keeps its depth-first search in its own `logic/`: it crosses things out and backtracks rather than looking for a shortest route, so the shared search wasn't bent to fit it. Treasure Cave keeps its reasoning (the notebook's pictures, fitting, "safe in every picture") in its own `logic/`, and uses the shared search only for Pip's walking route. Little Train Yard asks the shared search everything about where the yard can go (hints, "Can't be done?", stuck), but enumerates its map directly, since every way to shunt forms a tree. Folders that hold only a brief and a mock (`blocks-world`, `coin-change`, `grid-world`, `dining-philosophers`) are games still being designed; the build skips them until they have an `index.html`. Written 2026-11-23, simplified 2026-11-27, brought up to date 2026-12-03.
+Status: **applied.** Steps 1 and 2 are done, and games 3 to 8 are in: River Crossing, Golden Acorn (take-away), Turtle Tower (tower-of-hanoi), Shy Dragons (n-queens), Treasure Cave (wumpus-world), Little Train Yard (train-yard) and Elephant Shop (coin-change) live in `games/`, and `shared/` holds their common code, including the breadth-first search. Shy Dragons keeps its depth-first search in its own `logic/`: it crosses things out and backtracks rather than looking for a shortest route, so the shared search wasn't bent to fit it. Treasure Cave keeps its reasoning (the notebook's pictures, fitting, "safe in every picture") in its own `logic/`, and uses the shared search only for Pip's walking route. Little Train Yard asks the shared search everything about where the yard can go (hints, "Can't be done?", stuck), but enumerates its map directly, since every way to shunt forms a tree. Elephant Shop uses no search at all: its hints, jars and map all come from a fewest-coins table (dynamic programming) in its own `logic/`. Lantern Bridge needs the fewest *minutes*, not the fewest moves, so it keeps a uniform-cost search in its own `logic/search.ts`, written in the shape of the shared breadth-first search (a key, the steps out of a state with their costs, the goal) so it can move to `shared/` as it is when a second game needs it; the shared search was left unchanged. Folders that hold only a brief and a mock (`blocks-world`, `grid-world`, `dining-philosophers`) are games still being designed; the build skips them until they have an `index.html`. Written 2026-11-23, simplified 2026-11-27, brought up to date 2026-12-04.
 
-This repo holds small browser games that teach children computer-science ideas. River Crossing (农夫过河) is the first, Golden Acorn (金橡子, the take-away game against a robot) the second, Turtle Tower (乌龟搬家, the Tower of Hanoi) the third, Shy Dragons (害羞的小龙, the N-queens puzzle) the fourth, Treasure Cave (寻宝山洞, the wumpus world) the fifth and Little Train Yard (火车排排队, railway shunting with a stack) the sixth (see [next-game-options.md](next-game-options.md)). This document says where things go and how to get there.
+This repo holds small browser games that teach children computer-science ideas. River Crossing (农夫过河) is the first, Golden Acorn (金橡子, the take-away game against a robot) the second, Turtle Tower (乌龟搬家, the Tower of Hanoi) the third, Shy Dragons (害羞的小龙, the N-queens puzzle) the fourth, Treasure Cave (寻宝山洞, the wumpus world) the fifth, Little Train Yard (火车排排队, railway shunting with a stack) the sixth, Elephant Shop (大象小卖部, the coin change problem) the seventh and Lantern Bridge (夜过独木桥, the bridge and torch problem) the eighth (see [next-game-options.md](next-game-options.md)). This document says where things go and how to get there.
 
 The guiding rule: **one package, plain folders.** No npm workspaces, no per-game `package.json`, no internal packages. Add structure only when a real game needs it.
 
@@ -34,7 +34,9 @@ algorithms-for-kids/
 │  ├─ tower-of-hanoi/    same shape
 │  ├─ n-queens/          same shape
 │  ├─ wumpus-world/      same shape
-│  └─ train-yard/        same shape
+│  ├─ train-yard/        same shape
+│  ├─ coin-change/       same shape
+│  └─ bridge-and-torch/  same shape, with its own uniform-cost search in logic/
 │
 ├─ shared/               code that two or more games actually use
 │  ├─ search.ts          breadth-first search (River Crossing, Tower of Hanoi, Treasure Cave's walking route, Train Yard)
@@ -52,7 +54,9 @@ algorithms-for-kids/
 │  ├─ tower-of-hanoi/index.html
 │  ├─ n-queens/index.html
 │  ├─ wumpus-world/index.html
-│  └─ train-yard/index.html
+│  ├─ train-yard/index.html
+│  ├─ coin-change/index.html
+│  └─ bridge-and-torch/index.html
 │
 └─ docs/                 repo-wide docs only: this file, next-game-options.md, algorithms.md
 ```

@@ -15,7 +15,7 @@ Every game in this repo is a classic puzzle or a textbook example from computer 
 | [Treasure Cave · 寻宝山洞](#treasure-cave--寻宝山洞) | `wumpus-world` | built<br>已完成 | the wumpus world<br>怪兽世界（wumpus 世界） | propositional logic, entailment by model checking<br>命题逻辑，用模型检验判断蕴涵 |
 | [Icy Pond · 滑滑冰湖](#icy-pond--滑滑冰湖) | `grid-world` | brief and mock, held for review<br>有设计说明和界面样稿，暂缓待评估 | the 4×3 grid world<br>4×3 网格世界 | Markov decision processes, policies, value iteration<br>马尔可夫决策过程，策略，值迭代 |
 | [Little Crane · 小吊车](#little-crane--小吊车) | `blocks-world` | brief and mock<br>有设计说明和界面样稿 | the blocks world, the Sussman anomaly<br>积木世界，Sussman 异常 | STRIPS planning, interacting goals<br>STRIPS 规划，互相影响的目标 |
-| [Elephant Shop · 大象小卖部](#elephant-shop--大象小卖部) | `coin-change` | brief and mock<br>有设计说明和界面样稿 | the change-making (coin change) problem<br>找零钱问题（硬币找零） | greedy algorithms versus dynamic programming<br>贪心算法与动态规划 |
+| [Elephant Shop · 大象小卖部](#elephant-shop--大象小卖部) | `coin-change` | built<br>已完成 | the change-making (coin change) problem<br>找零钱问题（硬币找零） | greedy algorithms versus dynamic programming<br>贪心算法与动态规划 |
 | [Little Train Yard · 火车排排队](#little-train-yard--火车排排队) | `train-yard` | built<br>已完成 | railway shunting, sorting with a stack<br>铁路调车，用栈排序 | stacks (last in, first out), bracket matching<br>栈（后进先出），括号匹配 |
 | [Five pandas, five chopsticks · 五只熊猫、五根筷子](#five-pandas-five-chopsticks--五只熊猫五根筷子) | `dining-philosophers` | mock only, won't do<br>只有界面样稿，不做 | the dining philosophers problem<br>哲学家就餐问题 | deadlock, the resource-hierarchy solution<br>死锁，资源分级解法 |
 

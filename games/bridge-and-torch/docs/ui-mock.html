@@ -1,0 +1,1514 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>夜过独木桥 · 界面样稿</title>
+<style>
+:root{
+  --ink:#2B2850; --ink-soft:#5E5A82;
+  --paper:#FFF8E6; --paper-edge:#E3CF9F;
+  --orange:#FF8F3F; --orange-d:#D9651C;
+  --yellow:#FFD24A; --yellow-d:#D9A514;
+  --coral:#EC5A43; --green:#3DB37A; --green-d:#2A8F5E;
+  --think:#7C67D0; --think-d:#5B47AE; --think-l:#F1ECFF; --think-edge:#D6CCF5;
+  --night:#1B1E4A; --bank:#2E5752;
+  --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:16px;height:100%}
+@media (max-width:760px),(max-height:560px){ html{font-size:12.5px} }
+@media (min-width:1280px) and (min-height:860px){ html{font-size:18px} }
+body{margin:0;height:100%;display:flex;flex-direction:column;background:#1F1C36;font-family:var(--font);color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg{display:block}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ───────── Mock navigation (NOT part of the game UI) ───────── */
+.mocknav{flex:none;display:flex;align-items:center;gap:10px;padding:6px 12px;background:#1F1C36;color:#C9C5E6;
+  font:600 13px/1.2 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;overflow-x:auto;white-space:nowrap;
+  border-bottom:2px dashed #5C5788}
+.mocktag{flex:none;font-size:11px;letter-spacing:.06em;color:#9D98C4;border:1px dashed #5C5788;border-radius:6px;padding:4px 8px}
+.mocktag .short{display:none}
+.mocktabs{display:flex;gap:6px}
+.mocktabs button{border:1px solid #5C5788;background:transparent;color:#C9C5E6;border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.mocktabs button b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#3A3660;font-size:11px}
+.mocktabs button[aria-selected="true"]{background:#F2EFFF;color:#1F1C36;border-color:#F2EFFF}
+.mocktabs button[aria-selected="true"] b{background:#1F1C36;color:#F2EFFF}
+.mocktabs button:focus-visible{outline:2px solid #FFD24A;outline-offset:2px}
+.mocknote{position:fixed;z-index:50;top:52px;right:12px;max-width:min(88vw,360px);white-space:normal;background:#1F1C36;color:#F2EFFF;border:1px dashed #9D98C4;border-radius:8px;padding:8px 12px;
+  font:600 12px/1.4 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
+.mocknote.show{opacity:1;transform:none}
+@media (max-width:760px){ .mocktag .long{display:none} .mocktag .short{display:inline} .mocknav{gap:6px;padding:5px 8px} .mocktabs button{padding:5px 7px} .mocknote{top:46px} }
+
+/* ───────── Game frame ───────── */
+.game{position:relative;flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+  background:linear-gradient(#1B1E4A 0 62%,var(--bank) 62%);user-select:none;-webkit-user-select:none}
+.hud,.dock{position:relative;z-index:3}
+.stagewrap{position:relative;min-height:0;z-index:1}
+.scenebox{position:absolute;inset:0}
+.scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scene text,#map text{font-family:var(--font);font-weight:900}
+
+/* toy buttons */
+.btn{border:0;cursor:pointer;font-weight:800;color:var(--ink);background:var(--paper);border-radius:1.25rem;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .55rem .9rem rgba(10,10,40,.3);
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;transition:transform .08s,box-shadow .08s,filter .2s}
+.btn:active{transform:translateY(.22rem);box-shadow:0 .08rem 0 var(--paper-edge),0 .2rem .4rem rgba(10,10,40,.25)}
+.btn:focus-visible,.lang button:focus-visible,.lvcard:focus-visible{outline:.22rem solid var(--yellow);outline-offset:.18rem}
+.btn svg{width:2rem;height:2rem;flex:none}
+.btn.sq{flex-direction:column;gap:.1rem;width:4.9rem;height:4.9rem;font-size:.9rem;line-height:1.1}
+.btn.hint{background:var(--yellow);box-shadow:0 .3rem 0 var(--yellow-d),0 .55rem .9rem rgba(10,10,40,.3)}
+.btn.hint:active{box-shadow:0 .08rem 0 var(--yellow-d)}
+.btn.primary,.btn.go{background:var(--orange);box-shadow:0 .36rem 0 var(--orange-d),0 .6rem 1rem rgba(10,10,40,.32)}
+.btn.primary:active,.btn.go:active{box-shadow:0 .1rem 0 var(--orange-d)}
+.btn.go{height:5.4rem;min-width:12rem;padding:0 2rem;border-radius:2.7rem;font-size:2rem;letter-spacing:.02em;border:.25rem solid #FFE3C2;white-space:nowrap}
+.btn.go svg{width:2.6rem;height:2.6rem}
+.btn.go.dim{background:#E9DEC3;box-shadow:0 .36rem 0 #C7B994,0 .6rem 1rem rgba(10,10,40,.25);border-color:#F5EEDB;color:#8D87A8}
+.btn.go.ready{animation:ready 1.1s ease-in-out infinite}
+.btn.go.nope{animation:nope .4s ease-in-out}
+.btn.pill{height:3.6rem;padding:0 1.3rem;border-radius:1.8rem;font-size:1.15rem}
+.btn.pill svg{width:1.6rem;height:1.6rem}
+.btn.go.hinted{animation:hintGlow 1s ease-in-out infinite !important}
+.btn.sq.hinted{animation:hintGlowP 1s ease-in-out infinite !important}
+@keyframes ready{0%,100%{transform:none}50%{transform:translateY(-.3rem) scale(1.03)}}
+@keyframes hintGlow{0%,100%{box-shadow:0 .36rem 0 var(--orange-d),0 0 0 0 rgba(255,210,74,.9)}50%{box-shadow:0 .36rem 0 var(--orange-d),0 0 0 .9rem rgba(255,210,74,0)}}
+@keyframes hintGlowP{0%,100%{box-shadow:0 .3rem 0 var(--paper-edge),0 0 0 0 rgba(255,210,74,.95)}50%{box-shadow:0 .3rem 0 var(--paper-edge),0 0 0 .8rem rgba(255,210,74,0)}}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;padding:.6rem .9rem .3rem}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0}
+.logo{flex:none;width:3.5rem;height:3.5rem;border-radius:1rem;background:var(--paper);box-shadow:0 .22rem 0 var(--paper-edge);display:grid;place-items:center}
+.logo svg{width:2.7rem;height:2.7rem}
+.brand h1{margin:0;font-size:1.7rem;font-weight:900;letter-spacing:.03em;color:var(--paper);white-space:nowrap;text-shadow:0 .2rem 0 rgba(8,8,30,.55)}
+/* the counter is the light: one pip per minute, spent ones on the left */
+.counter{display:flex;align-items:center;gap:.45rem;background:var(--paper);border-radius:1.6rem;padding:.3rem .95rem .3rem .6rem;box-shadow:0 .22rem 0 var(--paper-edge);font-weight:800}
+.counter>svg{width:2.1rem;height:2.1rem;flex:none}
+.counter.out>svg{filter:grayscale(1);opacity:.55}
+.counter .lbl{font-size:.9rem;color:var(--ink-soft)}
+.counter b{font-size:1.9rem;line-height:1;min-width:1.3ch;text-align:center;font-variant-numeric:tabular-nums}
+.counter .unit{font-size:.85rem;color:var(--ink-soft);margin-left:-.2rem}
+.pips{display:flex;align-items:center;gap:.12rem;padding:0 .1rem}
+.pips i{display:block;width:.55rem;height:1.4rem;border-radius:.28rem;background:#E3D7BA;box-shadow:inset 0 -.12rem 0 rgba(43,40,80,.12);transition:background .25s,box-shadow .25s}
+.pips i.on{background:linear-gradient(#FFEDAA,#FFC24A);box-shadow:0 0 .4rem rgba(255,186,60,.8)}
+.pips i.use{animation:usePulse .6s ease-in-out infinite alternate}
+.pips i.on.use{background:linear-gradient(#FFD3A6,#FF8F3F)}
+.pips i.over{background:transparent;box-shadow:none;border:.13rem dashed var(--coral)}
+.pips i.gone{background:rgba(236,90,67,.3);box-shadow:none}
+.pips em{display:block;width:.2rem}
+.pips.many i{width:.4rem}
+@keyframes usePulse{from{opacity:1}to{opacity:.4}}
+.tools{display:flex;align-items:center;justify-content:flex-end;gap:.6rem}
+.lang{display:flex;background:var(--paper);border-radius:1.5rem;padding:.25rem;box-shadow:0 .22rem 0 var(--paper-edge)}
+.lang button{border:0;background:transparent;border-radius:1.25rem;min-height:3rem;padding:0 .9rem;font-weight:800;font-size:.95rem;cursor:pointer;color:var(--ink-soft)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.lang .s{display:none}
+.btn.round{width:3.5rem;height:3.5rem;border-radius:50%}
+.btn.round svg{width:1.7rem;height:1.7rem}
+@media (max-width:1120px){ .counter .lbl{display:none} }
+@media (max-width:760px),(max-height:560px){
+  .counter .unit{display:none}
+  .btn.sq span{display:none} .btn.sq{width:4.6rem;height:4.6rem} .btn.sq svg{width:2.4rem;height:2.4rem}
+  .btn.round,.logo{width:3.6rem;height:3.6rem}
+  .lang button{min-height:3.1rem}
+  .btn.go{height:4.6rem;min-width:9rem;padding:0 1.3rem;font-size:1.6rem}
+}
+@media (max-width:860px){ .lang .l{display:none} .lang .s{display:inline} }
+@media (max-width:620px){ .brand h1{display:none} }
+@media (max-aspect-ratio:4/5) and (max-width:900px){ .brand h1{display:none} }
+.nw{white-space:nowrap}
+@media (max-width:520px){ .pips{display:none} }
+
+/* Dock */
+.dock{padding:.4rem .9rem .9rem}
+.dock-game{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:.6rem}
+.grp{display:flex;gap:.7rem}
+.grp.right{justify-content:flex-end}
+.dock-map,.dock-lv{display:none;align-items:center;justify-content:space-between;gap:.6rem .8rem;flex-wrap:wrap}
+.dock-lv{justify-content:flex-end}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem .6rem;min-width:0}
+.chip{display:flex;align-items:center;gap:.45rem;background:var(--paper);border-radius:1.2rem;padding:.35rem .85rem .35rem .5rem;font-weight:800;font-size:.95rem;box-shadow:0 .2rem 0 var(--paper-edge);flex-wrap:wrap}
+.chip>svg{width:2.6rem;height:1.7rem;flex:none}
+.game[data-screen="map"] .dock-game,.game[data-screen="levels"] .dock-game{display:none}
+.game[data-screen="map"] .dock-map{display:flex}
+.game[data-screen="levels"] .dock-lv{display:flex}
+.game[data-screen="map"] .counter,.game[data-screen="levels"] .counter{visibility:hidden}
+
+/* Message slot (caption / hint / oops / even faster / out of light / win) */
+.slot{position:absolute;z-index:2;left:50%;top:.5rem;transform:translateX(-50%);width:min(94%,32rem);display:flex;justify-content:center;pointer-events:none}
+.slot>*{pointer-events:auto}
+.slot:empty{display:none}
+.ph{display:inline-block}
+.caption{display:flex;align-items:center;gap:.6rem;background:rgba(255,248,230,.96);border-radius:1.6rem;padding:.55rem 1.1rem .55rem .7rem;font-weight:800;font-size:1.1rem;line-height:1.35;box-shadow:0 .22rem 0 var(--paper-edge),0 .5rem 1rem rgba(8,8,30,.3)}
+.caption>svg{width:2rem;height:2rem;flex:none;color:var(--orange-d)}
+.caption.warn{background:#FFE6D9;box-shadow:0 .22rem 0 #F2B9A6,0 .5rem 1rem rgba(8,8,30,.3)}
+.caption.warn>svg{color:var(--coral)}
+.caption.dark{background:#E4E1FA;box-shadow:0 .22rem 0 var(--think-edge),0 .5rem 1rem rgba(8,8,30,.3)}
+.card{background:var(--paper);border-radius:1.6rem;padding:1rem 1.2rem 1.1rem;box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(8,8,30,.4);border:.2rem solid #fff;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both;text-align:center}
+.card h2{margin:0;font-size:1.9rem;font-weight:900;line-height:1.15}
+.card p{margin:.2rem 0 0;font-size:1.15rem;font-weight:700;line-height:1.4;color:var(--ink);text-wrap:balance}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+/* a friend: little head and a minute badge, used inline in every card and caption */
+.fc{display:inline-flex;align-items:center;vertical-align:middle;margin:-.15rem .1rem;background:#fff;border-radius:1.3rem;padding:.05rem .28rem .05rem .06rem;box-shadow:0 .12rem 0 var(--paper-edge);white-space:nowrap}
+.fc svg{width:2rem;height:2rem}
+.fc b{display:inline-grid;place-items:center;min-width:1.55rem;height:1.55rem;padding:0 .3rem;border-radius:.8rem;color:#fff;font-size:1rem;line-height:1;margin-left:-.12rem}
+/* crossings as a row of minute tags: → over to the house, ← back with the light */
+.trips{display:inline-flex;align-items:flex-end;gap:.28rem;flex-wrap:wrap}
+.trip{position:relative;display:inline-grid;place-items:center;min-width:2.2rem;height:2.1rem;padding:0 .4rem;margin-top:.85rem;border-radius:.75rem;background:#fff;border:.16rem solid var(--orange);font-weight:900;font-size:1.15rem;line-height:1;font-variant-numeric:tabular-nums}
+.trip i{position:absolute;top:-1.1rem;left:0;right:0;text-align:center;font-style:normal;font-size:.95rem;line-height:1;color:var(--orange-d)}
+.trip.b{border-color:var(--think)} .trip.b i{color:var(--think)}
+.trip.q{border-style:dashed;color:var(--think-d);background:rgba(255,255,255,.55)}
+.eq{font-style:normal;font-weight:900;font-size:1.2rem;color:var(--ink-soft);padding-bottom:.35rem;margin-left:.15rem}
+.tot{display:inline-grid;place-items:center;min-width:2.5rem;height:2.3rem;padding:0 .55rem;border-radius:1.15rem;font-weight:900;font-size:1.3rem;color:#fff;background:var(--ink-soft)}
+.tot.good{background:var(--green-d)}
+.trips.sm .trip{min-width:1.7rem;height:1.6rem;font-size:.9rem;margin-top:.7rem;border-radius:.55rem;padding:0 .25rem}
+.trips.sm .trip i{top:-.9rem;font-size:.75rem}
+.card.hintcard{display:flex;align-items:center;gap:.8rem;text-align:left;background:#FFF3C4;border-color:var(--yellow)}
+.card.hintcard>svg{width:2.6rem;height:2.6rem;flex:none;color:var(--yellow-d)}
+.card.hintcard p{margin:0}
+.pairs{display:flex;gap:.5rem;margin-top:.45rem;flex-wrap:wrap;align-items:center}
+.pair{display:inline-flex;align-items:center;gap:.1rem;border:.16rem dashed var(--yellow-d);background:rgba(255,255,255,.6);border-radius:1.4rem;padding:.2rem .35rem}
+.pair>svg{width:1.8rem;height:1.8rem;color:var(--yellow-d)}
+.card.oops{border:.2rem dashed var(--coral);padding:.8rem 1.2rem .9rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center;text-align:left}
+.card.oops .pic{grid-row:1 / span 2;display:flex;flex-direction:column;align-items:center;gap:.35rem}
+.card.oops .pair{border-color:var(--coral);background:rgba(236,90,67,.1)}
+.card.oops .pair.night{background:#3A3D78;border-color:#8D8BD0}
+.card.oops .lamp{display:inline-flex;align-items:center;gap:.25rem;font-weight:900;color:var(--ink-soft)}
+.card.oops .lamp svg{width:2rem;height:2rem}
+.away{position:relative;display:inline-flex}
+.away .fc{opacity:.55}
+.away::after{content:"";position:absolute;left:-.1rem;right:-.1rem;top:50%;height:.24rem;border-radius:.2rem;background:var(--coral);transform:rotate(-24deg)}
+.card.oops h2{color:var(--coral);align-self:end}
+.card.oops p{align-self:start}
+.card.oops .btn{grid-column:1 / -1;justify-self:center;margin-top:.55rem;height:3.3rem}
+/* the Moon talking: "Even faster?" and "out of light". Lavender, not coral: nothing broke. */
+.card.think{display:grid;grid-template-columns:auto 1fr;gap:.15rem .9rem;align-items:center;text-align:left;background:var(--think-l);border-color:var(--think-edge)}
+.card.think .who{grid-row:1 / span 2;width:4.8rem;height:4.8rem;border-radius:50%;background:#2B2F66;box-shadow:0 .2rem 0 var(--think-edge);padding:.25rem}
+.card.think h2{font-size:1.55rem;color:var(--think-d)}
+.card.think p{margin:0}
+.card.think .pic{grid-column:1 / -1;display:flex;flex-direction:column;gap:.1rem;margin-top:.35rem;background:rgba(255,255,255,.6);border-radius:1.1rem;padding:.1rem .7rem .55rem}
+.tr{display:flex;align-items:flex-end;gap:.35rem;flex-wrap:wrap}
+.tl{font-weight:800;font-size:.95rem;color:var(--ink-soft);min-width:5.2rem;padding-bottom:.45rem}
+.card.think .row{grid-column:1 / -1;margin-top:.6rem}
+.card.think .btn.pill{height:3.3rem}
+.stars{display:flex;justify-content:center;align-items:flex-end;gap:.2rem;margin-top:-2.4rem}
+.stars svg{width:3.2rem;height:3.2rem;color:var(--yellow);filter:drop-shadow(0 .2rem 0 var(--yellow-d));animation:starPop .6s cubic-bezier(.3,1.6,.5,1) both}
+.stars svg:nth-child(2){width:4.2rem;height:4.2rem;animation-delay:.15s}
+.stars svg:nth-child(3){animation-delay:.3s}
+.stars svg.off{color:#EFE3C4;filter:drop-shadow(0 .2rem 0 var(--paper-edge))}
+@keyframes starPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.score{display:inline-flex;align-items:center;gap:.55rem;margin:.45rem 0 .1rem;background:#fff;border-radius:1.4rem;padding:.25rem 1.1rem .25rem .6rem;font-weight:800;font-size:1.15rem}
+.score svg{width:2.2rem;height:2.2rem}
+.score b{font-size:2.5rem;line-height:1;color:var(--orange-d)}
+.wtrips{display:flex;justify-content:center;align-items:flex-end;gap:.35rem;margin-top:.1rem}
+.best{font-weight:800;color:var(--green);font-size:1.1rem;filter:brightness(.8);margin-top:.3rem}
+.best.more{color:var(--orange-d);filter:none}
+.row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
+
+/* Panels over the stage: the map and the level picker */
+.mapview,.levelview{position:absolute;inset:.2rem .8rem .3rem;z-index:2;display:none;flex-direction:column;background:var(--paper);border-radius:1.6rem;border:.2rem solid #fff;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(8,8,30,.4);overflow:hidden;
+  background-image:radial-gradient(rgba(43,40,80,.09) 1.5px,transparent 1.6px);background-size:22px 22px}
+.game[data-screen="map"] .mapview,.game[data-screen="levels"] .levelview{display:flex}
+.game[data-screen="map"] .slot,.game[data-screen="levels"] .slot{display:none}
+.maphead{display:flex;align-items:baseline;gap:.9rem;padding:.7rem 1.2rem .1rem;flex-wrap:wrap}
+.maphead h2{margin:0;font-size:1.6rem;font-weight:900}
+.maphead p{margin:0;flex:1 1 16rem;min-width:0;font-size:1rem;font-weight:700;color:var(--ink-soft);line-height:1.35}
+.mapscroll{flex:1;min-height:0;overflow:auto;display:flex}
+#map{flex:none;width:max(100%,var(--mapw,860px));height:max(100%,var(--maph,360px))}
+.lvgrid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.9rem;padding:.7rem 1.1rem 1.1rem;align-content:start}
+.lvcard{display:flex;flex-direction:column;align-items:flex-start;gap:.55rem;text-align:left;border:.2rem solid #fff;background:#fff;border-radius:1.4rem;padding:.8rem 1rem .9rem;cursor:pointer;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .5rem 1rem rgba(43,40,80,.12);font-weight:800;min-height:3rem}
+.lvcard.cur{border-color:var(--orange)}
+.lvcard:active{transform:translateY(.15rem)}
+.lvtop{display:flex;align-items:center;gap:.55rem;width:100%}
+.lvnum{display:inline-grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--night);color:var(--paper);font-size:1.25rem;flex:none}
+.lvname{font-size:1.15rem;font-weight:900}
+.lvbonus{margin-left:auto;background:var(--think);color:#fff;border-radius:1rem;padding:.15rem .6rem;font-size:.85rem}
+.lvfr{display:flex;flex-wrap:wrap;gap:.3rem}
+.lvfr .fc{margin:0;box-shadow:0 .12rem 0 #E9E2D0}
+.lvmeta{display:flex;align-items:center;gap:.4rem;color:var(--ink-soft);width:100%}
+.lvmeta svg{width:1.7rem;height:1.7rem}
+.lvmeta .lvstars{margin-left:auto;display:flex;gap:.1rem}
+.lvmeta .lvstars svg{width:1.6rem;height:1.6rem;color:var(--yellow);filter:drop-shadow(0 .12rem 0 var(--yellow-d))}
+.lvmeta .lvstars svg.off{color:#EFE3C4;filter:none}
+
+/* ───────── Layout modes ─────────
+   wide (default)  : tablet / laptop landscape. HUD row, stage row, dock row; the card floats top-centre over the night sky.
+   portrait        : a band for the card on top, the scene below it. The script narrows the scene (shorter bridge, banks
+                     closer in) so the friends stay big enough to tap.
+   short landscape : (phones on their side) HUD floats over the sky and the card moves to a side column. */
+@media (max-aspect-ratio:4/5){
+  .hud{grid-template-columns:auto 1fr auto}
+  .counter{justify-self:center}
+  .stagewrap{display:flex;flex-direction:column}
+  .scenebox{position:relative;inset:auto;flex:1;min-height:0}
+  .slot{position:relative;left:auto;top:auto;transform:none;width:auto;flex:none;order:-1;min-height:clamp(7.5rem,24%,17rem);margin:0 .8rem;align-items:flex-end;padding:.3rem 0}
+  .slot:empty{display:flex}
+  .slot>.card{max-width:32rem}
+  .slot:has(.card.win){padding-top:2.4rem}
+  .card.win .row{margin-top:.6rem;gap:.5rem}
+  .card.win .btn.pill{height:3.3rem;padding:0 1rem;font-size:1.05rem}
+}
+@media (max-height:560px) and (min-aspect-ratio:3/2){
+  .stagewrap{grid-row:1 / 3;grid-column:1;display:flex}
+  .hud{grid-row:1;grid-column:1}
+  .scenebox{position:relative;inset:auto;flex:1;min-width:0}
+  .slot{position:static;transform:none;flex:none;width:21rem;padding:5.2rem .8rem .2rem 0;align-items:center;overflow:auto}
+  .slot:empty{display:flex}
+  .caption{border-radius:1.3rem;font-size:1.05rem}
+  .card{padding:.7rem .8rem .8rem}
+  .card h2{font-size:1.6rem}
+  .card p{font-size:1.02rem}
+  .card.hintcard{flex-direction:column;text-align:center;gap:.3rem}
+  .card.hintcard .pairs{justify-content:center}
+  .card.oops{grid-template-columns:1fr;text-align:center;gap:.25rem}
+  .card.oops .pic{grid-row:auto;flex-direction:row;justify-content:center}
+  .card.think .who{width:3.6rem;height:3.6rem}
+  .tl{min-width:0;width:100%;padding:0}
+  .card.win .stars{margin-top:-1.9rem}
+  .card.win .stars svg{width:2.4rem;height:2.4rem}
+  .card.win .stars svg:nth-child(2){width:3.1rem;height:3.1rem}
+  .card.win p,.card.win .best{display:none}
+  .card.win .row .btn:not(.primary) span{display:none}
+  .card.win .row .btn:not(.primary){width:3.4rem;padding:0}
+  .score b{font-size:2rem}
+  .row{margin-top:.5rem;gap:.5rem}
+  .btn.pill{height:3.4rem;font-size:1.05rem;padding:0 1rem}
+  .mapview,.levelview{top:5rem}
+  .maphead{padding:.5rem 1rem 0}
+  .maphead p{display:none}
+  .dock{padding-top:.2rem;padding-bottom:.6rem}
+}
+@media (max-width:480px){
+  .mocktabs button span{display:none}
+  .mocktabs button[aria-selected="true"] span{display:inline}
+}
+
+/* ───────── Scene art & motion ───────── */
+#fx,#bg,#moonG,#glowG,#lanternG,#darkR{pointer-events:none}
+.actor{transition:transform .5s cubic-bezier(.3,1.25,.5,1),opacity .5s;outline:none}
+.actor.shade{opacity:.58}
+.actor.tap{cursor:pointer}
+.hit{fill:transparent;pointer-events:none}
+.actor.tap .hit,.bridgehit.on{pointer-events:all;cursor:pointer}
+.bridgehit{fill:transparent;pointer-events:none;outline:none}
+.ring{fill:rgba(255,255,255,.18);stroke:#fff;stroke-width:5;stroke-dasharray:11 9;stroke-linecap:round;opacity:0;transition:opacity .15s}
+.actor.sel .ring{opacity:1;stroke:var(--yellow);fill:rgba(255,210,74,.28);stroke-dasharray:none}
+.actor.tap:focus-visible .ring{opacity:1;stroke:#fff}
+@media (hover:hover){ .actor.tap:hover .ring{opacity:.8} }
+.actor.hintme .ring{opacity:1;stroke:var(--yellow);animation:ringPulse 1s ease-in-out infinite}
+.pointer{display:none}
+.actor.hintme .pointer{display:block}
+.pbounce{animation:pbounce .7s ease-in-out infinite alternate}
+.idle,.blink,.hopper,.mbob{transform-origin:0 0}
+.idle{animation:breathe 2.6s ease-in-out infinite alternate}
+.blink{animation:blink 4.6s infinite}
+.actor.walking .hopper{animation:step .34s ease-in-out infinite alternate}
+.actor.impatient .hopper{animation:fidget .55s ease-in-out infinite}
+.actor.jump .hopper{animation:jump .85s ease-in-out infinite}
+.actor.nope .hopper{animation:nope .4s ease-in-out}
+.flick{transform-box:fill-box;transform-origin:50% 100%;animation:flick .2s ease-in-out infinite alternate}
+.wisp{animation:wisp 2s ease-out infinite}
+.twinkle{animation:twinkle 2.8s ease-in-out infinite alternate}
+.ripple{animation:ripple 4.5s ease-in-out infinite alternate}
+.smoke{transform-box:fill-box;transform-origin:center;animation:smoke 4s ease-out infinite}
+.zz{animation:zz 2.6s ease-in-out infinite}
+.tdot{animation:tdot 1.4s ease-in-out infinite}
+.mbob{animation:mbob 5s ease-in-out infinite alternate}
+.conf{transform-box:fill-box;transform-origin:center;animation:fall linear infinite}
+#lpos,#gpos,#tagG{transition:transform .5s cubic-bezier(.3,1.25,.5,1)}
+#gcirc{transition:opacity .7s}
+#darkR{transition:opacity .9s}
+#moonG .mcloud{transition:transform 1.4s ease}
+#moonG.clear .mcloud{transform:translate(170px,14px)}
+#moonG .mshine{opacity:0;transition:opacity 1.4s}
+#moonG.clear .mshine{opacity:1}
+#tagG{opacity:0}
+#tagG.show{opacity:1}
+@keyframes breathe{from{transform:scale(1,1)}to{transform:scale(.988,1.025)}}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes step{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+@keyframes fidget{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px) scale(.97,1.04)}}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1.05,.94)}45%{transform:translateY(-30px) scale(.96,1.05)}}
+@keyframes nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px) rotate(-2deg)}75%{transform:translateX(9px) rotate(2deg)}}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(.84,1.14)}}
+@keyframes wisp{from{transform:translateY(0);opacity:.7}to{transform:translateY(-18px);opacity:0}}
+@keyframes twinkle{from{opacity:.3}to{opacity:1}}
+@keyframes ripple{from{transform:translateX(-10px);opacity:.25}to{transform:translateX(10px);opacity:.7}}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.6}100%{transform:translate(14px,-70px) scale(1.5);opacity:0}}
+@keyframes zz{0%{transform:translate(0,0);opacity:0}25%{opacity:1}100%{transform:translate(14px,-34px);opacity:0}}
+@keyframes tdot{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes mbob{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+@keyframes ringPulse{0%,100%{stroke-width:5}50%{stroke-width:9}}
+@keyframes pbounce{from{transform:translateY(-8px)}to{transform:translateY(6px)}}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(800px) rotate(600deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .conf{transform:translateY(var(--rest)) rotate(var(--rot))}
+}
+</style>
+</head>
+<body>
+
+<!-- Shared symbols: UI icons. The friends' heads, the Moon's faces and the logo are added to #genDefs by the script, from the same art functions as the scene. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 4 10.5l5 5"/><path d="M4.5 10.5H14a5 5 0 0 1 0 10h-3.5"/></g></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 12.4a7.6 7.6 0 1 1-2.5-6"/><path d="M18 2.6v4.6h-4.6"/></g></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 18.2h5.2M10.4 21.2h3.2"/><path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.5 1.1 1.2 1.1 2h5.2c0-.8.4-1.5 1.1-2A6.2 6.2 0 0 0 12 2.8Z"/></g></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.2a8 8 0 0 1 0 11.6"/></g></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="m15.8 9.4 5.2 5.2M21 9.4l-5.2 5.2"/></g></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></g></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></g></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/></g></symbol>
+    <symbol id="i-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V6.6a1.7 1.7 0 0 1 3.4 0V11l4.3 1c1.2.3 2 1.4 1.8 2.6l-.5 3.4a3 3 0 0 1-3 2.6h-3.2a3 3 0 0 1-2.4-1.2l-3.2-4.2c-.6-.8-.3-1.9.5-2.3.7-.4 1.5-.2 2 .4l.3.4"/><path d="M6.6 6.4A5.4 5.4 0 0 1 11.7 2a5.4 5.4 0 0 1 5.1 4.4" opacity=".55"/></g></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12.5" r="8.4"/><path d="M12 8v4.5l3 2M9.5 2.5h5"/></g></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></g></symbol>
+    <symbol id="i-lantern" viewBox="0 0 24 24"><path d="M8.6 4.2a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="#4A3A5A" stroke-width="1.9" stroke-linecap="round"/><path d="M5.8 8.2 12 4.6l6.2 3.6Z" fill="#4A3A5A" stroke="#4A3A5A" stroke-width="1.6" stroke-linejoin="round"/><rect x="6.8" y="8.2" width="10.4" height="10.6" rx="2" fill="#FFD24A" stroke="#4A3A5A" stroke-width="1.7"/><path d="M12 10.6c1.7 1.9 1.7 3.7 0 5-1.7-1.3-1.7-3.1 0-5Z" fill="#FF8F3F"/><rect x="5.4" y="18.6" width="13.2" height="2.7" rx="1.3" fill="#4A3A5A"/></symbol>
+  </defs>
+  <defs id="genDefs"></defs>
+</svg>
+
+<!-- ═════════ MOCK NAVIGATION — not part of the game UI ═════════ -->
+<nav class="mocknav" aria-label="Mock navigation">
+  <span class="mocktag"><span class="long" data-i18n="mockTag"></span><span class="short">MOCK</span></span>
+  <div class="mocktabs" role="tablist">
+    <button role="tab" data-go="start"><b>1</b><span data-i18n="navStart"></span></button>
+    <button role="tab" data-go="crossing"><b>2</b><span data-i18n="navCrossing"></span></button>
+    <button role="tab" data-go="oops"><b>3</b><span data-i18n="navOops"></span></button>
+    <button role="tab" data-go="faster"><b>4</b><span data-i18n="navFaster"></span></button>
+    <button role="tab" data-go="win"><b>5</b><span data-i18n="navWin"></span></button>
+    <button role="tab" data-go="map"><b>6</b><span data-i18n="navMap"></span></button>
+    <button role="tab" data-go="levels"><b>7</b><span data-i18n="navLevels"></span></button>
+  </div>
+</nav>
+<div class="mocknote" id="mockNote" role="status"></div>
+
+<!-- ═════════ THE GAME UI ═════════ -->
+<main class="game" id="game" data-screen="start">
+
+  <header class="hud">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#m-logo" width="48" height="48"/></svg></span>
+      <h1 data-i18n="title"></h1>
+    </div>
+    <div class="counter" id="counter" role="img">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lantern"/></svg>
+      <span class="lbl" data-i18n="lightLbl"></span>
+      <span class="pips" id="pips" aria-hidden="true"></span>
+      <b id="count" aria-hidden="true">17</b><span class="unit" data-i18n="minUnit" aria-hidden="true"></span>
+    </div>
+    <div class="tools">
+      <div class="lang" role="group" aria-label="语言 / Language">
+        <button type="button" data-lang="zh" lang="zh-CN"><span class="l">简体中文</span><span class="s">中文</span></button>
+        <button type="button" data-lang="en" lang="en"><span class="l">English</span><span class="s">EN</span></button>
+      </div>
+      <button type="button" class="btn round" id="muteBtn" aria-pressed="false"><svg aria-hidden="true"><use id="muteIcon" href="#i-sound"/></svg></button>
+    </div>
+  </header>
+
+  <section class="stagewrap">
+    <div class="scenebox">
+    <svg class="scene" id="scene" viewBox="0 0 1200 590" preserveAspectRatio="xMidYMax meet" role="img" aria-labelledby="sceneTitle">
+      <title id="sceneTitle"></title>
+      <g id="bg"></g>
+      <g id="moonG"></g>
+      <g id="glowG"><g id="gpos"><circle id="gcirc" r="250" fill="url(#gGlow)"/></g></g>
+      <g id="actorsG"></g>
+      <g id="lanternG"><g id="lpos"><g id="lart"></g></g></g>
+      <g id="frontG"></g>
+      <rect id="darkR" x="-1400" y="-2000" width="4000" height="4000" fill="#080A26" opacity="0"/>
+      <g id="fx"></g>
+    </svg>
+    </div>
+
+    <div class="mapview" id="mapview">
+      <div class="maphead"><h2 data-i18n="mapTitle"></h2><p id="mapSub"></p></div>
+      <div class="mapscroll"><svg id="map" viewBox="0 0 1280 520" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="mapTitleSvg"><title id="mapTitleSvg"></title><g id="mapG"></g></svg></div>
+    </div>
+
+    <div class="levelview" id="levelview">
+      <div class="maphead"><h2 data-i18n="levelsTitle"></h2><p data-i18n="levelsSub"></p></div>
+      <div class="lvgrid" id="lvgrid"></div>
+    </div>
+
+    <div class="slot" id="slot" aria-live="polite"></div>
+  </section>
+
+  <footer class="dock">
+    <div class="dock-game">
+      <div class="grp">
+        <button type="button" class="btn sq" id="undoBtn"><svg aria-hidden="true"><use href="#i-undo"/></svg><span data-i18n="undo"></span></button>
+        <button type="button" class="btn sq" id="restartBtn"><svg aria-hidden="true"><use href="#i-restart"/></svg><span data-i18n="restart"></span></button>
+      </div>
+      <button type="button" class="btn go dim" id="goBtn"><span data-i18n="go"></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      <div class="grp right">
+        <button type="button" class="btn sq hint" id="hintBtn"><svg aria-hidden="true"><use href="#i-bulb"/></svg><span data-i18n="hint"></span></button>
+      </div>
+    </div>
+    <div class="dock-map">
+      <div class="legend" id="legend"></div>
+      <button type="button" class="btn pill primary" id="mapBack"><svg aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="back"></span></button>
+    </div>
+    <div class="dock-lv">
+      <button type="button" class="btn pill primary" id="lvBack"><svg aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="backGame"></span></button>
+    </div>
+  </footer>
+</main>
+
+<noscript><p style="color:#fff;padding:1rem">This mock needs JavaScript to draw its scenes.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ───────── All strings in one place ───────── */
+/* '|' marks a preferred line break (keeps Chinese phrases whole). {a} {b} {x} {who} become a friend's little head and minute
+   badge in cards, and "Bunny (1)" in plain text. {mm} {ll} {oo} {ss} are already-worded amounts ("10 minutes", "10 分钟"). */
+var STR={
+  zh:{docTitle:'夜过独木桥 · 界面样稿',mockTag:'样稿导航 · 不属于游戏界面',
+    navStart:'开始',navCrossing:'过桥中',navOops:'哎呀',navFaster:'还能更快',navWin:'胜利',navMap:'地图',navLevels:'选关',
+    title:'夜过独木桥',lightLbl:'灯光',minUnit:'分钟',undo:'退一步',restart:'重来',hint:'提示',go:'出发！',soundOn:'声音：开',soundOff:'声音：关',
+    lightAria:'灯还能亮 {ll}',
+    sceneAlt:'夜里，小溪上架着一根窄窄的独木桥。{n} 个好朋友提着一盏灯，站在桥这边，他们的家在桥那边。灯只能亮 {L} 分钟。',
+    capStart:'点一个或两个朋友，|再按“出发”。|在灯灭之前，|把大家都送回家！',
+    capNext:'下一趟谁过桥？|点一个或两个。',
+    capBack:'灯在家那边。|谁把灯送回来？',
+    capOne:'{a} 一个人走，|要 {mm}。|可以再点一个，|也可以按“出发”。',
+    capOneBack:'{a} 把灯送回来，|要 {mm}。|按“出发”！',
+    capTwo:'两个一起走，|得跟着慢的那个：|要 {mm}。|按“出发”！',
+    capShort:'灯只剩 {ll} 了，|这一趟却要 {mm}。',
+    capWalkPair:'{a} 只能等着 {b}：|他们只有一盏灯。',
+    capWalkOne:'{a} 过桥：{mm}。',
+    capOut:'灯灭了！|慢慢走，|小心脚下……',
+    capPick:'先点一个或两个朋友。',
+    hint1Fast:'想一想：|谁把灯送回来最快？',hint1Off:'嗯……|这几趟用的分钟有点多。|有没有更快的走法？',
+    hint1Slow:'想一想：|是谁让大家走得慢？|要是他们不用|分开走呢？',
+    hint1Add:'想一想：|上一关，|最慢的两个一起走。|这一关还管用吗？|把分钟加起来看看。',
+    hintPair:'让 {a} 和 {b} |一起过桥。',hintOne:'让 {a} |一个人过桥。',
+    hintBack1:'让 {a} |把灯送回来。',hintBack2:'让 {a} 和 {b} |一起把灯送回来。',
+    hintGo:'就是这样！|按“出发”。',hintSwap:'{x} 先等一等。|点它一下，|让它退回去。',
+    hintUndo:'这一趟多花了时间。|退一步，|换个走法。',
+    oopsThreeT:'一次只能两个！',oopsThreeP:'独木桥很窄，|最多两个一起走，|还要共用一盏灯。',
+    oopsDarkT:'那边太黑啦！',oopsDarkP:'灯在另一边。|得先有人|把灯送回来。',oopsOk:'知道了',
+    fasterT:'还能更快吗？',fasterP:'大家都到家啦！|可是最后那 {oo}，|是摸黑走的。|我知道一个办法，|能省下 {ss}，|你能找到吗？',
+    fasterYou:'你的走法',fasterMe:'我的办法',fasterAgain:'再试一次',fasterKeep:'就这样吧',
+    darkT:'灯灭了',darkPAll:'大家只好挤在一起，|等天亮再过桥。|我们再试一次吧？',darkP:'{who} 只好挤在一起，|等天亮再过桥。|我们再试一次吧？',darkUndo:'退一步',darkAgain:'从头再来',
+    winTJust:'刚好赶上！',winTHome:'到家啦！',winP:'大家都平平安安到家了。',winUnit:'分钟',winBest:'这是最快的办法！',winMore:'最快只要 {b} 分钟，|再试一次？',
+    again:'再玩一次',seeMap:'看看地图',next:'下一关',
+    mapTitle:'谜题地图',
+    mapSubSame:'每张小图是一个时刻：|谁过了桥，|灯在哪一边。|两种走法都过了 {k} 趟桥，|你的要 {u} 分钟，|最快的只要 {b} 分钟。',
+    mapSubBest:'每张小图是一个时刻：|谁过了桥，|灯在哪一边。|你的走法就是最快的：|{b} 分钟。',
+    mapSubDiff:'每张小图是一个时刻：|谁过了桥，|灯在哪一边。|你过了 {k} 趟桥，用了 {u} 分钟；|最快的走法过 {k2} 趟，|只要 {b} 分钟。',
+    mapAlt:'这个谜题全部的 {N} 个时刻，用过桥的路线连起来。橙色是你的走法（{u} 分钟），绿色是最快的走法（{b} 分钟）。每张小图下面的数字，是走到那里最少要几分钟。',
+    legYou:'你的走法',legBest:'最快的走法',legBoth:'你的走法就是最快的',legNum:'走到这里|最少要几分钟',back:'返回',startLbl:'出发',homeLbl:'到家',
+    levelsTitle:'今晚谁要过桥？',levelsSub:'每一关，灯都只够最快的走法用。',
+    lvLight:'灯光 {L} 分钟',lvBonus:'挑战关',
+    lvThree:'三个好朋友',lvClassic:'四个好朋友',lvGap:'小熊背着野餐篮',lvTricky:'仔细算一算',lvFive:'五个好朋友',backGame:'回到游戏',
+    bunny:'小兔',fox:'小狐狸',bear:'小熊',snail:'蜗牛',sloth:'树懒',and:' 和 ',comma:'、',
+    friendLbl:'{name}，过桥要 {mm}',friendSel:'（选好了）',bridgeLbl:'过桥',
+    mockUnwired:'样稿：这个按钮在这一屏是静态的。',mockStatic:'样稿：这一屏是定格画面。第 1 屏可以真的玩。',
+    mockSound:'样稿：没有接入声音，只切换图标。',mockNothing:'样稿：现在没有可以撤销的操作。',
+    mockCrossing:'样稿：定格在 10 分钟这一趟走到第 6 分钟。第 1 屏会真的走完，1 分钟大约 0.4 秒。',
+    mockOops:'样稿：点灯不在的那一边的朋友，会出现另一张“那边太黑啦”的卡片。',
+    mockFaster:'样稿：如果灯灭的时候还有朋友没过桥，他们会挤在一起等天亮（另一张卡片）。在第 1 屏多绕几趟就能看到。',
+    mockMapSample:'样稿：这一关还没赢过，地图上画的是“最快的那个来回送大家”的走法（19 分钟）。',
+    mockMapBig:'样稿：五个朋友有 62 个时刻，地图比屏幕大，可以拖着看。',
+    mockLevel:'样稿：已经换到第 {n} 关。',mockHint:'样稿：先退回到走偏之前的那一步，再给提示。'},
+  en:{docTitle:'Lantern Bridge · UI mock',mockTag:'MOCK NAVIGATION · not part of the game UI',
+    navStart:'Start',navCrossing:'Crossing',navOops:'Oops',navFaster:'Even faster?',navWin:'Win',navMap:'Map',navLevels:'Levels',
+    title:'Lantern Bridge',lightLbl:'Light',minUnit:'min',undo:'Undo',restart:'Restart',hint:'Hint',go:'Go!',soundOn:'Sound: on',soundOff:'Sound: off',
+    lightAria:'Light left: {ll}',
+    sceneAlt:'Night. A narrow log bridge over a stream. {n} friends with one lantern stand on this side; their home is on the other side. The light lasts {L} minutes.',
+    capStart:'Tap one or two friends, then press Go. Get everyone home before the light runs out!',
+    capNext:'Who crosses next? Tap one or two.',
+    capBack:'The light is over by the house. Who will bring it back?',
+    capOne:'{a} goes alone: {mm}. Tap one more, or press Go.',
+    capOneBack:'{a} brings the light back: {mm}. Press Go!',
+    capTwo:'Together they walk at the slower one’s pace: {mm}. Press Go!',
+    capShort:'Only {ll} of light left, but this crossing takes {mm}.',
+    capWalkPair:'{a} has to wait for {b}: they share one light.',
+    capWalkOne:'{a} crosses: {mm}.',
+    capOut:'The light went out! Slow, careful steps…',
+    capPick:'Tap one or two friends first.',
+    hint1Fast:'Think: who is quickest at bringing the light back?',hint1Off:'Hmm… those trips used a lot of minutes. Is there a quicker way?',
+    hint1Slow:'Think: who is slowing everyone down? What if they didn’t have to walk separately?',
+    hint1Add:'Think: last time, the two slowest went together. Does that still save time here? Add up the minutes.',
+    hintPair:'Send {a} and {b} over together.',hintOne:'Send {a} over alone.',
+    hintBack1:'Bring the light back with {a}.',hintBack2:'Bring the light back with {a} and {b}.',
+    hintGo:'That’s it! Press Go.',hintSwap:'{x} can wait. Tap {x} to step back.',
+    hintUndo:'That crossing used more minutes than it needed. Undo it and try another way.',
+    oopsThreeT:'Only two at a time!',oopsThreeP:'The bridge is narrow: two friends at most, sharing one light.',
+    oopsDarkT:'Too dark over there!',oopsDarkP:'The light is on the other side. Someone has to bring it back first.',oopsOk:'OK',
+    fasterT:'Even faster?',fasterP:'Everyone made it home! But the last {oo} were in the dark. I know a way that saves {ss}. Can you find it?',
+    fasterYou:'Your way',fasterMe:'My way',fasterAgain:'Try again',fasterKeep:'Keep it',
+    darkT:'The light ran out',darkPAll:'Everyone will snuggle up and wait for morning. Shall we try again?',darkP:'{who} will snuggle up and wait for morning. Shall we try again?',darkUndo:'Undo',darkAgain:'Start again',
+    winTJust:'Just in time!',winTHome:'Home!',winP:'Everyone is home safe.',winUnit:'minutes',winBest:'That’s the quickest way!',winMore:'The quickest way takes {b} minutes. Try again?',
+    again:'Play again',seeMap:'See the map',next:'Next level',
+    mapTitle:'Puzzle map',
+    mapSubSame:'Each little picture is one moment: who has crossed, and which side the light is on. Both ways take {k} crossings, but yours takes {u} minutes and the quickest takes {b}.',
+    mapSubBest:'Each little picture is one moment: who has crossed, and which side the light is on. Your way is the quickest: {b} minutes.',
+    mapSubDiff:'Each little picture is one moment: who has crossed, and which side the light is on. Yours took {k} crossings and {u} minutes; the quickest takes {k2} crossings and {b} minutes.',
+    mapAlt:'All {N} moments of the puzzle, joined by crossings. The orange route is yours ({u} minutes), the green route is the quickest ({b} minutes). The number under each picture is the fewest minutes it takes to get there.',
+    legYou:'Your way',legBest:'Quickest',legBoth:'Your way is the quickest',legNum:'Fewest minutes to get here',back:'Back',startLbl:'Start',homeLbl:'Home',
+    levelsTitle:'Who’s crossing tonight?',levelsSub:'On every level, the light lasts just long enough for the quickest way.',
+    lvLight:'Light: {L} min',lvBonus:'Bonus',
+    lvThree:'Three friends',lvClassic:'Four friends',lvGap:'Bear carries the picnic',lvTricky:'Count carefully',lvFive:'Five friends',backGame:'Back to the game',
+    bunny:'Bunny',fox:'Fox',bear:'Bear',snail:'Snail',sloth:'Sloth',and:' and ',comma:', ',
+    friendLbl:'{name}, crosses in {mm}',friendSel:' (picked)',bridgeLbl:'Cross the bridge',
+    mockUnwired:'Mock: this button is static on this screen.',mockStatic:'Mock: this screen is a frozen moment. Screen 1 plays for real.',
+    mockSound:'Mock: no audio is wired up, the icon just toggles.',mockNothing:'Mock: nothing to undo right now.',
+    mockCrossing:'Mock: frozen 6 minutes into a 10-minute crossing. On screen 1 the walk plays for real, about 0.4 s a minute.',
+    mockOops:'Mock: tapping a friend on the side without the light gives the other oops card, “Too dark over there!”.',
+    mockFaster:'Mock: if the light runs out while friends are still waiting, they snuggle up until morning instead (another card). Waste a few trips on screen 1 to see it.',
+    mockMapSample:'Mock: this level hasn’t been won yet, so the map shows the “fastest one walks everyone over” route (19 minutes).',
+    mockMapBig:'Mock: five friends make 62 moments, so this map is bigger than the screen: drag it to look around.',
+    mockLevel:'Mock: switched to level {n}.',mockHint:'Mock: it first steps back to before the plan went off track, then hints.'}
+};
+
+var $=function(s){return document.querySelector(s);};
+var state={screen:'start',lang:'zh',muted:false,hint:0,lv:1,far:0,light:0,hist:[],sel:[],busy:false,walk:null,ticks:0,
+  oops:null,end:null,notice:null,win:null,tok:0,frozen:false,stars:{0:3}};
+function raw(k){var v=STR[state.lang][k];return v!=null?v:k;}
+function fillT(s,o,html){return s.replace(/\{(\w+)\}([:：,，.。!！?？]*)/g,function(_,k,p){var v=o?o[k]:null;if(v==null) return p;if(typeof v==='object') return html?(p?'<span class="nw">'+v.h+p+'</span>':v.h):v.t+p;return v+p;});}
+function t(k,o){return fillT(raw(k),o,false).replace(/\|/g,'');}
+function phs(v){return v.indexOf('|')<0?v:v.split('|').map(function(x){return '<span class="ph">'+x+'</span>';}).join('');}
+function ph(k,o){return phs(fillT(raw(k),o,true));}
+function mins(n){return state.lang==='zh'?n+' 分钟':(n===1?'1 minute':n+' minutes');}
+var q=function(v){return Math.round(v*10)/10;};
+var ink='#2B2850';
+
+/* ───────── Levels (the rules are data) ─────────
+   times: each friend's crossing minutes, fastest first. light: how long the lantern lasts, which on every level is exactly the
+   quickest plan (checked by the search below). The animals give the order (quick bunny → slow snail); the badge gives the minutes,
+   which belong to the level. */
+var LV=[
+  {id:'three',  times:[1,2,5],        light:8, ch:['bunny','fox','bear'],                 hint1:'hint1Fast',name:'lvThree'},
+  {id:'classic',times:[1,2,5,10],     light:17,ch:['bunny','fox','bear','snail'],         hint1:'hint1Slow',name:'lvClassic'},
+  {id:'gap',    times:[1,2,7,10],     light:17,ch:['bunny','fox','bear','snail'],         hint1:'hint1Slow',name:'lvGap'},
+  {id:'tricky', times:[1,4,5,6],      light:17,ch:['bunny','fox','bear','snail'],         hint1:'hint1Add', name:'lvTricky'},
+  {id:'five',   times:[1,2,5,10,12],  light:25,ch:['bunny','fox','bear','snail','sloth'], hint1:'hint1Slow',name:'lvFive',bonus:true}
+];
+function L(){return LV[state.lv];}
+var MS=380;   /* milliseconds per minute of walking */
+var RM=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ───────── The solver: uniform-cost search over positions (the source of truth for hints, the light and the map) ─────────
+   A position is who is on the far side (a bit mask) and which side the light is on (0 near, 1 far). A crossing moves one or
+   two friends from the light's side to the other, and costs the slower one's minutes. g = fewest minutes from the start,
+   h = fewest minutes to everyone home (a crossing can be walked back for the same minutes, so the search from home gives it). */
+function solver(lv){
+  if(lv._s) return lv._s;
+  var T=lv.times,n=T.length,ALL=(1<<n)-1;
+  function key(f,l){return f*2+l;}
+  function moves(f,l){
+    var side=l?f:(ALL&~f),ids=[],out=[],a,b;
+    for(var i=0;i<n;i++) if(side>>i&1) ids.push(i);
+    for(a=0;a<ids.length;a++){out.push({g:[ids[a]],c:T[ids[a]]});
+      for(b=a+1;b<ids.length;b++) out.push({g:[ids[a],ids[b]],c:Math.max(T[ids[a]],T[ids[b]])});}
+    out.forEach(function(m){var mk=maskOf(m.g);m.f=l?f&~mk:f|mk;m.l=1-l;m.k=key(m.f,m.l);});
+    return out;
+  }
+  function ucs(f0,l0){
+    var dist={},done={},pq=[[0,f0,l0]];dist[key(f0,l0)]=0;
+    while(pq.length){
+      pq.sort(function(x,y){return x[0]-y[0];});
+      var it=pq.shift(),k=key(it[1],it[2]);if(done[k]) continue;done[k]=1;   /* always grow the cheapest plan so far */
+      moves(it[1],it[2]).forEach(function(m){var d=it[0]+m.c;if(dist[m.k]==null||d<dist[m.k]){dist[m.k]=d;pq.push([d,m.f,m.l]);}});
+    }
+    return dist;
+  }
+  var g=ucs(0,0),h=ucs(ALL,1);
+  lv._s={n:n,ALL:ALL,key:key,moves:moves,g:g,h:h,best:g[key(ALL,1)],home:key(ALL,1)};
+  return lv._s;
+}
+/* a quickest route from the start, as a list of groups; it follows `like` (the child's route) for as long as that stays quickest */
+function bestRoute(lv,like){
+  var S=solver(lv),f=0,l=0,spent=0,out=[];
+  while(S.key(f,l)!==S.home){
+    var k=S.key(f,l),opt=S.moves(f,l).filter(function(m){return spent+m.c+S.h[m.k]===S.best;}),pick=null;
+    if(like&&like[out.length]){var lk=maskOf(like[out.length]);opt.forEach(function(m){if(maskOf(m.g)===lk) pick=m;});}
+    if(!pick) opt.forEach(function(m){if(!pick||m.c<pick.c||(m.c===pick.c&&m.g.length>pick.g.length)) pick=m;});
+    if(!pick) break;
+    out.push(pick.g);spent+=pick.c;f=pick.f;l=pick.l;
+  }
+  return out;
+}
+function maskOf(g){var m=0;g.forEach(function(i){m|=1<<i;});return m;}
+function costOf(g){var T=L().times,c=0;g.forEach(function(i){c=Math.max(c,T[i]);});return c;}
+function sumHist(h){return h.reduce(function(a,x){return a+x.c;},0);}
+function used(){return sumHist(state.hist);}
+function shownUsed(){return used()+(state.walk?state.ticks:0);}
+function sideOf(i){return (state.far>>i)&1;}
+function ALL(){return (1<<L().times.length)-1;}
+function pc(m){var c=0;while(m){c+=m&1;m>>=1;}return c;}
+/* the slower one walks in front; the quicker one, behind, carries the light */
+function orderSel(sel){var T=L().times;return sel.slice().sort(function(a,b){return T[b]-T[a];});}
+function applyHist(groups){
+  state.far=0;state.light=0;state.hist=[];
+  groups.forEach(function(g){state.far^=maskOf(g);state.light=1-state.light;state.hist.push({g:g.slice(),c:costOf(g)});});
+}
+function endState(){
+  var u=used(),lim=L().light;
+  if(state.far===ALL()) return u<=lim?'win':'faster';
+  if(u>=lim) return 'dark';
+  return null;
+}
+
+/* ───────── Art ───────── */
+function dotEye(x,y,s){s=s||1;return '<g transform="translate('+x+','+y+') scale('+s+')"><g class="blink"><ellipse rx="4.4" ry="5.5" fill="'+ink+'"/><circle cx="1.5" cy="-1.9" r="1.6" fill="#fff"/></g></g>';}
+function bigEye(x,y,r,px,py,pr){return '<g transform="translate('+x+','+y+')"><g class="blink"><ellipse rx="'+r+'" ry="'+q(r*1.14)+'" fill="#fff"/><circle cx="'+px+'" cy="'+py+'" r="'+pr+'" fill="'+ink+'"/><circle cx="'+q(px+pr*.35)+'" cy="'+q(py-pr*.4)+'" r="'+q(pr*.34)+'" fill="#fff"/></g></g>';}
+function arcEye(x,y,w,c){return '<path d="M'+(x-w)+' '+(y+2)+'Q'+x+' '+(y-w-1)+' '+(x+w)+' '+(y+2)+'" fill="none" stroke="'+(c||ink)+'" stroke-width="3.6" stroke-linecap="round"/>';}
+function shutEye(x,y,w,c){return '<path d="M'+(x-w)+' '+(y-1)+'Q'+x+' '+(y+w)+' '+(x+w)+' '+(y-1)+'" fill="none" stroke="'+(c||ink)+'" stroke-width="3.4" stroke-linecap="round"/>';}
+function eyes(m,xl,xr,y){
+  if(m==='happy') return arcEye(xl,y,6)+arcEye(xr,y,6);
+  if(m==='sleepy') return shutEye(xl,y,5.5)+shutEye(xr,y,5.5);
+  if(m==='worried') return bigEye(xl,y,7,1.5,.5,3.2)+bigEye(xr,y,7,1.5,.5,3.2);
+  return dotEye(xl,y)+dotEye(xr,y);
+}
+function mouth(m,x,y,s){
+  if(m==='happy') return '<path d="M'+q(x-8*s)+' '+(y-1)+'Q'+x+' '+q(y+13*s)+' '+q(x+8*s)+' '+(y-1)+'Z" fill="#8C2F2F" stroke="#8C2F2F" stroke-width="2" stroke-linejoin="round"/>';
+  if(m==='sleepy') return '<ellipse cx="'+x+'" cy="'+(y+2)+'" rx="'+q(3.2*s)+'" ry="'+q(4.2*s)+'" fill="#8C2F2F"/>';
+  if(m==='worried') return '<path d="M'+q(x-7*s)+' '+(y+2)+'q'+q(2.4*s)+' -3 '+q(4.7*s)+' 0t'+q(4.7*s)+' 0 '+q(4.7*s)+' 0" fill="none" stroke="'+ink+'" stroke-width="2.8" stroke-linecap="round"/>';
+  return '<path d="M'+q(x-6*s)+' '+y+'Q'+x+' '+q(y+6*s)+' '+q(x+6*s)+' '+y+'" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
+}
+function SH(rx){return '<ellipse cx="0" cy="2" rx="'+rx+'" ry="9" fill="#0B0D2A" opacity=".35"/>';}
+function cheeks(a,b,y){return '<circle cx="'+a+'" cy="'+y+'" r="6" fill="#F58A8A" opacity=".45"/><circle cx="'+b+'" cy="'+y+'" r="6" fill="#F58A8A" opacity=".45"/>';}
+
+/* The friends. Origin = between the feet, facing right (toward the far side). Each is drawn so its speed reads at a glance:
+   the bunny's scarf flies, the fox is light on its feet, the bear is heavy, the snail carries its house, the sloth hangs about. */
+function bunny(m){
+  var B='#FFF4E8',S='#EADBC8',P='#F7A8C4';
+  return SH(38)+
+   '<ellipse cx="-12" cy="-6" rx="15" ry="8" fill="'+S+'"/><ellipse cx="18" cy="-6" rx="15" ry="8" fill="'+S+'"/>'+
+   '<circle cx="-30" cy="-32" r="12" fill="#fff"/>'+
+   '<ellipse cx="2" cy="-42" rx="31" ry="37" fill="'+B+'"/><ellipse cx="9" cy="-36" rx="19" ry="24" fill="#fff"/>'+
+   '<ellipse cx="28" cy="-46" rx="8" ry="14" fill="'+S+'" transform="rotate(-25 28 -46)"/>'+
+   '<g transform="rotate(-10 -6 -124)"><ellipse cx="-6" cy="-152" rx="12" ry="34" fill="'+B+'"/><ellipse cx="-6" cy="-150" rx="6" ry="25" fill="'+P+'"/></g>'+
+   '<g transform="rotate(12 18 -124)"><ellipse cx="18" cy="-154" rx="12" ry="34" fill="'+B+'"/><ellipse cx="18" cy="-152" rx="6" ry="25" fill="'+P+'"/></g>'+
+   '<circle cx="6" cy="-100" r="33" fill="'+B+'"/><ellipse cx="14" cy="-87" rx="15" ry="11" fill="#fff"/>'+
+   cheeks(-13,32,-90)+eyes(m,-4,20,-106)+
+   '<path d="M10-96h8l-4 4.5Z" fill="#F27D98" stroke="#F27D98" stroke-width="2.4" stroke-linejoin="round"/>'+mouth(m,14,-86,.9)+
+   '<path d="M-20-58C-36-58-50-66-64-60-56-49-38-47-20-51Z" fill="#D64A35"/>'+
+   '<path d="M-24-66Q6-53 34-68L33-56Q6-42-24-54Z" fill="#EC5A43"/>';
+}
+function fox(m){
+  var O='#F08A3C',W='#FFF4E8',K='#6B4030';
+  return SH(42)+
+   '<path d="M-18-28C-58-22-82-56-66-96-58-76-42-62-12-58Z" fill="'+O+'"/>'+
+   '<path d="M-66-96C-74-84-72-72-62-68-58-80-58-88-66-96Z" fill="'+W+'"/>'+
+   '<rect x="-20" y="-26" width="12" height="26" rx="6" fill="'+K+'"/><rect x="8" y="-26" width="12" height="26" rx="6" fill="'+K+'"/>'+
+   '<ellipse cx="0" cy="-46" rx="29" ry="31" fill="'+O+'"/><ellipse cx="8" cy="-44" rx="17" ry="22" fill="'+W+'"/>'+
+   '<path d="M-20-114-24-150-2-126Z" fill="'+O+'" stroke="'+O+'" stroke-width="7" stroke-linejoin="round"/><path d="M-20-128-22-144-11-131Z" fill="'+K+'"/>'+
+   '<path d="M16-126 26-158 36-120Z" fill="'+O+'" stroke="'+O+'" stroke-width="7" stroke-linejoin="round"/><path d="M22-132 26-150 31-128Z" fill="'+K+'"/>'+
+   '<path d="M-26-98C-26-122-6-132 8-132S40-124 42-102C46-92 54-86 58-82 48-72 22-70 6-72-12-72-26-82-26-98Z" fill="'+O+'"/>'+
+   '<path d="M12-92C22-82 42-78 58-82 48-70 22-68 6-74Z" fill="'+W+'"/>'+
+   '<circle cx="57" cy="-83" r="4.6" fill="'+ink+'"/>'+
+   '<circle cx="-12" cy="-88" r="5.5" fill="#F58A8A" opacity=".4"/>'+eyes(m,0,24,-104)+mouth(m,38,-76,.65);
+}
+function bear(m,basket){
+  var B='#A9744C',D='#8A5A36',Lt='#DDAE80',M='#EBC79D',s=SH(50);
+  if(basket) s+='<g transform="translate(-40,-92) rotate(-14)"><path d="M-24 0h48l-7 36h-34Z" fill="#D9A55B"/><path d="M-18 0C-18-26 18-26 18 0" fill="none" stroke="#B98343" stroke-width="5"/><circle cx="-9" cy="-3" r="7" fill="#EC5A43"/><circle cx="7" cy="-4" r="6" fill="#3DB37A"/><path d="M-24 0h48" stroke="#B98343" stroke-width="5" stroke-linecap="round"/><path d="M-20 13h40M-18 25h36" stroke="#B98343" stroke-width="3"/></g>';
+  return s+'<ellipse cx="-20" cy="-10" rx="17" ry="13" fill="'+D+'"/><ellipse cx="22" cy="-10" rx="17" ry="13" fill="'+D+'"/>'+
+   '<ellipse cx="0" cy="-54" rx="43" ry="45" fill="'+B+'"/><ellipse cx="5" cy="-48" rx="28" ry="30" fill="'+Lt+'"/>'+
+   '<ellipse cx="-38" cy="-58" rx="12" ry="21" fill="'+D+'" transform="rotate(18 -38 -58)"/><ellipse cx="42" cy="-60" rx="12" ry="21" fill="'+D+'" transform="rotate(-18 42 -60)"/>'+
+   '<circle cx="-22" cy="-142" r="14" fill="'+B+'"/><circle cx="-22" cy="-142" r="7" fill="'+Lt+'"/><circle cx="32" cy="-142" r="14" fill="'+B+'"/><circle cx="32" cy="-142" r="7" fill="'+Lt+'"/>'+
+   '<circle cx="5" cy="-112" r="36" fill="'+B+'"/><ellipse cx="14" cy="-99" rx="18" ry="13" fill="'+M+'"/>'+
+   '<ellipse cx="16" cy="-106" rx="7" ry="5" fill="'+ink+'"/>'+cheeks(-16,38,-100)+eyes(m,-6,26,-118)+mouth(m,15,-95,.8);
+}
+function snail(m){
+  var Bd='#CFE6A0',Bd2='#B2CF7A',e;
+  if(m==='happy') e=arcEye(52,-114,6)+arcEye(80,-112,6);
+  else if(m==='sleepy') e=shutEye(52,-116,5)+shutEye(80,-114,5);
+  else if(m==='worried') e=bigEye(52,-116,6.5,0,.5,3)+bigEye(80,-114,6.5,0,.5,3);
+  else e=dotEye(52,-116,.85)+dotEye(80,-114,.85);
+  return SH(66)+
+   '<path d="M-124-1H-68" stroke="#BFE3F2" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 11" opacity=".55"/>'+
+   '<path d="M-68 0C-68-12-52-16-22-16H34C40-36 40-62 50-76 58-88 80-88 84-70 88-50 80-20 76 0Z" fill="'+Bd+'"/>'+
+   '<path d="M-60-5H70" stroke="'+Bd2+'" stroke-width="4" stroke-linecap="round"/>'+
+   '<path d="M58-82 52-112M72-82 80-110" stroke="'+Bd+'" stroke-width="7" stroke-linecap="round"/>'+
+   '<circle cx="52" cy="-116" r="10" fill="'+Bd+'"/><circle cx="80" cy="-114" r="10" fill="'+Bd+'"/>'+e+
+   '<circle cx="85" cy="-60" r="5" fill="#F58A8A" opacity=".5"/>'+mouth(m,72,-56,.7)+
+   '<circle cx="-6" cy="-58" r="46" fill="#9C7BD8"/>'+
+   '<path d="M-6-104A46 46 0 0 1 40-58" fill="none" stroke="#BBA3F0" stroke-width="6" stroke-linecap="round" opacity=".85"/>'+
+   '<circle cx="-6" cy="-58" r="32" fill="none" stroke="#7C5DC0" stroke-width="4" opacity=".55"/>';
+}
+function sloth(m){
+  var F='#A89B88',D='#8C7C68',Lt='#EEE2CC',P='#5E5148',e;
+  if(m==='happy') e=arcEye(-5,-110,5.5,Lt)+arcEye(21,-110,5.5,Lt);
+  else if(m==='sleepy') e=shutEye(-5,-113,5,Lt)+shutEye(21,-113,5,Lt);
+  else if(m==='worried') e=bigEye(-5,-112,5.5,0,.5,2.6)+bigEye(21,-112,5.5,0,.5,2.6);
+  else e='<circle cx="-4" cy="-112" r="3.8" fill="#fff"/><circle cx="-3.2" cy="-111.6" r="2.3" fill="'+ink+'"/><circle cx="22" cy="-112" r="3.8" fill="#fff"/><circle cx="22.8" cy="-111.6" r="2.3" fill="'+ink+'"/>';
+  return SH(46)+
+   '<ellipse cx="-16" cy="-8" rx="14" ry="10" fill="'+D+'"/><ellipse cx="18" cy="-8" rx="14" ry="10" fill="'+D+'"/>'+
+   '<ellipse cx="0" cy="-56" rx="37" ry="47" fill="'+F+'"/><ellipse cx="5" cy="-50" rx="23" ry="31" fill="#C9BBA4"/>'+
+   '<path d="M-28-86C-50-70-52-42-44-24" fill="none" stroke="'+D+'" stroke-width="15" stroke-linecap="round"/>'+
+   '<path d="M30-86C52-70 54-42 46-24" fill="none" stroke="'+D+'" stroke-width="15" stroke-linecap="round"/>'+
+   '<path d="M-49-21l-3 8M-44-19l-1 9M-39-21l2 8M42-21l-2 8M47-19l1 9M52-21l3 8" stroke="'+Lt+'" stroke-width="3" stroke-linecap="round"/>'+
+   '<circle cx="4" cy="-114" r="34" fill="'+F+'"/>'+
+   '<path d="M-14-146q4-8 10-4M2-149q4-8 9-2M16-146q5-6 9 0" fill="none" stroke="'+D+'" stroke-width="3.5" stroke-linecap="round"/>'+
+   '<ellipse cx="8" cy="-109" rx="28" ry="23" fill="'+Lt+'"/>'+
+   '<ellipse cx="-5" cy="-112" rx="10.5" ry="7" fill="'+P+'" transform="rotate(-18 -5 -112)"/><ellipse cx="21" cy="-112" rx="10.5" ry="7" fill="'+P+'" transform="rotate(18 21 -112)"/>'+
+   e+'<ellipse cx="8" cy="-101" rx="6" ry="4.5" fill="#4A3E36"/>'+mouth(m,8,-93,.7);
+}
+var ART={bunny:bunny,fox:fox,bear:bear,snail:snail,sloth:sloth};
+/* c: badge colour. tall: head height. badge: [x,y,r] on the body. hold: where the lantern's handle hangs. hit: tap box [x,width]. hb: viewBox of the little head. */
+var CH={
+  bunny:{c:'#D9547A',tall:186,badge:[9,-38,18],hold:[48,-78],hit:[-58,122],hb:'-34 -148 84 84'},
+  fox:  {c:'#D2621B',tall:158,badge:[8,-42,18],hold:[48,-72],hit:[-70,134],hb:'-30 -150 90 90'},
+  bear: {c:'#8A5A36',tall:160,badge:[5,-46,21],hold:[52,-90],hit:[-62,124],hb:'-42 -160 92 92'},
+  snail:{c:'#6E52BE',tall:130,badge:[-6,-58,21],hold:[-6,-166],hit:[-72,166],hb:'-2 -132 100 100'},
+  sloth:{c:'#557369',tall:152,badge:[5,-48,20],hold:[48,-80],hit:[-62,124],hb:'-36 -154 84 84'}
+};
+function badge(id,m,x,y,r){
+  var fs=m>9?r*.95:r*1.15;
+  return '<g transform="translate('+x+','+y+')"><circle r="'+r+'" fill="#FFF8E6" stroke="'+CH[id].c+'" stroke-width="'+q(r*.24)+'"/><text y="'+q(fs*.36)+'" text-anchor="middle" font-size="'+q(fs)+'" fill="'+ink+'">'+m+'</text></g>';
+}
+
+/* The Moon: the host. Behind a cloud tonight, too thin a light for the bridge, but it sees every way across from up there. */
+function moonArt(m){
+  var s='<circle r="46" fill="#FFF1B8"/>'+
+    '<circle cx="-20" cy="-16" r="7" fill="#F2DC8A"/><circle cx="20" cy="-24" r="4.5" fill="#F2DC8A"/><circle cx="-28" cy="18" r="4" fill="#F2DC8A"/><circle cx="27" cy="24" r="5" fill="#F2DC8A"/>'+
+    '<circle cx="-25" cy="9" r="7" fill="#F7A8A8" opacity=".55"/><circle cx="25" cy="9" r="7" fill="#F7A8A8" opacity=".55"/>';
+  if(m==='happy') s+=arcEye(-14,-2,7)+arcEye(14,-2,7)+'<path d="M-11 10Q0 27 11 10Z" fill="#8C2F2F" stroke="#8C2F2F" stroke-width="2" stroke-linejoin="round"/>';
+  else if(m==='think') s+=bigEye(-14,-1,7.5,-2.5,2.5,3.6)+bigEye(14,-1,7.5,-2.5,2.5,3.6)+'<path d="M6-15Q14-21 22-14" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/><path d="M-7 16Q1 20 8 14" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
+  else if(m==='worried') s+=bigEye(-14,-1,7.5,0,1.5,3.6)+bigEye(14,-1,7.5,0,1.5,3.6)+'<path d="M-8 17q2.7-3 5.3 0t5.3 0 5.3 0" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
+  else s+='<path d="M-21-1Q-14 5-7-1M7-1Q14 5 21-1" fill="none" stroke="'+ink+'" stroke-width="3.4" stroke-linecap="round"/><path d="M-7 13Q0 19 7 13" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>';
+  s+='<path d="M-44-12C-46-50-14-66 16-58 34-52 52-34 62-4 52-16 40-24 30-26 14-34-18-34-44-12Z" fill="#4474D9"/>'+
+     '<path d="M-46-10C-24-28 14-32 36-22" fill="none" stroke="#FFF8E6" stroke-width="9" stroke-linecap="round"/>'+
+     '<circle cx="62" cy="-2" r="9" fill="#FFD24A"/>'+
+     '<path transform="translate(-2,-46) scale(.45)" fill="#FFD24A" d="M0-12l3.5 7.3 8 1.1-5.8 5.6 1.4 8L0 6.2-7.1 10l1.4-8-5.8-5.6 8-1.1z"/>';
+  return s;
+}
+function nightCloud(){return '<g fill="#454A8E"><ellipse cx="4" cy="40" rx="78" ry="22"/><circle cx="-30" cy="28" r="24"/><circle cx="8" cy="22" r="30"/><circle cx="44" cy="32" r="20"/></g>'+
+  '<path d="M-52 20C-44 4-22 2-12 12-4-4 26-6 36 14" fill="none" stroke="#6367AE" stroke-width="5" stroke-linecap="round"/>';}
+
+/* The lantern. Origin = the top of its handle. frac: how much candle is left. */
+var LANT_H=58;
+function lanternArt(frac,out){
+  var ch=q(5+21*frac),top=48-ch,s='';
+  s+='<path d="M-8 9C-8-2 8-2 8 9" fill="none" stroke="#4A3A5A" stroke-width="3.5" stroke-linecap="round"/>';
+  s+='<rect x="-16" y="17" width="32" height="32" rx="4" fill="'+(out?'#3C3A68':'#FFE7A3')+'"/>';
+  if(!out) s+='<ellipse cx="0" cy="'+q(top-4)+'" rx="12" ry="14" fill="#FFF6D2" opacity=".8"/>';
+  s+='<rect x="-5" y="'+top+'" width="10" height="'+ch+'" rx="2" fill="#FFF8E6"/>';
+  if(out) s+='<path class="wisp" d="M0 '+q(top-3)+'q-4-5 0-9t0-9" fill="none" stroke="#C9C6E8" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
+  else s+='<g transform="translate(0,'+q(top-1)+')"><path class="flick" d="M0-12C4-6 5-2 0 1-5-2-4-6 0-12Z" fill="#FF9B2E"/><path d="M0-7C2-4 2-2 0 0-2-2-2-4 0-7Z" fill="#FFF3B0"/></g>';
+  s+='<rect x="-18" y="15" width="4.5" height="35" rx="2" fill="#4A3A5A"/><rect x="13.5" y="15" width="4.5" height="35" rx="2" fill="#4A3A5A"/>';
+  s+='<path d="M-21 18 0 6 21 18Z" fill="#4A3A5A" stroke="#4A3A5A" stroke-width="3" stroke-linejoin="round"/>';
+  s+='<rect x="-21" y="48" width="42" height="9" rx="3.5" fill="#6B4A3A"/>';
+  return s;
+}
+
+/* ───────── Scene layout ─────────
+   Everything is drawn in a 1200-wide space mirrored about x=600: the near bank on the left, the bridge, the far bank and home on
+   the right. bx0/bx1 are the bridge ends and by is where feet stand on the log. Scenery bleeds far past the edges so any window
+   shape is filled. Portrait uses a shorter bridge and closer banks so the friends stay big enough to tap. */
+var POS={
+  wide:{vb:'0 0 1200 590',bx0:345,bx1:855,by:430,house:[1088,402,1],moon:[1000,112],
+    slots:{3:[[110,452],[255,446],[180,570]],4:[[130,438],[268,434],[66,578],[222,582]],5:[[60,436],[180,432],[100,580],[228,584],[300,428]]}},
+  portrait:{vb:'150 -20 900 800',bx0:455,bx1:745,by:470,house:[972,442,.82],moon:[600,96],
+    slots:{3:[[250,492],[388,488],[315,614]],4:[[285,478],[402,474],[222,622],[360,626]],5:[[232,478],[376,474],[212,620],[346,626],[282,744]]}},
+  short:{vb:'0 40 1200 560',bx0:345,bx1:855,by:430,house:[1088,402,1],moon:[1000,130],
+    slots:{3:[[110,452],[255,446],[180,570]],4:[[130,438],[268,434],[66,578],[222,582]],5:[[60,436],[180,432],[100,580],[228,584],[300,428]]}}
+};
+var mqP=window.matchMedia('(max-aspect-ratio:4/5)'),mqS=window.matchMedia('(max-height:560px) and (min-aspect-ratio:3/2)');
+function mode(){return mqP.matches?'portrait':(mqS.matches?'short':'wide');}
+function PS(){return POS[mode()];}
+function slotPos(i,side){var p=PS().slots[L().times.length][i];return side?[1200-p[0],p[1]]:[p[0],p[1]];}
+/* waiting at the bridge head (k=0 the one in front, k=1 behind), and where a walk ends on the other side */
+function waitPos(side,k){var G=PS();return side?[G.bx1-42+k*84,G.by+k*2]:[G.bx0+42-k*84,G.by+k*2];}
+function arrivePos(side,k){var G=PS();return side?[G.bx1+42-k*84,G.by+k*2]:[G.bx0-42+k*84,G.by+k*2];}
+function stonePos(side){var G=PS();return [side?G.bx1+4:G.bx0-4,G.by+52];}
+function holdPos(i,p,face){var h=CH[L().ch[i]].hold;return [p[0]+h[0]*face,p[1]+h[1]];}
+
+function stars(G){
+  var seed=7,s='',i;function r(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  for(i=0;i<110;i++){var x=Math.round(-1400+r()*4000),y=Math.round(-900+r()*(G.by-170+900)),rr=(.9+r()*2.1).toFixed(1),d=(-r()*3).toFixed(1);
+    s+='<circle class="twinkle" cx="'+x+'" cy="'+y+'" r="'+rr+'" fill="'+(i%5?'#FFFFFF':'#FFE9A8')+'" style="animation-delay:'+d+'s"/>';}
+  [[170,58],[430,140],[760,36],[1150,210],[60,240],[640,190]].forEach(function(p,k){s+='<path class="twinkle" style="animation-delay:-'+k+'s" transform="translate('+p[0]+','+p[1]+')" d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z" fill="#FFF3C4"/>';});
+  return s;
+}
+function pine(x,y,sc,c){return '<path transform="translate('+x+','+y+') scale('+sc+')" d="M0-120-26-62h13L-34-18h21L-40 0h80L13-18h21L13-62h13Z" fill="'+c+'"/>';}
+function house(x,y,sc){
+  return '<g transform="translate('+x+','+y+') scale('+sc+')">'+
+    '<circle cx="0" cy="-70" r="160" fill="url(#gWin)" opacity=".5"/>'+
+    '<rect x="34" y="-178" width="20" height="48" rx="4" fill="#7A4E44"/>'+
+    '<g fill="#C9C6E8"><circle class="smoke" cx="44" cy="-188" r="9"/><circle class="smoke" style="animation-delay:-1.3s" cx="44" cy="-188" r="11"/><circle class="smoke" style="animation-delay:-2.6s" cx="44" cy="-188" r="8"/></g>'+
+    '<path d="M-76 0V-92C-76-146 76-146 76-92V0Z" fill="#A86B52"/>'+
+    '<path d="M-92-88C-96-180 96-180 92-88C64-104-64-104-92-88Z" fill="#6E4F86"/>'+
+    '<path d="M-88-96C-60-112 60-112 88-96M-70-136C-40-152 40-152 70-136" fill="none" stroke="#866AA0" stroke-width="7" stroke-linecap="round"/>'+
+    '<circle cx="-46" cy="-62" r="17" fill="#FFD98A"/><circle cx="46" cy="-62" r="17" fill="#FFD98A"/>'+
+    '<path d="M-46-79V-45M-63-62H-29M46-79V-45M29-62H63" stroke="#A86B52" stroke-width="4"/>'+
+    '<path d="M-20 0V-50A20 20 0 0 1 20-50V0Z" fill="#5A3A2E"/><path d="M6 0V-60A20 20 0 0 1 20-50V0Z" fill="#FFD98A" opacity=".85"/>'+
+    '<circle cx="-10" cy="-26" r="3" fill="#FFD24A"/><path d="M-32 4h64" stroke="#EC5A43" stroke-width="6" stroke-linecap="round"/>'+
+  '</g>';
+}
+function stone(p){return '<g transform="translate('+p[0]+','+p[1]+')"><ellipse cy="8" rx="36" ry="8" fill="#0B0D2A" opacity=".3"/><path d="M-33 6C-33-6-18-10 0-10S33-6 33 6C24 12-24 12-33 6Z" fill="#8790B4"/><path d="M-24-4C-14-8 10-9 22-5" stroke="#AAB2D0" stroke-width="3" fill="none" stroke-linecap="round"/></g>';}
+function tuft(x,y,c){return '<path transform="translate('+x+','+y+')" d="M-9 0q1-10-3-15M0 0v-18M9 0q-1-10 3-15" fill="none" stroke="'+(c||'#4F8E74')+'" stroke-width="3.4" stroke-linecap="round"/>';}
+function renderBg(){
+  var G=PS(),b0=G.bx0,b1=G.bx1,by=G.by,top=by-28,s='',x;
+  function mir(d){return d;}
+  s+='<defs>'+
+    '<linearGradient id="gSky" gradientUnits="userSpaceOnUse" x1="0" y1="-700" x2="0" y2="'+top+'"><stop offset="0" stop-color="#11133A"/><stop offset=".62" stop-color="#232760"/><stop offset="1" stop-color="#3C3D80"/></linearGradient>'+
+    '<linearGradient id="gBank" gradientUnits="userSpaceOnUse" x1="0" y1="'+top+'" x2="0" y2="'+(by+250)+'"><stop offset="0" stop-color="#3F7563"/><stop offset="1" stop-color="#2A5249"/></linearGradient>'+
+    '<linearGradient id="gGorge" gradientUnits="userSpaceOnUse" x1="0" y1="'+top+'" x2="0" y2="'+(by+260)+'"><stop offset="0" stop-color="#262A5E"/><stop offset="1" stop-color="#171A3E"/></linearGradient>'+
+    '<radialGradient id="gGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity=".62"/><stop offset=".42" stop-color="#FFC56A" stop-opacity=".24"/><stop offset="1" stop-color="#FFC56A" stop-opacity="0"/></radialGradient>'+
+    '<radialGradient id="gWin"><stop offset="0" stop-color="#FFD98A" stop-opacity=".7"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>'+
+    '<radialGradient id="gMoon"><stop offset="0" stop-color="#FFF6CF" stop-opacity=".45"/><stop offset="1" stop-color="#FFF6CF" stop-opacity="0"/></radialGradient>'+
+    '<radialGradient id="gMapGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>'+
+  '</defs>';
+  s+='<rect x="-1400" y="-2000" width="4000" height="'+(2000+top+40)+'" fill="url(#gSky)"/>'+stars(G);
+  /* far hills, with a few village windows */
+  s+='<path d="M-1400 '+(top+30)+'V'+(top-70)+'C-1100 '+(top-130)+' -800 '+(top-120)+' -560 '+(top-80)+'C-380 '+(top-140)+' -120 '+(top-150)+' 120 '+(top-90)+'C300 '+(top-130)+' 480 '+(top-130)+' 640 '+(top-85)+'C820 '+(top-140)+' 1040 '+(top-140)+' 1240 '+(top-90)+'C1500 '+(top-140)+' 1900 '+(top-130)+' 2600 '+(top-80)+'V'+(top+30)+'Z" fill="#2A2F68"/>';
+  s+='<path d="M-1400 '+(top+30)+'V'+(top-30)+'C-1000 '+(top-70)+' -600 '+(top-60)+' -300 '+(top-34)+'C-100 '+(top-64)+' 200 '+(top-70)+' 420 '+(top-36)+'C640 '+(top-66)+' 900 '+(top-70)+' 1120 '+(top-36)+'C1400 '+(top-70)+' 1900 '+(top-60)+' 2600 '+(top-30)+'V'+(top+30)+'Z" fill="#232860"/>';
+  s+='<g fill="#FFD98A" opacity=".8">'+[[-260,-64],[-232,-60],[170,-80],[520,-96],[548,-92],[760,-58],[1350,-70],[1380,-66]].map(function(p){return '<rect x="'+p[0]+'" y="'+(top+p[1])+'" width="7" height="6" rx="1.5"/>';}).join('')+'</g>';
+  /* the gorge and the stream far below */
+  s+='<rect x="'+(b0-60)+'" y="'+(top-4)+'" width="'+(b1-b0+120)+'" height="900" fill="url(#gGorge)"/>';
+  s+='<path d="M'+b0+' '+(by+150)+'Q600 '+(by+128)+' '+b1+' '+(by+150)+'V'+(by+700)+'H'+b0+'Z" fill="#244F92"/>';
+  s+='<g fill="none" stroke="#7FA7E0" stroke-width="4" stroke-linecap="round">';
+  [[560,by+170,1],[650,by+190,1.2],[600,by+215,1.4],[520,by+236,1.5],[690,by+248,1.5]].forEach(function(r,k){s+='<g transform="translate('+r[0]+','+r[1]+') scale('+r[2]+')"><path class="ripple" style="animation-delay:-'+(k*.9)+'s" d="M-27 0q9-7 18 0t18 0 18 0"/></g>';});
+  s+='</g>';
+  /* the banks: flat on top, a cliff dropping into the gorge at each bridge head */
+  var near='M-1400 '+top+'H'+(b0-34)+'Q'+(b0+6)+' '+(top+2)+' '+(b0+12)+' '+(by+8)+'C'+(b0+24)+' '+(by+90)+' '+(b0+44)+' '+(by+160)+' '+(b0+74)+' '+(by+900)+'H-1400Z';
+  var far='M2600 '+top+'H'+(b1+34)+'Q'+(b1-6)+' '+(top+2)+' '+(b1-12)+' '+(by+8)+'C'+(b1-24)+' '+(by+90)+' '+(b1-44)+' '+(by+160)+' '+(b1-74)+' '+(by+900)+'H2600Z';
+  s+='<path d="'+near+'" fill="url(#gBank)"/><path d="'+far+'" fill="url(#gBank)"/>';
+  s+='<path d="M'+(b0+12)+' '+(by+8)+'C'+(b0+24)+' '+(by+90)+' '+(b0+44)+' '+(by+160)+' '+(b0+74)+' '+(by+900)+'" fill="none" stroke="#24433E" stroke-width="16"/>';
+  s+='<path d="M'+(b1-12)+' '+(by+8)+'C'+(b1-24)+' '+(by+90)+' '+(b1-44)+' '+(by+160)+' '+(b1-74)+' '+(by+900)+'" fill="none" stroke="#24433E" stroke-width="16"/>';
+  s+='<path d="M-1400 '+top+'H'+(b0-34)+'M'+(b1+34)+' '+top+'H2600" stroke="#5C9A7E" stroke-width="6" stroke-linecap="round"/>';
+  /* trees behind the banks */
+  [[-420,1.2],[-300,.9],[-150,1.1],[-30,.8],[60,1],[150,.75]].forEach(function(p){s+=pine(p[0],top+4,p[1],'#1C3A46');});
+  [[1300,1.1],[1420,.9],[1560,1.2],[1240,.7]].forEach(function(p){s+=pine(p[0],top+4,p[1],'#1C3A46');});
+  [[-240,.7],[30,.6],[300,.55],[880,.5],[1350,.75]].forEach(function(p){s+=pine(p[0],top+4,p[1],'#24485A');});
+  /* home */
+  s+=house(G.house[0],G.house[1],G.house[2]);
+  /* the bridge: posts and a handrail behind, then the log */
+  s+='<g stroke-linecap="round">'+
+    '<path d="M'+(b0-6)+' '+(by-76)+'Q600 '+(by-34)+' '+(b1+6)+' '+(by-76)+'" fill="none" stroke="#D9B77E" stroke-width="5"/>'+
+    '<path d="M'+(b0-6)+' '+(by-48)+'Q600 '+(by-14)+' '+(b1+6)+' '+(by-48)+'" fill="none" stroke="#C9A46A" stroke-width="4"/>'+
+    '<rect x="'+(b0-12)+'" y="'+(by-86)+'" width="12" height="96" rx="5" fill="#7A5236"/><rect x="'+(b1)+'" y="'+(by-86)+'" width="12" height="96" rx="5" fill="#7A5236"/>'+
+  '</g>';
+  var L0=b0-16,L1=b1+16;
+  s+='<rect x="'+L0+'" y="'+(by-1)+'" width="'+(L1-L0)+'" height="24" rx="12" fill="#9C6440"/>';
+  s+='<path d="M'+(L0+10)+' '+(by+4)+'H'+(L1-10)+'" stroke="#C48A5A" stroke-width="4" stroke-linecap="round"/>';
+  s+='<g stroke="#7E4E30" stroke-width="3" stroke-linecap="round">';
+  for(x=L0+40;x<L1-30;x+=46) s+='<path d="M'+x+' '+(by+12)+'h'+(14+(x%3)*6)+'"/>';
+  s+='</g>';
+  s+='<ellipse cx="'+L0+'" cy="'+(by+11)+'" rx="7" ry="12" fill="#E3B57A"/><ellipse cx="'+L1+'" cy="'+(by+11)+'" rx="7" ry="12" fill="#E3B57A"/>';
+  s+='<ellipse cx="'+L0+'" cy="'+(by+11)+'" rx="3" ry="6" fill="none" stroke="#B98343" stroke-width="1.6"/><ellipse cx="'+L1+'" cy="'+(by+11)+'" rx="3" ry="6" fill="none" stroke="#B98343" stroke-width="1.6"/>';
+  /* the stones the lantern rests on, and some grass */
+  s+=stone(stonePos(0))+stone(stonePos(1));
+  [[30,by+40],[300,by+120],[-120,by+90],[150,by+150],[1170,by+40],[900,by+120],[1320,by+90],[1050,by+150],[420,by+170],[780,by+170]].forEach(function(p){s+=tuft(p[0],p[1]);});
+  $('#bg').innerHTML=s;
+  /* in front of the actors: the hit area that lets a child tap the bridge instead of Go */
+  $('#frontG').innerHTML='<rect class="bridgehit" id="bridgeHit" x="'+(b0+92)+'" y="'+(by-60)+'" width="'+(b1-b0-184)+'" height="96" rx="20"/>';
+}
+
+/* ───────── Actors: one persistent group per friend, so moves animate ───────── */
+function actorHTML(i){
+  var id=L().ch[i],c=CH[id];
+  return '<g class="actor" data-i="'+i+'" style="transform:translate(0px,0px)">'+
+    '<rect class="hit" x="'+c.hit[0]+'" y="'+(-c.tall-8)+'" width="'+c.hit[1]+'" height="'+(c.tall+26)+'" rx="30"/>'+
+    '<ellipse class="ring" cx="0" cy="0" rx="56" ry="14"/>'+
+    '<g class="hopper"><g class="flip"><g class="idle"></g></g><g class="bdg"></g></g>'+
+    '<g class="bub" transform="translate(0,'+(-c.tall-18)+')"></g>'+
+    '<g class="pointer" transform="translate(0,'+(-c.tall-26)+')"><g class="pbounce"><path d="M-12-32h24v18h13L0 14-25-14h13Z" fill="#FFD24A" stroke="'+ink+'" stroke-width="5" stroke-linejoin="round"/></g></g>'+
+  '</g>';
+}
+function buildActors(){var s='';for(var i=0;i<L().times.length;i++) s+=actorHTML(i);$('#actorsG').innerHTML=s;}
+function actorEl(i){return $('#actorsG').querySelector('.actor[data-i="'+i+'"]');}
+function setMood(i,m){var el=actorEl(i);if(el._mood===m) return;el._mood=m;var lv=L(),id=lv.ch[i];el.querySelector('.idle').innerHTML=ART[id](m,lv.id==='gap'&&id==='bear');}
+function setFace(i,f){
+  var el=actorEl(i);if(el._face===f) return;el._face=f;var id=L().ch[i],c=CH[id];
+  el.querySelector('.flip').setAttribute('transform','scale('+f+',1)');
+  el.querySelector('.bdg').innerHTML=badge(id,L().times[i],c.badge[0]*f,c.badge[1],c.badge[2]);
+  el.querySelector('.hit').setAttribute('x',f>0?c.hit[0]:-c.hit[0]-c.hit[1]);
+}
+function setBub(i,k){
+  var el=actorEl(i);if(el._bub===k) return;el._bub=k;var b=el.querySelector('.bub');
+  if(k==='dots') b.innerHTML='<g transform="translate(34,-6)"><circle r="17" fill="#FFF8E6"/><circle cx="-15" cy="15" r="5" fill="#FFF8E6"/><g fill="'+ink+'"><circle class="tdot" cx="-7" r="3"/><circle class="tdot" style="animation-delay:.2s" r="3"/><circle class="tdot" style="animation-delay:.4s" cx="7" r="3"/></g></g>';
+  else if(k==='z') b.innerHTML='<g fill="#E4E1FA" font-size="24"><text class="zz" x="20" y="0">z</text><text class="zz" style="animation-delay:-1.3s" x="30" y="-12" font-size="18">z</text></g>';
+  else b.innerHTML='';
+}
+function placeAt(el,x,y,tr){el._x=x;el._y=y;el.style.transition=tr==null?'':tr;el.style.transform='translate('+q(x)+'px,'+q(y)+'px)';}
+function friendLabel(i){var id=L().ch[i];return t('friendLbl',{name:t(id),mm:mins(L().times[i])});}
+
+/* where everyone stands when nobody is walking */
+function targets(){
+  var n=L().times.length,sel=orderSel(state.sel),out=[];
+  for(var i=0;i<n;i++){var k=sel.indexOf(i),side=sideOf(i),p,f;
+    if(k>=0){p=waitPos(state.light,k);f=state.light?-1:1;}
+    else{p=slotPos(i,side);f=side?-1:1;}
+    out.push({x:p[0],y:p[1],f:f});}
+  /* the frozen crossing (screen 2): walkers part way across */
+  if(state.frozen&&state.walk){var w=state.walk,fr=state.ticks/w.c;
+    w.g.forEach(function(i,k){var a=waitPos(w.dir,k),b=arrivePos(1-w.dir,k);out[i]={x:a[0]+(b[0]-a[0])*fr,y:a[1],f:w.dir?-1:1};});}
+  return out;
+}
+function zOrder(tg){
+  var g=$('#actorsG'),order=tg.map(function(p,i){return i;}).sort(function(a,b){return tg[a].y-tg[b].y||tg[a].x-tg[b].x;});
+  var cur=[].map.call(g.children,function(e){return +e.getAttribute('data-i');});
+  if(cur.join()===order.join()) return;
+  var act=document.activeElement;
+  order.forEach(function(i){g.appendChild(actorEl(i));});
+  g.getBoundingClientRect();
+  if(act&&act.classList&&act.classList.contains('actor')){try{act.focus({preventScroll:true});}catch(e){}}
+}
+function layout(instant){
+  if(state.busy&&!state.frozen) return;
+  var tg=targets();zOrder(tg);
+  tg.forEach(function(p,i){setFace(i,p.f);placeAt(actorEl(i),p.x,p.y,instant?'none':'');});
+  if(instant){$('#actorsG').getBoundingClientRect();tg.forEach(function(p,i){actorEl(i).style.transition='';});}
+  decorate();
+}
+function moodOf(i){
+  if(state.screen==='win'||state.end==='win'||state.end==='faster') return 'happy';
+  if(state.end==='dark'&&!sideOf(i)) return 'sleepy';
+  if(state.oops&&state.oops.i===i) return 'worried';
+  if(state.walk&&state.walk.g.indexOf(i)>=0) return 'idle';
+  if(state.sel.indexOf(i)>=0) return 'happy';
+  return 'idle';
+}
+function decorate(){
+  var n=L().times.length,live=isPlay()&&!state.busy&&!state.end;
+  for(var i=0;i<n;i++){
+    var el=actorEl(i),sel=state.sel.indexOf(i)>=0,walking=!!(state.walk&&state.walk.g.indexOf(i)>=0);
+    setMood(i,moodOf(i));
+    el.classList.toggle('sel',sel&&!state.busy);
+    el.classList.toggle('shade',!walking&&!state.end&&state.screen!=='win'&&(state.busy||sideOf(i)!==state.light));
+    el.classList.toggle('tap',live);
+    el.classList.toggle('jump',state.screen==='win'||state.end==='win');
+    el.classList.toggle('walking',walking);
+    el.classList.toggle('impatient',walking&&state.walk.g.length===2&&state.walk.g[1]===i);
+    setBub(i,state.end==='dark'&&!sideOf(i)?'z':(walking&&state.walk.g.length===2&&state.walk.g[1]===i?'dots':''));
+    if(live){el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',friendLabel(i)+(sel?t('friendSel'):''));}
+    else{el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');}
+  }
+  var bh=$('#bridgeHit'),on=live&&state.sel.length>0;
+  if(bh){bh.classList.toggle('on',on);if(on){bh.setAttribute('tabindex','0');bh.setAttribute('role','button');bh.setAttribute('aria-label',t('bridgeLbl'));}else{bh.removeAttribute('tabindex');bh.removeAttribute('role');bh.removeAttribute('aria-label');}}
+}
+function nopeActor(i){var el=actorEl(i);if(!el) return;el.classList.remove('nope');el.getBoundingClientRect();el.classList.add('nope');setTimeout(function(){el.classList.remove('nope');},450);}
+
+/* ───────── The light: lantern, glow, the HUD pips, the dark ───────── */
+function lightLeft(){return L().light-shownUsed();}
+function moveLantern(p,dur,ease){
+  var lp=$('#lpos'),gp=$('#gpos'),tr=dur==null?'':(dur===0?'none':'transform '+dur+'ms '+(ease||'linear'));
+  lp.style.transition=tr;gp.style.transition=tr;
+  lp.style.transform='translate('+q(p[0])+'px,'+q(p[1])+'px)';gp.style.transform='translate('+q(p[0])+'px,'+q(p[1]+34)+'px)';
+  if(dur===0){lp.getBoundingClientRect();lp.style.transition='';gp.style.transition='';}
+}
+function drawLantern(){
+  var lim=L().light,left=lightLeft(),out=left<=0,frac=Math.max(0,left)/lim;
+  $('#lart').innerHTML=lanternArt(frac,out);
+  var gc=$('#gcirc');gc.style.opacity=out?0:q(.45+.55*frac);gc.setAttribute('r',Math.round(170+90*frac));
+}
+function placeLantern(instant){
+  if(state.busy&&!state.frozen) return;
+  var p;
+  if(state.frozen&&state.walk){var w=state.walk,c=w.g[w.g.length-1],tg=targets()[c];p=holdPos(c,[tg.x,tg.y],tg.f);}
+  else{var s=stonePos(state.light);p=[s[0],s[1]-10-LANT_H];}
+  moveLantern(p,instant?0:null);drawLantern();
+}
+function renderPips(){
+  var lim=L().light,u=shownUsed(),prev=0,s='';
+  if(state.walk) prev=state.walk.c-state.ticks;
+  else if(state.sel.length&&isPlay()&&!state.end) prev=costOf(state.sel);
+  var total=Math.max(lim,u+prev);
+  for(var k=0;k<total;k++){
+    var c=k<u?(k<lim?'':'gone'):(k<lim?'on':'over');
+    if(k>=u&&k<u+prev) c+=' use';
+    s+='<i class="'+c+'"></i>';
+    if(k%5===4&&k<total-1) s+='<em></em>';
+  }
+  var p=$('#pips');p.innerHTML=s;p.classList.toggle('many',total>18);
+  $('#count').textContent=Math.max(0,lim-u);
+  $('#counter').classList.toggle('out',u>=lim);
+  $('#counter').setAttribute('aria-label',t('lightAria',{ll:mins(Math.max(0,lim-u))}));
+}
+function darkness(){
+  var v=0,u=shownUsed(),lim=L().light;
+  if(state.screen==='win'||state.end==='win') v=0;
+  else if(state.end==='dark') v=.5;
+  else if(state.end==='faster') v=.3;
+  else if(u>=lim) v=.45;
+  $('#darkR').style.opacity=v;
+}
+function renderMoon(){
+  var m='idle',clear=false,G=PS(),g=$('#moonG');
+  if(state.screen==='win'||state.end==='win'){m='happy';clear=true;}
+  else if(state.end==='faster'||(state.hint&&isPlay())) m='think';
+  else if(state.end==='dark'||state.oops) m='worried';
+  var k=m+mode();
+  if(g._k!==k){g._k=k;g.innerHTML='<g transform="translate('+G.moon[0]+','+G.moon[1]+')"><circle class="mshine" r="190" fill="url(#gMoon)"/><circle r="64" fill="#FFF1B8" opacity=".14"/><g class="mbob">'+moonArt(m)+'</g><g class="mcloud">'+nightCloud()+'</g></g>';}
+  g.classList.toggle('clear',clear);
+}
+/* the minutes tag over whoever is about to cross (or crossing) */
+function tagInner(c){
+  var u=t('minUnit'),w=state.lang==='zh'?122:108;
+  return '<rect x="'+(-w/2)+'" y="-24" width="'+w+'" height="48" rx="24" fill="#FFF8E6" stroke="#E3CF9F" stroke-width="3"/>'+
+    '<g color="#D9651C"><use href="#i-clock" x="'+(-w/2+8)+'" y="-14" width="28" height="28"/></g>'+
+    '<text x="'+(-w/2+58)+'" y="11" text-anchor="middle" font-size="30" fill="'+ink+'">'+c+'</text>'+
+    '<text x="'+(w/2-12)+'" y="9" text-anchor="end" font-size="14" fill="#5E5A82">'+u+'</text>';
+}
+function renderTag(){
+  var tg=$('#tagG');if(!tg) return;
+  if(state.busy&&!state.frozen) return;
+  var G=PS(),show=false,x=0,c=0;
+  if(state.frozen&&state.walk){show=true;c=state.walk.c;x=(state.light?G.bx1:G.bx0)+(state.light?-1:1)*(G.bx1-G.bx0)*state.ticks/state.walk.c;}
+  else if(isPlay()&&!state.end&&state.sel.length){show=true;c=costOf(state.sel);x=state.light?G.bx1:G.bx0;}
+  tg.classList.toggle('show',show);
+  if(show){tg.querySelector('g').innerHTML=tagInner(c);tg.style.transform='translate('+q(x)+'px,'+(G.by-222)+'px)';}
+}
+function renderFx(){
+  var s='<g id="tagG"><g></g></g>';
+  if(state.screen==='win') s+=confetti();
+  $('#fx').innerHTML=s;
+}
+function confetti(){
+  var seed=11,cols=['#FFD24A','#FF8F3F','#F7A8C4','#A8E6CF','#FFF3B0','#BBA3F0','#FFFDF5'],s='';
+  function r(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  for(var i=0;i<46;i++){
+    var x=Math.round(-260+r()*1720),rest=Math.round(60+r()*560),dur=(3.6+r()*3.4).toFixed(2),del=(-r()*7).toFixed(2),rot=Math.round(r()*360),c=cols[i%cols.length];
+    var shape=i%3===0?'<circle class="conf" r="7" cx="0" cy="0" fill="'+c+'"':'<rect class="conf" x="-6" y="-10" width="12" height="20" rx="3" fill="'+c+'"';
+    s+='<g transform="translate('+x+',-40)">'+shape+' style="--rest:'+rest+'px;--rot:'+rot+'deg;animation-duration:'+dur+'s;animation-delay:'+del+'s"/></g>';
+  }
+  return s;
+}
+
+/* ───────── Playing (screens 1, 3 and 4, and any level picked on screen 7): the real rules ───────── */
+function isPlay(){var sc=SCENES[state.screen];return !!(sc&&sc.play);}
+function refresh(instant){layout(instant);placeLantern(instant);renderPips();renderMoon();darkness();renderTag();renderSlot();updateGo();applyHint();}
+function staticNote(){note(state.screen==='crossing'?'mockStatic':'mockUnwired');}
+function tapFriend(i){
+  if(!isPlay()){staticNote();return;}
+  if(state.busy) return;
+  if(state.end){nopeActor(i);return;}
+  state.notice=null;state.oops=null;
+  if(sideOf(i)!==state.light){state.oops={k:'dark',i:i};nopeActor(i);refresh();return;}
+  var k=state.sel.indexOf(i);
+  if(k>=0) state.sel.splice(k,1);
+  else if(state.sel.length>=2){state.oops={k:'three',i:i};nopeActor(i);refresh();return;}
+  else state.sel.push(i);
+  refresh();
+}
+function nopeGo(){var b=$('#goBtn');b.classList.remove('nope');b.getBoundingClientRect();b.classList.add('nope');}
+function go(){
+  if(!isPlay()){staticNote();return;}
+  if(state.busy) return;
+  if(state.end){nopeGo();return;}
+  state.oops=null;
+  if(!state.sel.length){nopeGo();state.notice='pick';state.hint=0;refresh();return;}
+  var g=orderSel(state.sel),c=costOf(g),dir=state.light,tok=++state.tok,rm=RM.matches,dur=rm?0:c*MS,face=dir?-1:1,carrier=g[g.length-1];
+  state.busy=true;state.walk={g:g,c:c,dir:dir};state.ticks=0;state.hint=0;state.notice=null;
+  decorate();renderPips();renderSlot();updateGo();applyHint();renderMoon();
+  /* the quicker one picks up the lantern, then they set off together at the slower one's pace */
+  var start=g.map(function(i,k){return waitPos(dir,k);});
+  moveLantern(holdPos(carrier,start[g.length-1],face),rm?0:200,'ease-out');
+  var tg=$('#tagG');
+  setTimeout(function(){
+    if(tok!==state.tok) return;
+    g.forEach(function(i,k){var p=arrivePos(1-dir,k);placeAt(actorEl(i),p[0],p[1],dur?'transform '+dur+'ms linear':'none');});
+    var end=arrivePos(1-dir,g.length-1);
+    moveLantern(holdPos(carrier,end,face),dur);
+    if(tg){var G=PS();tg.style.transition=dur?'transform '+dur+'ms linear':'none';tg.style.transform='translate('+(dir?G.bx0:G.bx1)+'px,'+(G.by-222)+'px)';}
+    for(var k=1;k<=c;k++)(function(k){setTimeout(function(){if(tok!==state.tok) return;state.ticks=k;tick();},rm?0:k*MS);})(k);
+    setTimeout(function(){if(tok===state.tok) arrive();},dur+90);
+  },rm?0:220);
+}
+/* a minute passes on the bridge: one pip goes out, the candle gets shorter, and maybe the light goes out */
+function tick(){
+  renderPips();drawLantern();
+  var w=state.walk;
+  if(lightLeft()<=0&&state.ticks<w.c){darkness();renderSlot();}
+  else if(lightLeft()===0) renderSlot();
+}
+function arrive(){
+  var w=state.walk;
+  state.far^=maskOf(w.g);state.light=1-state.light;state.hist.push({g:w.g.slice(),c:w.c});
+  state.sel=[];state.busy=false;state.walk=null;state.ticks=0;
+  var tg=$('#tagG');if(tg){tg.style.transition='none';tg.classList.remove('show');}
+  w.g.forEach(function(i){var el=actorEl(i);el.style.transition='';});
+  state.end=endState();
+  refresh();
+  if(state.end==='win'){
+    var lvi=state.lv,h=state.hist.map(function(x){return {g:x.g.slice(),c:x.c};}),tok=state.tok;
+    state.win={lv:lvi,hist:h};state.stars[lvi]=Math.max(state.stars[lvi]||0,3);
+    setTimeout(function(){if(tok===state.tok) show('win',{keep:true});},RM.matches?0:1100);
+  }
+}
+function undo(){
+  if(!isPlay()){staticNote();return;}
+  if(state.busy) return;
+  state.oops=null;state.notice=null;state.hint=0;
+  if(state.sel.length&&!state.end){state.sel=[];refresh();return;}
+  if(!state.hist.length){note('mockNothing');refresh();return;}
+  applyHist(state.hist.slice(0,-1).map(function(h){return h.g;}));
+  state.sel=[];state.end=null;refresh();
+}
+function restart(){
+  if(!isPlay()){staticNote();return;}
+  state.tok++;state.busy=false;state.walk=null;state.ticks=0;
+  applyHist([]);state.sel=[];state.end=null;state.oops=null;state.notice=null;state.hint=0;
+  [].forEach.call($('#actorsG').children,function(el){el.style.transition='';el.classList.remove('walking','impatient');});
+  refresh();
+}
+/* back up to the last moment the plan could still be the quickest */
+function onTrack(){var S=solver(L());return used()+S.h[S.key(state.far,state.light)]===S.best;}
+function rewind(){while(state.hist.length&&!onTrack()) applyHist(state.hist.slice(0,-1).map(function(h){return h.g;}));state.sel=[];state.end=null;}
+function updateGo(){
+  var b=$('#goBtn'),live=isPlay()&&!state.busy&&!state.end,ready=live&&state.sel.length>0;
+  b.classList.toggle('dim',!ready);b.classList.toggle('ready',ready&&state.hint!==2);
+}
+
+/* ───────── Hint (two stages: a question, then the next move, from the search, from wherever the child is) ───────── */
+function hintInfo(){
+  if(!isPlay()||state.busy||state.end||state.oops) return null;
+  var S=solver(L()),k=S.key(state.far,state.light);
+  if(!onTrack()) return {key:'hintUndo',undo:true};
+  var best=null;
+  S.moves(state.far,state.light).forEach(function(m){if(m.c+S.h[m.k]===S.h[k]&&(!best||m.c<best.c||(m.c===best.c&&m.g.length>best.g.length))) best=m;});
+  if(!best) return null;
+  var want=best.g,sel=state.sel,wrong=sel.filter(function(i){return want.indexOf(i)<0;});
+  if(wrong.length) return {key:'hintSwap',o:{x:F(wrong[0])},target:wrong[0]};
+  var miss=want.filter(function(i){return sel.indexOf(i)<0;});
+  if(!miss.length) return {key:'hintGo',go:true};
+  var fwd=state.light===0;
+  return {key:want.length===2?(fwd?'hintPair':'hintBack2'):(fwd?'hintOne':'hintBack1'),o:{a:F(want[0]),b:want[1]!=null?F(want[1]):null},target:miss[0]};
+}
+function applyHint(){
+  [].forEach.call(document.querySelectorAll('.hintme'),function(e){e.classList.remove('hintme');});
+  $('#goBtn').classList.remove('hinted');$('#undoBtn').classList.remove('hinted');
+  if(state.hint!==2) return;
+  var hi=hintInfo();if(!hi) return;
+  if(hi.go) $('#goBtn').classList.add('hinted');
+  else if(hi.undo) $('#undoBtn').classList.add('hinted');
+  else if(hi.target!=null) actorEl(hi.target).classList.add('hintme');
+}
+
+/* ───────── Message slot ───────── */
+function ico(id,cls){return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" aria-hidden="true"><use href="#i-'+id+'"/></svg>';}
+function who(m){return '<svg class="who" viewBox="-70 -70 140 140" aria-hidden="true"><use href="#m-moon-'+m+'"/></svg>';}
+function chipFor(lv,i){var id=lv.ch[i];return '<span class="fc"><svg viewBox="'+CH[id].hb+'" aria-hidden="true"><use href="#m-'+id+'"/></svg><b style="background:'+CH[id].c+'">'+lv.times[i]+'</b></span>';}
+function chip(i){return chipFor(L(),i);}
+/* a friend inside a sentence: the head and badge in cards, "Bunny (1)" in plain text */
+function F(i){var lv=L();return {h:chip(i),t:t(lv.ch[i])+(state.lang==='zh'?'（'+lv.times[i]+'）':' ('+lv.times[i]+')')};}
+function joinF(list){
+  var A=raw('and'),C=raw('comma'),h='',tx='';
+  list.forEach(function(f,k){var sep=k===0?'':(k===list.length-1?A:C);h+=sep+f.h;tx+=sep+f.t;});
+  return {h:h,t:tx};
+}
+function cap(icon,html,cls){return '<div class="caption'+(cls?' '+cls:'')+'">'+ico(icon)+'<span>'+html+'</span></div>';}
+function tripsHTML(list,sm){
+  return '<span class="trips'+(sm?' sm':'')+'">'+list.map(function(h,k){var fwd=k%2===0;
+    return '<span class="trip '+(fwd?'f':'b')+(h?'':' q')+'"><i>'+(fwd?'→':'←')+'</i>'+(h?h.c:'?')+'</span>';}).join('')+'</span>';
+}
+function captionFor(){
+  var u=shownUsed(),lim=L().light,left=lim-u,w=state.walk;
+  if(w){
+    if(left<=0&&state.ticks<w.c) return cap('lantern',ph('capOut'),'dark');
+    if(w.g.length===2) return cap('clock',ph('capWalkPair',{a:F(w.g[1]),b:F(w.g[0])}));
+    return cap('clock',ph('capWalkOne',{a:F(w.g[0]),mm:mins(w.c)}));
+  }
+  if(state.notice==='pick') return cap('tap',ph('capPick'));
+  var sel=state.sel;
+  if(!sel.length) return cap('tap',ph(!state.hist.length?'capStart':(state.light?'capBack':'capNext')));
+  var c=costOf(sel);
+  if(c>left) return cap('lantern',ph('capShort',{ll:mins(left),mm:mins(c)}),'warn');
+  if(sel.length===1) return cap('clock',ph(state.light?'capOneBack':'capOne',{a:F(sel[0]),mm:mins(c)}));
+  return cap('clock',ph('capTwo',{mm:mins(c)}));
+}
+function oopsCard(){
+  var o=state.oops,pic;
+  if(o.k==='three') pic='<span class="pair">'+state.sel.map(chip).join('')+'</span><span class="away">'+chip(o.i)+'</span>';
+  else pic='<span class="pair night">'+chip(o.i)+'</span><span class="lamp">'+ico('arrow')+ico('lantern')+'</span>';
+  return '<div class="card oops" role="alertdialog" aria-labelledby="oopsH"><div class="pic">'+pic+'</div>'+
+    '<h2 id="oopsH">'+t(o.k==='three'?'oopsThreeT':'oopsDarkT')+'</h2><p>'+ph(o.k==='three'?'oopsThreeP':'oopsDarkP')+'</p>'+
+    '<button type="button" class="btn pill primary" data-act="oopsOk">'+ico('check')+'<span>'+t('oopsOk')+'</span></button></div>';
+}
+function fasterCard(){
+  var lv=L(),S=solver(lv),u=used(),k=bestRoute(lv).length,qs=[];for(var i=0;i<k;i++) qs.push(null);
+  return '<div class="card think" role="status">'+who('think')+'<h2>'+t('fasterT')+'</h2><p>'+ph('fasterP',{oo:mins(u-lv.light),ss:mins(u-S.best)})+'</p>'+
+    '<div class="pic"><div class="tr"><span class="tl">'+t('fasterYou')+'</span>'+tripsHTML(state.hist)+'<i class="eq">=</i><span class="tot">'+u+'</span></div>'+
+    '<div class="tr"><span class="tl">'+t('fasterMe')+'</span>'+tripsHTML(qs)+'<i class="eq">=</i><span class="tot good">'+S.best+'</span></div></div>'+
+    '<div class="row"><button type="button" class="btn pill" data-act="keep">'+ico('check')+'<span>'+t('fasterKeep')+'</span></button>'+
+    '<button type="button" class="btn pill primary" data-act="again">'+ico('restart')+'<span>'+t('fasterAgain')+'</span></button></div></div>';
+}
+function darkCard(){
+  var w=[];for(var i=0;i<L().times.length;i++) if(!sideOf(i)) w.push(F(i));
+  return '<div class="card think" role="status">'+who('worried')+'<h2>'+t('darkT')+'</h2><p>'+(w.length===L().times.length?ph('darkPAll'):ph('darkP',{who:joinF(w)}))+'</p>'+
+    '<div class="row"><button type="button" class="btn pill" data-act="undo">'+ico('undo')+'<span>'+t('darkUndo')+'</span></button>'+
+    '<button type="button" class="btn pill primary" data-act="again">'+ico('restart')+'<span>'+t('darkAgain')+'</span></button></div></div>';
+}
+function hint1Card(){
+  var lv=L(),n=lv.times.length,key=lv.hint1,pic,i,far=[];
+  /* the question fits the moment: off track → look at your trips; light over at the house → who is quickest to bring it back */
+  if(!onTrack()) key='hint1Off';
+  else if(state.light===1) key='hint1Fast';
+  if(key==='hint1Off') pic='<span class="pair">'+tripsHTML(state.hist,true)+'<i class="eq">=</i><span class="tot">'+used()+'</span></span>';
+  else if(key==='hint1Fast'&&state.light===1){for(i=0;i<n;i++) if(sideOf(i)) far.push(chip(i));pic='<span class="pair">'+far.join('')+ico('lantern')+'</span>';}
+  else if(key==='hint1Slow') pic='<span class="pair">'+chip(n-2)+chip(n-1)+'</span>';
+  else if(key==='hint1Fast') pic='<span class="pair">'+chip(0)+ico('lantern')+'</span>';
+  else pic='<span class="pair">'+tripsHTML([null,null,null,null,null],true)+'<i class="eq">=</i><span class="tot good">'+solver(lv).best+'</span></span>';
+  return '<div class="card hintcard">'+ico('bulb')+'<div><p>'+ph(key)+'</p><div class="pairs">'+pic+'</div></div></div>';
+}
+function winCard(){
+  var w=state.win,lv=LV[w.lv],u=sumHist(w.hist),lim=lv.light,S=solver(lv),st=u<=lim?3:(u-lim<=2?2:1);
+  return '<div class="card win"><div class="stars">'+ico('star')+ico('star',st>=2?'':'off')+ico('star',st>=3?'':'off')+'</div>'+
+    '<h2>'+t(u===lim?'winTJust':'winTHome')+'</h2><p>'+t('winP')+'</p>'+
+    '<div><span class="score">'+ico('lantern')+'<b>'+u+'</b><span>'+t('winUnit')+'</span></span></div>'+
+    '<div class="wtrips">'+tripsHTML(w.hist,true)+'</div>'+
+    (u===S.best?'<div class="best">'+t('winBest')+'</div>':'<div class="best more">'+ph('winMore',{b:S.best})+'</div>')+
+    '<div class="row"><button type="button" class="btn pill" data-act="again">'+ico('restart')+'<span>'+t('again')+'</span></button>'+
+    '<button type="button" class="btn pill" data-act="seeMap">'+ico('map')+'<span>'+t('seeMap')+'</span></button>'+
+    '<button type="button" class="btn pill primary" data-act="next"><span>'+t('next')+'</span>'+ico('next')+'</button></div></div>';
+}
+function renderSlot(){
+  var s='',sc=state.screen;
+  if(sc==='win') s=winCard();
+  else if(state.frozen) s=captionFor();
+  else if(isPlay()){
+    if(state.oops) s=oopsCard();
+    else if(state.end==='faster') s=fasterCard();
+    else if(state.end==='dark') s=darkCard();
+    else if(state.hint===1&&!state.busy) s=hint1Card();
+    else if(state.hint===2&&!state.busy){var hi=hintInfo();if(hi) s='<div class="card hintcard">'+ico('bulb')+'<p>'+ph(hi.key,hi.o)+'</p></div>';}
+    if(!s) s=captionFor();
+  }
+  $('#slot').innerHTML=s;
+}
+
+/* ───────── Puzzle map: every position, laid out so every crossing joins neighbouring columns ─────────
+   Column = 2k for "k friends across, light on this side" and 2k−3 for "k across, light over there". Then sending two over and
+   bringing one back both step one column right, so every sensible plan walks left to right; going over alone or bringing two
+   back steps left. The edge columns (one friend sent alone; someone walking back from home) only waste time, so they are faded.
+   Each picture's number is g, the fewest minutes to reach it: what uniform-cost search works out, cheapest first. */
+var SAMPLE=[[0,1],[0],[0,2],[0],[0,3]];   /* the "fastest one walks everyone over" route, 19 minutes on the classic level */
+function routeKeys(S,groups){var f=0,l=0,out=[S.key(0,0)];groups.forEach(function(g){f^=maskOf(g);l=1-l;out.push(S.key(f,l));});return out;}
+function mapNode(lv,k,o){
+  var n=lv.times.length,f=k>>1,l=k&1,s='',i;
+  var SL=n===3?[[-11.5,-11],[11.5,-11],[0,11]]:(n===4?[[-11.5,-11],[11.5,-11],[-11.5,11],[11.5,11]]:[[-15,-11],[0,-11],[15,-11],[-8,11],[8,11]]),r=n<=4?10.5:7.6;
+  s+='<rect x="-62" y="-27" width="124" height="58" rx="14" fill="'+ink+'" opacity=".16"/>';
+  s+='<rect x="-62" y="-29" width="124" height="58" rx="14" fill="#2B3266"/>';
+  s+='<path d="M-48-29H-11V29H-48A14 14 0 0 1-62 15V-15A14 14 0 0 1-48-29Z" fill="#3E7362"/><path d="M48-29H11V29H48A14 14 0 0 0 62 15V-15A14 14 0 0 0 48-29Z" fill="#3E7362"/>';
+  s+='<rect x="-11" y="-29" width="22" height="58" fill="#2D4F8E"/><rect x="-15" y="-3" width="30" height="6" rx="3" fill="#A0673F"/>';
+  s+='<circle cx="'+(l?36:-36)+'" cy="0" r="34" fill="url(#gMapGlow)"/>';
+  for(i=0;i<n;i++){
+    var side=(f>>i)&1,cx=(side?36:-36)+SL[i][0],cy=SL[i][1],ox=(side?-36:36)+SL[i][0],m=lv.times[i];
+    s+='<circle cx="'+ox+'" cy="'+cy+'" r="'+q(r-1.5)+'" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.6" stroke-dasharray="3 3"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+CH[lv.ch[i]].c+'" stroke="#fff" stroke-width="1.8"/>'+
+       '<text x="'+cx+'" y="'+q(cy+r*.42)+'" text-anchor="middle" font-size="'+q(m>9?r*1.08:r*1.3)+'" fill="#fff">'+m+'</text>';
+  }
+  s+='<g transform="translate('+(l?49:-49)+',-29)"><circle r="10.5" fill="#FFD24A" stroke="#fff" stroke-width="2.5"/><use href="#i-lantern" x="-7.5" y="-7.5" width="15" height="15"/></g>';
+  var bc=o.mine&&o.best?'#FF8F3F':o.mine?'#FF8F3F':o.best?'#3DB37A':'#fff';
+  s+='<rect x="-62" y="-29" width="124" height="58" rx="14" fill="none" stroke="'+bc+'" stroke-width="'+(o.mine||o.best?5:2.5)+'"/>';
+  if(o.mine&&o.best) s+='<rect x="-57.5" y="-24.5" width="115" height="49" rx="10" fill="none" stroke="#3DB37A" stroke-width="3"/>';
+  s+='<g transform="translate(0,29)"><rect x="-17" y="-10.5" width="34" height="21" rx="10.5" fill="#fff" stroke="'+(o.mine||o.best?bc:'#C9C4DE')+'" stroke-width="2.2"/><text y="5.5" text-anchor="middle" font-size="14.5" fill="'+ink+'">'+o.g+'</text></g>';
+  return s;
+}
+function renderMap(){
+  var w=state.win||{lv:1,hist:SAMPLE.map(function(g){return {g:g,c:LV[1].times[Math.max.apply(null,g)]};})};
+  var lv=LV[w.lv],S=solver(lv),n=lv.times.length,mineG=w.hist.map(function(h){return h.g;});
+  var bestG=bestRoute(lv,mineG),mineK=routeKeys(S,mineG),bestK=routeKeys(S,bestG),u=sumHist(w.hist);
+  var W=124,H=58,DX=W+40,DY=H+20,TOP=44,LEFT=24,cols={},pos={},s='';
+  Object.keys(S.g).forEach(function(ks){var k=+ks,c=(k&1)?2*pc(k>>1)-3:2*pc(k>>1);(cols[c]=cols[c]||[]).push(k);});
+  var cks=Object.keys(cols).map(Number).sort(function(a,b){return a-b;}),cmin=cks[0],cmax=cks[cks.length-1],maxR=0;
+  cks.forEach(function(c){cols[c].sort(function(a,b){return (a>>1)-(b>>1);});maxR=Math.max(maxR,cols[c].length);});
+  cks.forEach(function(c){cols[c].forEach(function(k,r){pos[k]={x:LEFT+W/2+(c-cmin)*DX,y:TOP+H/2+(r+(maxR-cols[c].length)/2)*DY,c:c};});});
+  var VW=LEFT*2+W+(cmax-cmin)*DX,VH=TOP+maxR*DY+14;
+  function ends(a,b){var A=pos[a],B=pos[b],sg=B.x>A.x?1:-1;return [A.x+sg*W/2,A.y,B.x-sg*W/2,B.y];}
+  /* every crossing, faint */
+  s+='<g stroke="#BDB4DA" stroke-width="2.2" stroke-linecap="round" fill="none">';
+  Object.keys(S.g).forEach(function(ks){var k=+ks;if(k&1) return;S.moves(k>>1,0).forEach(function(m){var e=ends(k,m.k);s+='<path d="M'+e[0]+' '+e[1]+'L'+e[2]+' '+e[3]+'"/>';});});
+  s+='</g>';
+  /* nodes */
+  var onM={},onB={};mineK.forEach(function(k){onM[k]=1;});bestK.forEach(function(k){onB[k]=1;});
+  Object.keys(pos).forEach(function(ks){var k=+ks,p=pos[k],edge=p.c===cmin||p.c===cmax;
+    s+='<g transform="translate('+p.x+','+p.y+')"'+(edge&&!onM[k]&&!onB[k]?' opacity=".45"':'')+'>'+mapNode(lv,k,{mine:onM[k],best:onB[k],g:S.g[k]})+'</g>';});
+  /* the two routes: the quickest (green) under yours (orange); a shared crossing is drawn side by side */
+  var bset={};for(var i=0;i<bestK.length-1;i++) bset[bestK[i]+'>'+bestK[i+1]]=1;
+  var mset={};for(i=0;i<mineK.length-1;i++) mset[mineK[i]+'>'+mineK[i+1]]=1;
+  function seg(a,b,col,off,lbl,lblOff){
+    var e=ends(a,b),dx=e[2]-e[0],dy=e[3]-e[1],len=Math.sqrt(dx*dx+dy*dy),nx=-dy/len*off,ny=dx/len*off,x1=e[0]+nx,y1=e[1]+ny,x2=e[2]+nx,y2=e[3]+ny,ang=Math.atan2(dy,dx)*180/Math.PI,o='';
+    o+='<path d="M'+q(x1)+' '+q(y1)+'L'+q(x2)+' '+q(y2)+'" stroke="'+col+'" stroke-width="6.5" stroke-linecap="round"/>';
+    o+='<path transform="translate('+q(x2)+','+q(y2)+') rotate('+q(ang)+')" d="M-11-8 1 0-11 8" fill="none" stroke="'+col+'" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    if(lbl!=null){var mx=(x1+x2)/2,my=(y1+y2)/2+(lblOff||0),wd=lbl>9?30:24;
+      o+='<g transform="translate('+q(mx)+','+q(my)+')"><rect x="'+(-wd/2)+'" y="-11" width="'+wd+'" height="22" rx="11" fill="#fff" stroke="'+col+'" stroke-width="3"/><text y="5.5" text-anchor="middle" font-size="15" fill="'+ink+'">'+lbl+'</text></g>';}
+    return o;
+  }
+  var lines='',labels='';
+  for(i=0;i<bestK.length-1;i++){var a=bestK[i],b=bestK[i+1],sh=mset[a+'>'+b],c=costOfLv(lv,bestG[i]);
+    lines+=seg(a,b,'#3DB37A',sh?4.5:0,null);if(!sh) labels+=seg(a,b,'#3DB37A',0,c).replace(/<path[^>]*>/g,'');}
+  for(i=0;i<mineK.length-1;i++){var a2=mineK[i],b2=mineK[i+1],sh2=bset[a2+'>'+b2];
+    lines+=seg(a2,b2,'#FF8F3F',sh2?-4.5:0,null);labels+=seg(a2,b2,'#FF8F3F',0,w.hist[i].c).replace(/<path[^>]*>/g,'');}
+  s+='<g fill="none">'+lines+'</g>'+labels;
+  /* start and home tags */
+  [[S.key(0,0),'startLbl'],[S.home,'homeLbl']].forEach(function(tg){var p=pos[tg[0]],label=t(tg[1]),wd=(state.lang==='zh'?label.length*15:label.length*8.6)+22;
+    s+='<g transform="translate('+p.x+','+(p.y-H/2-14)+')"><rect x="'+(-wd/2)+'" y="-13" width="'+wd+'" height="26" rx="13" fill="'+ink+'"/><text y="5" text-anchor="middle" font-size="14.5" fill="#fff">'+label+'</text></g>';});
+  $('#mapG').innerHTML=s;
+  var m=$('#map');m.setAttribute('viewBox','0 0 '+VW+' '+VH);
+  m.style.setProperty('--mapw',(n>4?1380:n===4?860:600)+'px');m.style.setProperty('--maph',(n>4?820:n===4?360:260)+'px');
+  /* heading and legend */
+  var same=u===S.best,k1=w.hist.length,k2=bestG.length,ident=mineG.map(maskOf).join()===bestG.map(maskOf).join();
+  $('#mapSub').innerHTML=ph(same?'mapSubBest':(k1===k2?'mapSubSame':'mapSubDiff'),{k:k1,k2:k2,u:u,b:S.best});
+  $('#mapTitleSvg').textContent=t('mapAlt',{N:Object.keys(pos).length,u:u,b:S.best});
+  function lineChip(cols){return '<svg viewBox="0 0 52 34" aria-hidden="true">'+cols.map(function(c,j){var y=cols.length>1?13+j*9:17;return '<path d="M6 '+y+'H40" stroke="'+c+'" stroke-width="6.5" stroke-linecap="round"/><path d="M38 '+(y-6)+'l7 6-7 6" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';}).join('')+'</svg>';}
+  var lg='';
+  if(ident) lg+='<span class="chip">'+lineChip(['#FF8F3F','#3DB37A'])+'<span>'+t('legBoth')+'</span>'+tripsHTML(w.hist,true)+'<i class="eq">=</i><span class="tot good">'+u+'</span></span>';
+  else{
+    lg+='<span class="chip">'+lineChip(['#FF8F3F'])+'<span>'+t('legYou')+'</span>'+tripsHTML(w.hist,true)+'<i class="eq">=</i><span class="tot">'+u+'</span></span>';
+    lg+='<span class="chip">'+lineChip(['#3DB37A'])+'<span>'+t('legBest')+'</span>'+tripsHTML(bestG.map(function(g){return {c:costOfLv(lv,g)};}),true)+'<i class="eq">=</i><span class="tot good">'+S.best+'</span></span>';
+  }
+  lg+='<span class="chip"><svg viewBox="0 0 52 34" aria-hidden="true"><rect x="9" y="7" width="34" height="20" rx="10" fill="#fff" stroke="#C9C4DE" stroke-width="2.2"/><text x="26" y="22" text-anchor="middle" font-size="14" font-weight="900" fill="'+ink+'" font-family="system-ui,sans-serif">3</text></svg><span>'+ph('legNum')+'</span></span>';
+  $('#legend').innerHTML=lg;
+  return {sample:!state.win,big:n>4};
+}
+function costOfLv(lv,g){var c=0;g.forEach(function(i){c=Math.max(c,lv.times[i]);});return c;}
+
+/* ───────── Level picker (screen 7): every level is playable ───────── */
+function renderLevels(){
+  var s='';
+  LV.forEach(function(lv,k){var st=state.stars[k]||0;
+    s+='<button type="button" class="lvcard'+(k===state.lv?' cur':'')+'" data-lv="'+k+'">'+
+      '<span class="lvtop"><b class="lvnum">'+(k+1)+'</b><span class="lvname">'+t(lv.name)+'</span>'+(lv.bonus?'<span class="lvbonus">'+t('lvBonus')+'</span>':'')+'</span>'+
+      '<span class="lvfr">'+lv.times.map(function(m,i){return chipFor(lv,i);}).join('')+'</span>'+
+      '<span class="lvmeta">'+ico('lantern')+'<span>'+t('lvLight',{L:lv.light})+'</span><span class="lvstars">'+[0,1,2].map(function(j){return ico('star',j<st?'':'off');}).join('')+'</span></span></button>';});
+  $('#lvgrid').innerHTML=s;
+}
+
+/* ───────── Screens ───────── */
+var SCENES={
+  start:{lv:1,hist:[],play:true},
+  crossing:{lv:1,hist:[],walk:{g:[3,0],c:10,dir:0},ticks:6},
+  oops:{lv:1,hist:[],play:true,sel:[0,1],oops:{k:'three',i:2}},
+  faster:{lv:1,hist:SAMPLE,play:true},
+  win:{lv:1,hist:[[0,1],[0],[2,3],[1],[0,1]]},
+  map:{lv:1,hist:[[0,1],[0],[2,3],[1],[0,1]]},
+  levels:{lv:1,hist:[]}
+};
+function initFrom(screen,opts){
+  var sc=SCENES[screen];
+  if((screen==='win'||screen==='map')&&!state.win) state.win={lv:1,hist:SCENES.win.hist.map(function(g){return {g:g,c:LV[1].times[Math.max.apply(null,g)]};})};
+  if(screen==='win'&&state.win){state.lv=state.win.lv;applyHist(state.win.hist.map(function(h){return h.g;}));}
+  else if(screen==='map'&&state.win){state.lv=state.win.lv;applyHist(state.win.hist.map(function(h){return h.g;}));}
+  else{state.lv=opts.lv!=null?opts.lv:(screen==='levels'?state.lv:sc.lv);applyHist(sc.hist);}
+  state.sel=(sc.sel||[]).slice();state.oops=sc.oops?{k:sc.oops.k,i:sc.oops.i}:null;
+  state.busy=!!sc.walk;state.frozen=!!sc.walk;state.walk=sc.walk?{g:sc.walk.g.slice(),c:sc.walk.c,dir:sc.walk.dir}:null;state.ticks=sc.ticks||0;
+  state.notice=null;state.end=(screen==='win'||screen==='map')?'win':endState();
+}
+var lastMode=null;
+function show(screen,opts){
+  opts=opts||{};
+  if(!opts.keep&&screen!=='map') state.win=screen==='win'?null:state.win;
+  if(!opts.keep&&screen==='map'&&!opts.fromWin) state.win=null;
+  state.tok++;state.screen=screen;state.hint=0;
+  $('#game').setAttribute('data-screen',screen);
+  [].forEach.call(document.querySelectorAll('.mocktabs button'),function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-go')===screen));});
+  initFrom(screen,opts);
+  lastMode=mode();$('#scene').setAttribute('viewBox',PS().vb);
+  renderBg();buildActors();renderFx();refresh(true);
+  $('#sceneTitle').textContent=t('sceneAlt',{n:L().times.length,L:L().light});
+  try{history.replaceState(null,'','#'+screen+'-'+state.lang);}catch(e){}
+  if(screen==='map'){var r=renderMap();if(r.sample) note('mockMapSample',null,4200);else if(r.big) note('mockMapBig',null,3600);}
+  if(screen==='levels') renderLevels();
+  if(screen==='crossing') note('mockCrossing',null,4200);
+  if(screen==='oops') note('mockOops',null,4200);
+  if(screen==='faster') note('mockFaster',null,5200);
+}
+var noteTimer;
+function note(k,o,ms){var n=$('#mockNote');n.textContent=t(k,o);n.classList.add('show');clearTimeout(noteTimer);noteTimer=setTimeout(function(){n.classList.remove('show');},ms||2800);}
+
+/* ───────── Chrome: language, buttons, keys ───────── */
+function applyLang(){
+  document.documentElement.lang=state.lang==='zh'?'zh-CN':'en';
+  document.title=t('docTitle');
+  [].forEach.call(document.querySelectorAll('[data-i18n]'),function(el){el.innerHTML=ph(el.getAttribute('data-i18n'));});
+  [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-lang')===state.lang));});
+  $('#sceneTitle').textContent=t('sceneAlt',{n:L().times.length,L:L().light});
+  $('#muteBtn').setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));
+  ['undo','restart','hint'].forEach(function(k){$('#'+k+'Btn').setAttribute('aria-label',t(k));});
+  $('#goBtn').setAttribute('aria-label',t('go'));
+  if(!state.busy||state.frozen) renderTag();
+  decorate();renderPips();renderSlot();applyHint();
+  if(state.screen==='map') renderMap();
+  if(state.screen==='levels') renderLevels();
+}
+function setLang(l){state.lang=l;try{localStorage.setItem('algorithms-for-kids.lang',l);}catch(e){} applyLang();try{history.replaceState(null,'','#'+state.screen+'-'+state.lang);}catch(e){}}
+window.addEventListener('resize',function(){var m=mode();if(m===lastMode) return;lastMode=m;
+  if(state.busy&&!state.frozen){state.tok++;arrive();}
+  $('#scene').setAttribute('viewBox',PS().vb);renderBg();renderFx();[].forEach.call($('#actorsG').children,function(el){el._face=0;});refresh(true);renderMoon();});
+
+document.querySelector('.mocktabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b) show(b.getAttribute('data-go'));});
+document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button');if(b) setLang(b.getAttribute('data-lang'));});
+$('#muteBtn').addEventListener('click',function(){state.muted=!state.muted;$('#muteIcon').setAttribute('href',state.muted?'#i-mute':'#i-sound');this.setAttribute('aria-pressed',String(state.muted));this.setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));note('mockSound');});
+$('#hintBtn').addEventListener('click',function(){
+  if(!isPlay()){staticNote();return;}
+  if(state.busy) return;
+  if(state.end==='faster'||state.end==='dark'){rewind();state.hint=1;note('mockHint');refresh();return;}
+  state.oops=null;state.notice=null;state.hint=(state.hint+1)%3;refresh();
+});
+$('#undoBtn').addEventListener('click',undo);
+$('#restartBtn').addEventListener('click',restart);
+$('#goBtn').addEventListener('click',go);
+$('#goBtn').addEventListener('animationend',function(e){if(e.animationName==='nope') this.classList.remove('nope');});
+$('#mapBack').addEventListener('click',function(){show('win',{keep:true});});
+$('#lvBack').addEventListener('click',function(){show('start',{lv:state.lv});});
+$('#lvgrid').addEventListener('click',function(e){var b=e.target.closest('.lvcard');if(!b) return;var k=+b.getAttribute('data-lv');show('start',{lv:k});note('mockLevel',{n:k+1});});
+$('#slot').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b) return;var a=b.getAttribute('data-act');
+  if(a==='oopsOk'){state.oops=null;refresh();}
+  else if(a==='keep'){state.win={lv:state.lv,hist:state.hist.map(function(h){return {g:h.g.slice(),c:h.c};})};var u=used(),lim=L().light;state.stars[state.lv]=Math.max(state.stars[state.lv]||0,u<=lim?3:(u-lim<=2?2:1));show('win',{keep:true});}
+  else if(a==='undo') undo();
+  else if(a==='again'&&state.screen!=='win') restart();
+  else if(a==='again') show('start',{lv:state.win?state.win.lv:1});
+  else if(a==='seeMap') show('map',{keep:true});
+  else if(a==='next'){var k=((state.win?state.win.lv:1)+1)%LV.length;show('start',{lv:k});note('mockLevel',{n:k+1});}
+});
+var scene=$('#scene');
+function act(el){
+  var a=el.closest&&el.closest('.actor');
+  if(a){if(a.classList.contains('tap')) tapFriend(+a.getAttribute('data-i'));else if(isPlay()&&state.end) nopeActor(+a.getAttribute('data-i'));else if(!isPlay()) staticNote();return true;}
+  if(el.closest&&el.closest('.bridgehit.on')){go();return true;}
+  return false;
+}
+scene.addEventListener('click',function(e){act(e.target);});
+scene.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&act(e.target)) e.preventDefault();});
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey) return;
+  var i='1234567'.indexOf(e.key);if(i>=0&&e.key.length===1) show(['start','crossing','oops','faster','win','map','levels'][i]);
+});
+
+/* ───────── Generated symbols: the friends' heads, the Moon's faces, the logo ───────── */
+function buildDefs(){
+  var d='';
+  Object.keys(ART).forEach(function(id){d+='<g id="m-'+id+'">'+ART[id]('idle')+'</g>';});
+  ['idle','think','worried','happy'].forEach(function(m){d+='<g id="m-moon-'+m+'"><circle r="70" fill="#2B2F66"/>'+moonArt(m)+'</g>';});
+  d+='<g id="m-logo"><circle cx="35" cy="11" r="7.5" fill="#FFD24A"/><circle cx="31.5" cy="8.5" r="6.5" fill="#FFF8E6"/>'+
+     '<path d="M3 30Q24 24 45 30" fill="none" stroke="#C9A46A" stroke-width="2.4" stroke-linecap="round"/>'+
+     '<rect x="3" y="35" width="42" height="7" rx="3.5" fill="#9C6440"/><ellipse cx="4" cy="38.5" rx="2.4" ry="3.5" fill="#E3B57A"/>'+
+     '<g transform="translate(20,9) scale(.42)">'+lanternArt(1,false).replace(/class="[^"]*"/g,'')+'</g></g>';
+  $('#genDefs').innerHTML=d;
+}
+
+/* ───────── Boot ─────────
+   Deep links for reviewers: #start-en, #win-zh, #start-zh-h2 (hint stage), #start-en-lv4 (level 4 on screen 1). */
+(function(){
+  buildDefs();
+  var lang=null,screen='start',h=(location.hash||'').replace('#','').split('-'),hint=0,lv=null;
+  if(SCENES[h[0]]) screen=h[0];
+  if(h[1]==='en'||h[1]==='zh') lang=h[1];
+  h.slice(2).forEach(function(x){if(x==='h1'||x==='h2') hint=+x.charAt(1);var m=/^lv(\d)$/.exec(x);if(m) lv=Math.min(LV.length,Math.max(1,+m[1]))-1;});
+  if(!lang){try{lang=localStorage.getItem('algorithms-for-kids.lang');}catch(e){}}
+  if(lang!=='zh'&&lang!=='en') lang=/^zh/i.test(navigator.language||'')?'zh':'en';
+  state.lang=lang;
+  show(screen,lv!=null?{lv:lv}:{});
+  applyLang();
+  if(hint&&isPlay()&&!state.end){state.oops=null;state.hint=hint;refresh();}
+})();
+})();
+</script>
+</body>
+</html>
