@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "Small browser games that teach children computer-science ideas.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.ts",

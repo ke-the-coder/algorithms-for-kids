@@ -2,6 +2,11 @@
 
 Small browser games that teach children (about 6 to 10) computer-science ideas by letting them work the idea out for themselves. Each game runs offline as one HTML file, on tablets, in English and 简体中文.
 
+| | |
+|---|---|
+| [![River Crossing: the farmer, wolf, sheep and cabbage by the river](docs/screenshots/river-crossing.png)](games/river-crossing/README.md) | [![Shy Dragons: a cliff of caves where no two dragons may see each other](docs/screenshots/n-queens.png)](games/n-queens/README.md) |
+| [![Elephant Shop: filling 8 dots with as few coins as possible](docs/screenshots/coin-change.png)](games/coin-change/README.md) | [![Lantern Bridge: friends crossing a rope bridge at night with one lantern](docs/screenshots/bridge-and-torch.png)](games/bridge-and-torch/README.md) |
+
 ## Games
 
 | Game | Idea | Play |
@@ -46,3 +51,5 @@ docs/           repo-wide docs: repo-structure.md, next-game-options.md, algorit
 ## Credit
 
 © 2026 Ke Yang 杨珂 · [主页 Home](https://ke-the-coder.github.io/yangke.me/) · [LinkedIn](https://www.linkedin.com/in/yangke)
+
+Released under the [MIT License](LICENSE): use, change and share the games freely, as long as you keep the copyright notice.
