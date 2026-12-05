@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>气球邮局 · 称重排序 · 界面样稿</title>
+<style>
+:root{
+  --ink:#2B2850; --ink-soft:#5E5A82;
+  --paper:#FFF8E6; --paper-edge:#E3CF9F;
+  --orange:#FF8F3F; --orange-d:#D9651C;
+  --yellow:#FFD24A; --yellow-d:#D9A514;
+  --coral:#EC5A43; --green:#3DB37A; --cyan:#3EA6D6;
+  --left:#CFE6F8; --left-d:#1D5F8F; --right:#FFDDBF; --right-d:#A4501A;
+  --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:16px;height:100%}
+@media (max-width:760px),(max-height:560px){ html{font-size:12.5px} }
+@media (min-width:1280px) and (min-height:860px){ html{font-size:18px} }
+body{margin:0;height:100%;display:flex;flex-direction:column;background:#1F1C36;font-family:var(--font);color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg{display:block}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+[hidden]{display:none !important}
+
+/* ───────── Mock navigation (NOT part of the game UI) ───────── */
+.mocknav{flex:none;display:flex;align-items:center;gap:10px;padding:6px 12px;background:#1F1C36;color:#C9C5E6;
+  font:600 13px/1.2 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;overflow-x:auto;white-space:nowrap;
+  border-bottom:2px dashed #5C5788}
+.mocktag{flex:none;font-size:11px;letter-spacing:.06em;color:#9D98C4;border:1px dashed #5C5788;border-radius:6px;padding:4px 8px}
+.mocktag .short{display:none}
+.mocktabs{display:flex;gap:6px}
+.mocktabs button{border:1px solid #5C5788;background:transparent;color:#C9C5E6;border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.mocktabs button b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#3A3660;font-size:11px}
+.mocktabs button[aria-selected="true"]{background:#F2EFFF;color:#1F1C36;border-color:#F2EFFF}
+.mocktabs button[aria-selected="true"] b{background:#1F1C36;color:#F2EFFF}
+.mocktabs button:focus-visible{outline:2px solid #FFD24A;outline-offset:2px}
+.mocknote{position:fixed;z-index:50;top:52px;right:12px;max-width:min(88vw,360px);white-space:normal;background:#1F1C36;color:#F2EFFF;border:1px dashed #9D98C4;border-radius:8px;padding:8px 12px;
+  font:600 12px/1.4 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
+.mocknote.show{opacity:1;transform:none}
+@media (max-width:760px){ .mocktag .long{display:none} .mocktag .short{display:inline} .mocknav{gap:6px;padding:5px 8px} .mocktabs button{padding:5px 7px} .mocknote{top:46px} }
+
+/* ───────── Game frame ───────── */
+.game{position:relative;flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+  background:linear-gradient(#78C8F0 0 16%,#A9DEF6 16% 58%,#7CC66A 58%);user-select:none;-webkit-user-select:none}
+.hud,.dock{position:relative;z-index:3}
+.stagewrap{position:relative;min-height:0;z-index:1}
+.scenebox{position:absolute;inset:0}
+.scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* toy buttons */
+.btn{border:0;cursor:pointer;font-weight:800;color:var(--ink);background:var(--paper);border-radius:1.25rem;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .55rem .9rem rgba(43,40,80,.22);
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;transition:transform .08s,box-shadow .08s,filter .2s,opacity .2s}
+.btn:active{transform:translateY(.22rem);box-shadow:0 .08rem 0 var(--paper-edge),0 .2rem .4rem rgba(43,40,80,.2)}
+.btn:focus-visible,.lang button:focus-visible,.pc:focus-visible,.seg button:focus-visible{outline:.22rem solid var(--ink);outline-offset:.18rem}
+.btn svg{width:2rem;height:2rem;flex:none}
+.btn.sq{flex-direction:column;gap:.1rem;width:4.9rem;height:4.9rem;font-size:.9rem;line-height:1.1}
+.btn.sq.off{opacity:.45;cursor:default}
+.btn.hint{background:var(--yellow);box-shadow:0 .3rem 0 var(--yellow-d),0 .55rem .9rem rgba(43,40,80,.22)}
+.btn.hint:active{box-shadow:0 .08rem 0 var(--yellow-d)}
+.btn.primary,.btn.go{background:var(--orange);box-shadow:0 .36rem 0 var(--orange-d),0 .6rem 1rem rgba(43,40,80,.25)}
+.btn.primary:active,.btn.go:active{box-shadow:0 .1rem 0 var(--orange-d)}
+/* The big buttons in the middle: Weigh! for the two parcels on the pans; Take it back and Keep going after a costly weighing. */
+.mid{display:flex;align-items:flex-end;justify-content:center;gap:.8rem}
+.btn.go{height:5.4rem;min-width:11.5rem;padding:0 1.9rem;border-radius:2.7rem;font-size:2rem;letter-spacing:.02em;border:.25rem solid #FFE3C2}
+.btn.go svg{width:2.6rem;height:2.6rem}
+.btn.go.off{background:#E9DEC3;box-shadow:0 .36rem 0 #C7B994,0 .6rem 1rem rgba(43,40,80,.18);border-color:#F5EEDB;color:#8D87A8;cursor:default}
+.btn.no{height:5.4rem;min-width:9.5rem;padding:0 1.5rem;border-radius:2.7rem;font-size:1.55rem;border:.25rem solid #fff}
+.btn.no svg{width:2.1rem;height:2.1rem;color:var(--green)}
+.btn.ready{animation:ready 1.1s ease-in-out infinite}
+.btn.hide{display:none}
+.btn.pill{height:3.6rem;padding:0 1.3rem;border-radius:1.8rem;font-size:1.15rem}
+.btn.pill svg{width:1.6rem;height:1.6rem}
+@keyframes ready{0%,100%{transform:none}50%{transform:translateY(-.3rem) scale(1.03)}}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;padding:.6rem .9rem .3rem}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0}
+.logo{flex:none;width:3.5rem;height:3.5rem;border-radius:1rem;background:var(--paper);box-shadow:0 .22rem 0 var(--paper-edge);display:grid;place-items:center;overflow:hidden}
+.logo svg{width:3.5rem;height:3.5rem}
+.brand h1{margin:0;font-size:1.7rem;font-weight:900;letter-spacing:.03em;color:var(--ink);white-space:nowrap;
+  text-shadow:0 2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 -2px 0 #fff,0 .28rem 0 rgba(43,40,80,.25)}
+.brand .lvl{font-size:.95rem;font-weight:800;color:var(--ink-soft);background:var(--paper);border-radius:1rem;padding:.25rem .7rem;box-shadow:0 .18rem 0 var(--paper-edge);white-space:nowrap}
+.counter{display:flex;align-items:center;gap:.5rem;background:var(--paper);border-radius:1.6rem;padding:.3rem 1rem .3rem .6rem;box-shadow:0 .22rem 0 var(--paper-edge);font-weight:800}
+.counter svg{width:2.2rem;height:2.2rem}
+.counter .lbl{font-size:.9rem;color:var(--ink-soft)}
+.counter b{font-size:1.9rem;line-height:1;min-width:1.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.tools{display:flex;align-items:center;justify-content:flex-end;gap:.6rem}
+.lang{display:flex;background:var(--paper);border-radius:1.5rem;padding:.25rem;box-shadow:0 .22rem 0 var(--paper-edge)}
+.lang button{border:0;background:transparent;border-radius:1.25rem;min-height:3rem;padding:0 .9rem;font-weight:800;font-size:.95rem;cursor:pointer;color:var(--ink-soft)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.lang .s{display:none}
+.btn.round{width:3.5rem;height:3.5rem;border-radius:50%}
+.btn.round svg{width:1.7rem;height:1.7rem}
+@media (max-width:760px),(max-height:560px){
+  .counter .lbl{display:none}
+  .btn.sq span{display:none} .btn.sq{width:4.6rem;height:4.6rem} .btn.sq svg{width:2.4rem;height:2.4rem}
+  .btn.round,.logo{width:3.6rem;height:3.6rem}
+  .lang button{min-height:3.1rem}
+}
+@media (max-width:1120px){ .brand .lvl{display:none} }
+@media (max-width:860px){ .lang .l{display:none} .lang .s{display:inline} }
+@media (max-width:620px){ .brand h1{display:none} .btn.go{min-width:0;padding:0 1.3rem;font-size:1.7rem} .btn.no{min-width:0;padding:0 1.1rem;font-size:1.3rem} .mid{gap:.5rem} }
+
+/* Dock */
+.dock{padding:.4rem .9rem .9rem}
+.dock-game{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:.6rem}
+.grp{display:flex;gap:.7rem}
+.grp.right{justify-content:flex-end}
+.dock-map{display:none;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem .6rem}
+.chip{display:flex;align-items:center;gap:.45rem;background:var(--paper);border-radius:1.2rem;padding:.35rem .85rem .35rem .5rem;font-weight:800;font-size:.95rem;box-shadow:0 .2rem 0 var(--paper-edge)}
+.chip svg{width:2.6rem;height:1.8rem}
+.game[data-screen="map"] .dock-game{display:none}
+.game[data-screen="map"] .dock-map{display:flex}
+.game[data-screen="map"] .counter{visibility:hidden}
+
+/* ───────── The side column: message slot on top; under it the orders panel ─────────
+   In landscape it sits right of the stage; the script sets --sideL to just past the rug. */
+.side{position:absolute;z-index:2;left:var(--sideL,66%);right:.9rem;top:.6rem;bottom:.6rem;display:flex;flex-direction:column;align-items:center;gap:.6rem;pointer-events:none;min-height:0}
+.side>*{pointer-events:auto;width:100%;max-width:28rem;position:relative;z-index:2}
+.slot{flex:none;display:flex;justify-content:center}
+.slot:empty{display:none}
+.game[data-screen="map"] .side{display:none}
+.ph{display:inline-block}
+.caption{display:flex;align-items:center;gap:.6rem;background:rgba(255,248,230,.97);border-radius:1.6rem;padding:.55rem 1.1rem .55rem .7rem;font-weight:800;font-size:1.1rem;line-height:1.3;text-wrap:balance;box-shadow:0 .22rem 0 var(--paper-edge),0 .5rem 1rem rgba(43,40,80,.25)}
+.caption>svg{width:2rem;height:2rem;flex:none;color:var(--orange-d)}
+.caption.good>svg{color:var(--green)}
+.caption.lost{background:#FFF3C4;border:.2rem dashed var(--yellow-d)}
+.caption.lost>svg{color:var(--yellow-d)}
+.caption .nb{font-variant-numeric:tabular-nums;white-space:nowrap}
+.card{background:var(--paper);border-radius:1.6rem;padding:1rem 1.2rem 1.1rem;box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(43,40,80,.35);border:.2rem solid #fff;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both;text-align:center}
+.card h2{margin:0;font-size:1.9rem;font-weight:900;line-height:1.15}
+.card p{margin:.2rem 0 0;font-size:1.15rem;font-weight:700;line-height:1.35;color:var(--ink);text-wrap:balance}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.card.hintcard{display:flex;align-items:center;gap:.8rem;text-align:left;background:#FFF3C4;border-color:var(--yellow)}
+.card.hintcard>svg{width:2.6rem;height:2.6rem;flex:none;color:var(--yellow-d)}
+.card.hintcard p{margin:0}
+.stars{display:flex;justify-content:center;align-items:flex-end;gap:.25rem;margin-top:-2.7rem}
+.stars span{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:50%;background:var(--yellow);border:.2rem solid #fff;box-shadow:0 .22rem 0 var(--yellow-d);animation:starPop .6s cubic-bezier(.3,1.6,.5,1) both}
+.stars span:nth-child(2){width:4.3rem;height:4.3rem;animation-delay:.15s}
+.stars span:nth-child(3){animation-delay:.3s}
+.stars svg{width:62%;height:auto}
+.stars span.off{filter:grayscale(1);opacity:.35}
+@keyframes starPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+/* the result card: weighings used next to the fewest possible */
+.bars{margin:.7rem 0 0;display:grid;grid-template-columns:auto 1fr auto;gap:.35rem .6rem;align-items:center;text-align:left}
+.bars .bl{font-weight:800;font-size:1rem;white-space:nowrap}
+.bars .track{height:1.5rem;border-radius:.75rem;background:#EFE6CF;overflow:hidden;display:flex;gap:.2rem;padding:.2rem}
+.bars .seg1{flex:1;border-radius:.55rem;background:var(--orange)}
+.bars .seg1.best{background:var(--green)}
+.bars .seg1.gap{background:transparent}
+.bars b{font-size:1.4rem;font-variant-numeric:tabular-nums;min-width:1.4ch;text-align:right}
+.card p.note{font-size:1.05rem;color:#2A8A5B;font-weight:800;margin-top:.55rem}
+.card p.note.some{color:var(--orange-d)}
+.row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
+
+/* The orders panel: every order of the five parcels that still fits the weighings, as little strips from lightest to heaviest */
+.op{margin-top:auto;background:var(--paper);border-radius:1.5rem;border:.2rem solid #fff;box-shadow:0 .3rem 0 var(--paper-edge),0 .8rem 1.6rem rgba(20,50,80,.3);padding:.6rem .8rem .7rem;display:flex;flex-direction:column;min-height:0}
+.ophead{display:flex;align-items:center;gap:.5rem;font-weight:900;font-size:1.12rem;line-height:1.2}
+.ophead>svg{width:2.2rem;height:2.2rem;flex:none}
+.ophead .cnt{margin-left:auto;background:var(--ink);color:#fff;border-radius:1rem;padding:.12rem .75rem;font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1.25}
+.opkey{display:flex;align-items:center;gap:.3rem;margin-top:.25rem;font-size:.85rem;font-weight:800;color:var(--ink-soft)}
+.opkey svg{width:1.25rem;height:1.25rem;flex:none}
+.opkey svg.strip{width:2.4rem;height:1.25rem}
+.opkey span{margin-left:.3rem}
+/* when hint 1 fills the side column, the gallery gives up height first */
+.gal{width:100%;height:auto;flex:0 1 auto;min-height:3.5rem;margin-top:.35rem;background:#fff;border-radius:.9rem;padding:.3rem;box-shadow:inset 0 0 0 .12rem #EFE3C4}
+.opfoot{display:flex;align-items:center;gap:.45rem;margin-top:.5rem;min-height:2.6rem;padding:.2rem .6rem .2rem .45rem;border-radius:1.1rem;font-weight:800;font-size:.95rem;color:var(--ink-soft);background:#F3EBD6;flex-wrap:wrap}
+.opfoot>svg{width:1.7rem;height:1.7rem;flex:none;color:var(--orange-d)}
+.opfoot.on{background:transparent;padding:0;justify-content:center;gap:.5rem}
+.opfoot .qt{flex:1}
+.hv{display:inline-flex;align-items:center;gap:.25rem;border-radius:1.1rem;padding:.25rem .55rem .25rem .3rem;font-weight:900;font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hv.r{padding:.25rem .3rem .25rem .55rem}
+.hv.l{background:var(--left);color:var(--left-d)} .hv.r{background:var(--right);color:var(--right-d)}
+.hv.even{box-shadow:0 0 0 .16rem var(--green)}
+.hv svg{width:1.45rem;height:1.45rem}
+.hv b{font-size:1.2rem;margin:0 .1rem}
+.dot{display:inline-block;width:.9rem;height:.9rem;border-radius:.28rem;box-shadow:inset 0 0 0 .1rem rgba(0,0,0,.2)}
+/* hint 1: every pair, with how many orders stay each way; tap one to put it on the scale */
+.pairs{margin-top:.5rem}
+.pairs .pt{font-weight:800;font-size:.88rem;color:var(--ink-soft);margin-bottom:.3rem}
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem}
+.pc{border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.12rem;padding:.3rem .15rem;border-radius:.8rem;background:#fff;box-shadow:0 .16rem 0 var(--paper-edge);font-weight:900;font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pc .dd{display:flex;gap:.2rem}
+.pc.even{box-shadow:0 .16rem 0 var(--paper-edge),inset 0 0 0 .16rem var(--green)}
+.pc.known{opacity:.45}
+
+/* Map view */
+.mapview{position:absolute;inset:.2rem .8rem .3rem;z-index:2;display:none;flex-direction:column;background:var(--paper);border-radius:1.6rem;border:.2rem solid #fff;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(20,50,80,.35);overflow:hidden;
+  background-image:radial-gradient(rgba(43,40,80,.08) 1.5px,transparent 1.6px);background-size:22px 22px}
+.game[data-screen="map"] .mapview{display:flex}
+.game[data-screen="map"] .scenebox{visibility:hidden}
+.maphead{display:flex;align-items:center;gap:.5rem .9rem;padding:.7rem 1.2rem .1rem;flex-wrap:wrap}
+.maphead h2{margin:0;font-size:1.6rem;font-weight:900}
+.maphead p{margin:0;flex:1 1 100%;min-width:0;font-size:1rem;font-weight:700;color:var(--ink-soft);line-height:1.35}
+.seg{display:flex;background:#fff;border-radius:1.4rem;padding:.2rem;box-shadow:0 .18rem 0 var(--paper-edge)}
+.seg button{border:0;background:transparent;border-radius:1.2rem;min-height:2.7rem;padding:0 .9rem;font-weight:800;font-size:.98rem;cursor:pointer;color:var(--ink-soft)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.mapscroll{flex:1;min-height:0;overflow:auto;display:flex}
+#map{flex:none;width:max(100%,720px);height:max(100%,300px)}
+#map text{font-family:var(--font);font-weight:900}
+.mapfoot{display:flex;align-items:center;gap:.6rem 1.1rem;padding:.25rem 1.2rem .7rem;flex-wrap:wrap}
+.rounds{display:flex;align-items:center;gap:.5rem}
+.btn.rnd{width:3.3rem;height:3.3rem;border-radius:50%}
+.btn.rnd svg{width:1.5rem;height:1.5rem}
+.btn.rnd[disabled]{opacity:.45;cursor:default}
+.rlbl{min-width:9.5rem;text-align:center;font-weight:900;font-size:1.2rem;background:#fff;border-radius:1.2rem;padding:.45rem .9rem;box-shadow:0 .18rem 0 var(--paper-edge);white-space:nowrap}
+.rnote{margin:0;flex:1 1 14rem;font-weight:700;color:var(--ink);font-size:1.05rem;line-height:1.35}
+.rnote .cands{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+.sc{display:inline-flex;align-items:center;gap:.3rem;background:#fff;border-radius:.9rem;padding:.12rem .55rem .12rem .35rem;font-size:.88rem;font-weight:800;color:var(--ink-soft);box-shadow:0 .12rem 0 var(--paper-edge);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sc b{color:var(--ink)}
+.sc .dot{width:.8rem;height:.8rem}
+.sc.pick{color:var(--ink);box-shadow:0 0 0 .16rem var(--green)}
+
+/* ───────── Layout modes ─────────
+   wide (default)  : tablet / laptop landscape. HUD row, stage row, dock row; the side column sits right of the rug.
+   portrait        : message slot on top, the stage in the middle, the orders panel under it.
+   short landscape : (phones on their side) HUD floats over the sky and the side column keeps the right edge. */
+@media (max-aspect-ratio:4/5){
+  .hud{grid-template-columns:auto 1fr auto}
+  .counter{justify-self:center}
+  .stagewrap{display:flex;flex-direction:column;gap:.5rem;padding:0 .8rem .3rem}
+  .side{display:contents}
+  .side>*{align-self:center}
+  .slot{order:-1}
+  .scenebox{position:relative;inset:auto;flex:1;min-height:12rem;order:0;margin:0 -.8rem}
+  .op{order:1;flex:none;margin-top:0}
+  .slot>.card{max-width:31rem}
+  .rnote{flex-basis:100%}
+}
+@media (max-height:560px) and (min-aspect-ratio:3/2){
+  .stagewrap{grid-row:1 / 3;grid-column:1;display:flex}
+  .hud{grid-row:1;grid-column:1;justify-self:end;display:flex;gap:.5rem;padding:.5rem .8rem 0 0}
+  .brand{display:none}
+  .scenebox{position:relative;inset:auto;flex:1;min-width:0}
+  .side{position:static;flex:none;width:23rem;padding:5rem .8rem .3rem 0;overflow:auto}
+  .opkey{display:none}
+  .caption{border-radius:1.3rem;font-size:1.05rem}
+  .card{padding:.7rem .8rem .8rem}
+  .card h2{font-size:1.6rem}
+  .card p{font-size:1.05rem}
+  .card.hintcard{flex-direction:column;text-align:center;gap:.3rem}
+  .card.win .stars{margin-top:-1.6rem}
+  .card.win .stars span{width:2.6rem;height:2.6rem}
+  .card.win .stars span:nth-child(2){width:3.2rem;height:3.2rem}
+  .row{margin-top:.5rem;gap:.5rem}
+  .btn.pill{height:3.4rem;font-size:1.05rem;padding:0 1rem}
+  .op{margin-top:0;flex:none}
+  .gal{width:auto;height:6.6rem;margin:.3rem auto 0}
+  /* the map: the orders on the left, the stepper and the notes on the right; the HUD sits over the top right */
+  .game[data-screen="map"] .mapview{display:grid;grid-template-columns:minmax(0,1fr) 17rem;grid-template-rows:auto minmax(0,1fr)}
+  .maphead{grid-column:1 / 3;padding:.5rem 13rem 0 1rem}
+  .mapscroll{grid-column:1;grid-row:2}
+  .mapfoot{grid-column:2;grid-row:2;flex-direction:column;align-items:stretch;flex-wrap:nowrap;overflow:auto;padding:.3rem .8rem .6rem 0}
+  .rlbl{min-width:0;flex:1}
+  #rPlay{display:none}
+  .rnote{flex:none;font-size:.95rem}
+  .maphead p{display:none}
+  #map{width:100%;height:100%}
+  .dock{padding-top:.2rem;padding-bottom:.6rem}
+}
+@media (max-width:620px){ .legend{display:none} .dock-map{justify-content:flex-end} }
+@media (max-width:480px){
+  .mocktabs button span{display:none}
+  .mocktabs button[aria-selected="true"] span{display:inline}
+}
+
+/* ───────── Scene art & motion ───────── */
+#scene text{font-family:var(--font);font-weight:900}
+#scene [role="button"]{cursor:pointer;outline:none}
+#scene [role="button"]:focus-visible .cfocus{stroke:#2B2850;stroke-width:4}
+.blink,.breathe,.sway,.bob,.cloud{transform-origin:0 0}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.breathe{animation:breathe 2.6s ease-in-out infinite alternate}
+.sway{animation:sway 2.2s ease-in-out infinite alternate}
+.bob{animation:bob 2.4s ease-in-out infinite alternate}
+.cloud{animation:drift 14s ease-in-out infinite alternate}
+.pulse{animation:pulse 1.1s ease-in-out infinite alternate}
+.conf{transform-box:fill-box;transform-origin:center;animation:fall linear infinite}
+.popin{transform-box:fill-box;transform-origin:center;animation:popin .5s cubic-bezier(.3,1.6,.5,1) both}
+.rise{animation:rise 1.2s cubic-bezier(.3,1.3,.5,1) both}
+.fadeout{animation:fadeout .9s ease-out both}
+.fadeout2{animation:fadeout2 1s ease-out .35s both}
+/* the scale tipping: the beam turns about the pivot, the pans follow the beam's ends */
+.tipbeam{transform:rotate(var(--a));animation:tipbeam .9s cubic-bezier(.3,1.45,.5,1) both}
+.tippan{animation:tippan .9s cubic-bezier(.3,1.45,.5,1) both}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes breathe{from{transform:scale(1,1)}to{transform:scale(.985,1.025)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes bob{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(800px) rotate(600deg)}}
+@keyframes popin{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes rise{from{transform:translate(0,60px);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes fadeout{from{opacity:1}to{opacity:.3}}
+@keyframes fadeout2{from{opacity:1}to{opacity:.13}}
+@keyframes tipbeam{from{transform:rotate(0deg)}to{transform:rotate(var(--a))}}
+@keyframes tippan{from{transform:translate(var(--dx),var(--dy))}to{transform:translate(0,0)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .conf{transform:translateY(var(--rest)) rotate(var(--rot))}
+  .fadeout{opacity:.3}
+  .fadeout2{opacity:.13}
+}
+</style>
+</head>
+<body>
+
+<!-- Shared symbols: UI icons. The parcels, Magpie, the star and the logo are added to #genDefs by the script, from the same art functions as the scene. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-restart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 12.4a7.6 7.6 0 1 1-2.5-6"/><path d="M18 2.6v4.6h-4.6"/></g></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.5 4 9.5l5-5"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></g></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 18.2h5.2M10.4 21.2h3.2"/><path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.5 1.1 1.2 1.1 2h5.2c0-.8.4-1.5 1.1-2A6.2 6.2 0 0 0 12 2.8Z"/></g></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.2a8 8 0 0 1 0 11.6"/></g></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="m15.8 9.4 5.2 5.2M21 9.4l-5.2 5.2"/></g></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></g></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></g></symbol>
+    <symbol id="i-prev1" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-next1" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V6.6a1.7 1.7 0 0 1 3.4 0V11l4.3 1c1.2.3 2 1.4 1.8 2.6l-.5 3.4a3 3 0 0 1-3 2.6h-3.2a3 3 0 0 1-2.4-1.2l-3.2-4.2c-.6-.8-.3-1.9.5-2.3.7-.4 1.5-.2 2 .4l.3.4"/><path d="M6.6 6.4A5.4 5.4 0 0 1 11.7 2a5.4 5.4 0 0 1 5.1 4.4" opacity=".55"/></g></symbol>
+    <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F2B417"/><path d="M9 9.2a3 3 0 1 1 4.4 2.7c-.9.5-1.4 1.1-1.4 2.1v.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="18" r="1.6" fill="#fff"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h12M11 6l6 6-6 6"/></g></symbol>
+    <!-- the balance, level and tipped; a feather (lighter) and a weight (heavier); the orders gallery -->
+    <symbol id="i-scale" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15.5M7.5 20.5h9"/><path d="M3.8 7.5h16.4"/><path d="M3.8 7.5 1.5 13.5h4.6Zm16.4 0-2.3 6h4.6Z"/><path d="M1.5 13.5a2.3 2.3 0 0 0 4.6 0M17.9 13.5a2.3 2.3 0 0 0 4.6 0"/></g><circle cx="12" cy="4" r="1.8" fill="currentColor"/></symbol>
+    <symbol id="i-tiltL" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14.5M7.5 20.5h9"/><path d="M3.4 9.6 20.6 4.4"/><path d="M3.4 9.6 1.2 15.4h4.4Zm17.2-5.2-2.2 5.8h4.4Z"/><path d="M1.2 15.4a2.2 2.2 0 0 0 4.4 0M18.4 10.2a2.2 2.2 0 0 0 4.4 0"/></g></symbol>
+    <symbol id="i-tiltR" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14.5M7.5 20.5h9"/><path d="M3.4 4.4 20.6 9.6"/><path d="M3.4 4.4 1.2 10.2h4.4Zm17.2 5.2-2.2 5.8h4.4Z"/><path d="M1.2 10.2a2.2 2.2 0 0 0 4.4 0M18.4 15.4a2.2 2.2 0 0 0 4.4 0"/></g></symbol>
+    <symbol id="i-feather" viewBox="0 0 24 24"><path d="M20 3.6C12.4 4 6.8 8.6 5.4 16.2l-1.6 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 3.6c.6 6.8-3.6 12-10.4 12.8L5.4 16.2C6 10 11.4 5 20 3.6Z" fill="currentColor" opacity=".35"/><path d="M9 12.4h4.6M7.6 15.2h3.8M11.6 9.2h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-weight" viewBox="0 0 24 24"><circle cx="12" cy="6.4" r="3.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7.6 9.6h8.8l3.2 11H4.4Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-orders" viewBox="0 0 24 24"><rect x="1.5" y="2" width="21" height="20" rx="4" fill="#fff" stroke="#E3CF9F" stroke-width="1.5"/><g><rect x="4" y="6.4" width="2.4" height="3.6" rx=".6" fill="#FFC233"/><rect x="7" y="5.4" width="2.4" height="4.6" rx=".6" fill="#9B6BD6"/><rect x="10" y="4.4" width="2.4" height="5.6" rx=".6" fill="#EC5A43"/>
+      <rect x="13.6" y="6.4" width="2.4" height="3.6" rx=".6" fill="#3E8DD6"/><rect x="16.6" y="5.4" width="2.4" height="4.6" rx=".6" fill="#3DB37A"/><rect x="19.6" y="4.4" width="1.4" height="5.6" rx=".6" fill="#FFC233" opacity=".5"/>
+      <rect x="4" y="15.4" width="2.4" height="3.6" rx=".6" fill="#3DB37A"/><rect x="7" y="14.4" width="2.4" height="4.6" rx=".6" fill="#3E8DD6"/><rect x="10" y="13.4" width="2.4" height="5.6" rx=".6" fill="#FFC233"/>
+      <rect x="13.6" y="15.4" width="2.4" height="3.6" rx=".6" fill="#EC5A43" opacity=".3"/><rect x="16.6" y="14.4" width="2.4" height="4.6" rx=".6" fill="#9B6BD6" opacity=".3"/></g></symbol>
+  </defs>
+  <defs id="genDefs"></defs>
+</svg>
+
+<!-- ═════════ MOCK NAVIGATION — not part of the game UI ═════════ -->
+<nav class="mocknav" aria-label="Mock navigation">
+  <span class="mocktag"><span class="long" data-i18n="mockTag"></span><span class="short">MOCK</span></span>
+  <div class="mocktabs" role="tablist">
+    <button role="tab" data-go="start"><b>1</b><span data-i18n="navStart"></span></button>
+    <button role="tab" data-go="pick"><b>2</b><span data-i18n="navPick"></span></button>
+    <button role="tab" data-go="weigh"><b>3</b><span data-i18n="navWeigh"></span></button>
+    <button role="tab" data-go="known"><b>4</b><span data-i18n="navKnown"></span></button>
+    <button role="tab" data-go="oops"><b>5</b><span data-i18n="navOops"></span></button>
+    <button role="tab" data-go="done"><b>6</b><span data-i18n="navDone"></span></button>
+    <button role="tab" data-go="map"><b>7</b><span data-i18n="navMap"></span></button>
+  </div>
+</nav>
+<div class="mocknote" id="mockNote" role="status"></div>
+
+<!-- ═════════ THE GAME UI ═════════ -->
+<main class="game" id="game" data-screen="start" data-mode="play">
+
+  <header class="hud">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#m-logo"/></svg></span>
+      <h1 data-i18n="title"></h1>
+      <span class="lvl" data-i18n="levelName"></span>
+    </div>
+    <div class="counter" id="counter">
+      <svg aria-hidden="true" viewBox="0 0 24 24" style="color:var(--orange-d)"><use href="#i-scale"/></svg>
+      <span class="lbl" data-i18n="weighs"></span>
+      <b id="count">0</b>
+    </div>
+    <div class="tools">
+      <div class="lang" role="group" aria-label="语言 / Language">
+        <button type="button" data-lang="zh" lang="zh-CN"><span class="l">简体中文</span><span class="s">中文</span></button>
+        <button type="button" data-lang="en" lang="en"><span class="l">English</span><span class="s">EN</span></button>
+      </div>
+      <button type="button" class="btn round" id="muteBtn" aria-pressed="false"><svg aria-hidden="true"><use id="muteIcon" href="#i-sound"/></svg></button>
+    </div>
+  </header>
+
+  <section class="stagewrap">
+    <div class="scenebox">
+    <svg class="scene" id="scene" viewBox="0 0 1200 590" preserveAspectRatio="xMidYMax meet" role="group" aria-labelledby="sceneTitle">
+      <title id="sceneTitle"></title>
+      <defs>
+        <linearGradient id="gSky" gradientUnits="userSpaceOnUse" x1="0" y1="-200" x2="0" y2="390"><stop offset="0" stop-color="#5DBBEB"/><stop offset=".7" stop-color="#A9DEF6"/><stop offset="1" stop-color="#D8F2FB"/></linearGradient>
+        <linearGradient id="gGrass" gradientUnits="userSpaceOnUse" x1="0" y1="380" x2="0" y2="700"><stop offset="0" stop-color="#93D372"/><stop offset="1" stop-color="#6DBB5C"/></linearGradient>
+        <linearGradient id="gBrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD978"/><stop offset="1" stop-color="#D99A2B"/></linearGradient>
+        <radialGradient id="gSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6C2"/><stop offset=".55" stop-color="#FFE27A" stop-opacity=".6"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient>
+      </defs>
+      <!-- Everything is drawn in a 1200×590 space. The stage (Magpie, the balance and the rug of parcels) sits between x=20 and 800; the side column covers the rest.
+           Layers, bottom to top: sky, hills, Balloon Post and the table; the balloons on the roof; Magpie on her post box; the balance; the rug with the parcels; her bubble; effects. -->
+      <g id="bg"></g>
+      <g id="balloonsG"></g>
+      <g id="magpieG"></g>
+      <g id="balanceG"></g>
+      <g id="matG"></g>
+      <g id="bubbleG"></g>
+      <g id="fx"></g>
+    </svg>
+    </div>
+
+    <div class="mapview" id="mapview">
+      <div class="maphead">
+        <h2 data-i18n="mapTitle"></h2>
+        <div class="seg" role="group" id="seg"><button type="button" data-mode="best" data-i18n="modeBest"></button><button type="button" data-mode="you" data-i18n="modeYou"></button><button type="button" data-mode="rec" data-i18n="modeRec"></button></div>
+        <p id="mapSub"></p>
+      </div>
+      <div class="mapscroll"><svg id="map" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="mapTitleSvg"><title id="mapTitleSvg"></title><g id="mapG"></g></svg></div>
+      <div class="mapfoot">
+        <div class="rounds">
+          <button type="button" class="btn rnd" id="rPrev"><svg aria-hidden="true"><use href="#i-prev1"/></svg></button>
+          <span class="rlbl" id="rLbl" aria-live="polite"></span>
+          <button type="button" class="btn rnd" id="rNext"><svg aria-hidden="true"><use href="#i-next1"/></svg></button>
+          <button type="button" class="btn pill" id="rPlay"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play"></span></button>
+        </div>
+        <div class="rnote" id="rNote" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="side" id="side">
+      <div class="slot" id="slot" aria-live="polite"></div>
+      <div class="op" id="op"></div>
+    </div>
+  </section>
+
+  <footer class="dock">
+    <div class="dock-game">
+      <div class="grp">
+        <button type="button" class="btn sq" id="undoBtn"><svg aria-hidden="true"><use href="#i-undo"/></svg><span data-i18n="undo"></span></button>
+      </div>
+      <div class="mid">
+        <button type="button" class="btn no" id="noBtn"><svg aria-hidden="true"><use href="#i-hand"/></svg><span></span></button>
+        <button type="button" class="btn go" id="goBtn"><svg aria-hidden="true"><use href="#i-scale"/></svg><span></span></button>
+      </div>
+      <div class="grp right">
+        <button type="button" class="btn sq hint" id="hintBtn"><svg aria-hidden="true"><use href="#i-bulb"/></svg><span data-i18n="hint"></span></button>
+      </div>
+    </div>
+    <div class="dock-map">
+      <div class="legend" id="legend"></div>
+      <button type="button" class="btn pill primary" id="mapBack"><svg aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="back"></span></button>
+    </div>
+  </footer>
+</main>
+
+<noscript><p style="color:#fff;padding:1rem">This mock needs JavaScript to draw its scenes.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ───────── All strings in one place ('|' marks a preferred line break, keeping Chinese phrases whole) ───────── */
+var STR={
+  zh:{docTitle:'气球邮局 · 称重排序 · 界面样稿',mockTag:'样稿导航 · 不属于游戏界面',navStart:'开始',navPick:'选两个',navWeigh:'称一称',navKnown:'早知道了',navOops:'哎呀',navDone:'排好了',navMap:'地图',
+    title:'气球邮局',levelName:'第 3 关 · 五个包裹',weighs:'称了',weigh:'称！',undo:'退一步',hint:'提示',takeBack:'退回去',keepGoing:'接着称',again:'再玩一次',soundOn:'声音：开',soundOff:'声音：关',
+    n_red:'红色',n_yellow:'黄色',n_green:'绿色',n_blue:'蓝色',n_purple:'紫色',parcelAria:'{C}包裹',
+    r0:'最轻',r1:'第二轻',r2:'在正中间',r3:'第二重',r4:'最重',lighter:'轻',heavier:'重',
+    sceneAlt:'阳光下山坡上的气球邮局。喜鹊站在一个木头小邮箱上，旁边的桌子上有一架铜天平。前面的毯子上放着五个包裹：红色的帽盒、黄色的大箱子、绿色的高盒子、蓝色的小盒子和紫色的扁盒子。知道哪个更轻的两个包裹之间连着一根绳子，轻的在左边。邮局屋顶上系着五个粉色气球，从小到大。',
+    mHello:'从轻到重！|7 次|能排好吗？',mHeavy:'{H}|更重！',mKnown:'这个|你知道呀！',mTada:'当当当！|排好啦！',
+    capStart:'喜鹊要用气球|寄五个包裹，|最轻的|系最小的气球。|把它们|从轻到重排好，|称的次数|越少越好！|小心：|喜鹊很调皮，|天平总往|留下顺序多的|那边倒。',
+    capOne:'{C}包裹|上了天平。|再点一个包裹，|和它比一比。',
+    capPick:'哪个更重？|{x}重，|留下 {a} 种；|{y}重，|留下 {b} 种。|称一称吗？',
+    capKnown:'你已经知道了！|{chain}，|所以{x}比{y}轻。|再称一次，|什么也学不到。',capKnown1:'你已经知道了！|你称过它们：|{x}比{y}轻。',link:'{a}比{b}轻',
+    capAns:'{H}更重！|走了 {d} 种，|还剩 {k} 种。',capHalf:'一下子|走了一半！',capNear:'差不多|走了一半！',capSure:'{P}|一定{r}！',capNext:'下一次|称哪两个？',
+    capOops:'喜鹊让{h}更重：|还剩 {k} 种，|只走了 {d} 种。|换两个包裹称，|最多只剩 {best} 种。|这下|要多称一次了。',
+    hint1:'每称一次，|最多只能|扔掉一半的顺序：|{seq}。|找两个包裹，|让两种结果|留下的|差不多一样多！',
+    hint2:'称{x}和{y}：|留下 {a} 种|或 {b} 种，|最平均！',pairsTitle:'每一对：两种结果各留下几种',
+    opTitle:'还可能的顺序',opKey:'每一条：|从最轻到最重',footTap:'点两个包裹，|放上天平。',footOne:'再点一个。',heavierChip:'{c}重',footKnown:'这一对|你已经知道了。',footKept:'喜鹊留下 {k} 种，|走了 {d} 种。',galAria:'还可能的顺序有 {k} 种',
+    resTitle:'排好啦！',resSub:'你称了 {n} 次。',barMine:'你称的次数',barBest:'最少的次数',
+    noteBest:'每次都扔掉了|差不多一半：|{seq}',noteMore:'第 {i} 次，|{x}对{y}，|{k} 种里|只扔掉了 {d} 种。|分得更平均的一对，|能省下一次。',
+    tryAgain:'再试一次',seeMap:'看看地图',next:'下一关',
+    mapTitle:'全部 120 种顺序',modeBest:'聪明的称法',modeYou:'你的称法',modeRec:'排序的办法',
+    mapSubBest:'每一条|都是包裹|可能的一种排法。|聪明的称法|每称一次，|都扔掉剩下的|差不多一半，|所以 7 次就够了。',
+    mapSubYou:'这是你这一局|称的每一次。|每一次，|喜鹊都留下了|多的那一堆。',
+    mapSubRec:'几种有名的|排序办法，|喜鹊每次都调皮时，|各要称几次。',
+    step0:'开始',stepLbl:'第 {k} 次',stepDone:'第 {k} 次 · 好了',recLbl:'第 {k} 种',recAll:'全部',
+    b0:'一开始，|120 种顺序|都有可能。|每次扔掉的|都挪到前面，|一眼就能看出|走了多少。',
+    bStep:'第 {i} 次：|{x}对{y}。|{a} 种是{x}重，|{b} 种是{y}重，|分得最平均。|喜鹊留下了 {kept} 种。',
+    bEnd:'只剩一种了，|这就是答案！|谁也不能|少于 7 次：|6 次最多只能分开|2 × 2 × 2 × 2 × 2 × 2 = 64 种顺序，|可是有 120 种。',
+    y0:'一开始|有 120 种顺序。',yStep:'第 {i} 次：|{x}对{y}，|把 {k} 种|分成 {a} 种和 {b} 种。|喜鹊留下了 {kept} 种。',yCostly:'分得更平均的一对，|只会留下 {h} 种。',
+    yEnd:'你称了 {c} 次|排好了。|聪明的称法|只要 7 次。',
+    rec0:'如果喜鹊|每次都调皮，|每种办法|要称这么多次。|一种一种看看吧！',recStep:'{name}（{algo}）：|要称 {n} 次。',recBest:'五个包裹，|这是最少的了。',fewest:'最少',
+    rec_bubble_n:'交换邻居',rec_bubble_a:'冒泡排序',rec_bubble_d:'每个包裹|和下一个比，|顺序反了|就交换。|一遍又一遍|从头走到尾。',
+    rec_insEnd_n:'一个个从后往前插',rec_insEnd_a:'插入排序',rec_insEnd_d:'先排好一行。|每来一个新包裹，|先和最重的比，|再和下一个比，|直到找到|它的位置。',
+    rec_insMid_n:'一个个从中间插',rec_insMid_a:'折半插入排序',rec_insMid_d:'和上一种一样，|不过新包裹|先和这一行|正中间的比。',
+    rec_merge_n:'分两半，再合并',rec_merge_a:'归并排序',rec_merge_d:'先把两小堆|各自排好，|再比两堆里|最轻的，|合成一行。',
+    rec_fj_n:'先配对，再从中间插',rec_fj_a:'归并插入（福特–约翰逊）',rec_fj_d:'包裹两两一对|先称，|再称重的那几个，|剩下的|从中间插进去。',
+    legAlive:'还可能',legNow:'这一次扔掉的',legGone:'之前扔掉的',legAnswer:'答案',legSeg:'称一次',legFewest:'最少的次数',back:'返回',play:'播放',
+    mapAlt:'五个包裹全部 120 种顺序，每种画成一条从最轻到最重的五色小条，排成方阵。上面一排数字是每称一次以后还可能的顺序有几种。',mapAltRec:'条形图，每种排序办法要称几次：',
+    prevStep:'上一步',nextStep:'下一步',
+    mockStatic:'样稿：已经排好了。在卡片上再玩一次，或者按“退一步”。',mockSound:'样稿：没有接入声音，只切换图标。',mockLast:'样稿：只做了第 3 关。',
+    mockLost:'样稿：先选“退回去”或者“接着称”。',mockNoUndo:'样稿：还没有可以退的。',mockNoHint:'样稿：提示只在选包裹的时候有。',
+    mockPick:'样稿：先放两个包裹上天平。',mockKnown:'样稿：这一对你已经知道了，换一对吧。'},
+  en:{docTitle:'Balloon Post · Weigh and sort · UI mock',mockTag:'MOCK NAVIGATION · not part of the game UI',navStart:'Start',navPick:'Pick two',navWeigh:'Weigh',navKnown:'Known',navOops:'Oops',navDone:'Sorted',navMap:'Map',
+    title:'Balloon Post',levelName:'Level 3 · Five parcels',weighs:'Weighings',weigh:'Weigh!',undo:'Undo',hint:'Hint',takeBack:'Take it back',keepGoing:'Keep going',again:'Play again',soundOn:'Sound: on',soundOff:'Sound: off',
+    n_red:'red',n_yellow:'yellow',n_green:'green',n_blue:'blue',n_purple:'purple',parcelAria:'{C} parcel',
+    r0:'the lightest',r1:'second lightest',r2:'in the middle',r3:'second heaviest',r4:'the heaviest',lighter:'lighter',heavier:'heavier',
+    sceneAlt:'Balloon Post on a sunny hill. Magpie stands on a little wooden post box beside a brass balance on a table. Five parcels sit on a rug in front: a red hatbox, a big yellow box, a tall green box, a small blue box and a flat purple box. A string joins two parcels when you know which is lighter; lighter parcels sit to the left. Five pink balloons, from small to big, are tied to the post office roof.',
+    mHello:'Lightest to heaviest! Can you do it in 7?',mHeavy:'{H} is heavier!',mKnown:'You know that one!',mTada:'Ta-da! All in order!',
+    capStart:'Magpie’s five parcels go by balloon: the lightest gets the smallest balloon. Line them up from lightest to heaviest, with as few weighings as you can! Careful: tricky Magpie always tips the scale the way that leaves more orders.',
+    capOne:'{C} is on the scale. Tap another parcel to weigh against it.',
+    capPick:'Which is heavier? If {x}: {a} orders stay. If {y}: {b} stay. Weigh them?',
+    capKnown:'You already know! {chain}, so {x} is lighter than {y}. Weighing them tells you nothing new.',capKnown1:'You already know! You weighed them: {x} is lighter than {y}.',link:'{a} is lighter than {b}',
+    capAns:'{H} is heavier! {d} orders went; {k} are left.',capHalf:'Half of them went in one go!',capNear:'Almost half went!',capSure:'{P} is surely {r}!',capNext:'Which two next?',
+    capOops:'Magpie made {h} heavier: {k} orders are left, and only {d} went. A more even pair would leave {best} at most. Now it takes one more weighing.',
+    hint1:'Each weighing can throw out half the orders at most: {seq}. Find two parcels where both answers keep about the same number!',
+    hint2:'Weigh {x} against {y}: {a} or {b} orders stay. That’s the most even!',pairsTitle:'Every pair: how many orders stay each way',
+    opTitle:'Orders still possible',opKey:'each strip: lightest to heaviest',footTap:'Tap two parcels to put them on the scale.',footOne:'Now tap one more.',heavierChip:'{c} heavier',footKnown:'You already know this pair.',footKept:'Magpie kept {k}; {d} went.',galAria:'{k} orders still possible',
+    resTitle:'All in order!',resSub:'You used {n} weighings.',barMine:'Your weighings',barBest:'Fewest possible',
+    noteBest:'Every weighing threw out about half: {seq}',noteMore:'Weighing {i}, {x} against {y}, only threw out {d} of {k}. A more even pair saves a weighing.',
+    tryAgain:'Try again',seeMap:'See the map',next:'Next level',
+    mapTitle:'All 120 orders',modeBest:'Clever way',modeYou:'Your way',modeRec:'Ways to sort',
+    mapSubBest:'Each strip is one way the parcels could line up. The clever way throws out about half of what’s left with every weighing, so 7 weighings are enough.',
+    mapSubYou:'These are your weighings. Each time, Magpie kept the bigger pile.',
+    mapSubRec:'Famous ways to sort, and how many weighings each needs when Magpie is tricky every time.',
+    step0:'Start',stepLbl:'Weighing {k}',stepDone:'Weighing {k} · done',recLbl:'Way {k}',recAll:'All ways',
+    b0:'All 120 orders start out possible. The ones each weighing throws out move to the front, so you can see how many went.',
+    bStep:'Weighing {i}: {x} against {y}. {a} orders had {x} heavier and {b} had {y} heavier: the most even. Magpie kept {kept}.',
+    bEnd:'One order left: that’s the answer! Nobody can do it in fewer than 7: 6 weighings can tell apart at most 2 × 2 × 2 × 2 × 2 × 2 = 64 orders, and there are 120.',
+    y0:'You started with 120 orders.',yStep:'Weighing {i}: {x} against {y} split the {k} orders {a} and {b}. Magpie kept {kept}.',yCostly:'A more even pair would have kept {h}.',
+    yEnd:'You sorted them in {c} weighings. The clever way needs 7.',
+    rec0:'If Magpie is tricky every time, this is how many weighings each way needs. Step through them!',recStep:'{name} ({algo}): {n} weighings.',recBest:'For five parcels, that’s the fewest possible.',fewest:'fewest',
+    rec_bubble_n:'Swap neighbours',rec_bubble_a:'bubble sort',rec_bubble_d:'Weigh each parcel against the next one and swap them if they’re the wrong way round. Go along the line again and again.',
+    rec_insEnd_n:'Add each from the end',rec_insEnd_a:'insertion sort',rec_insEnd_d:'Keep a line in order. Weigh each new parcel against the heaviest, then the next one down, until it finds its place.',
+    rec_insMid_n:'Add each at the middle',rec_insMid_a:'binary insertion sort',rec_insMid_d:'The same, but weigh each new parcel against the middle of the line first.',
+    rec_merge_n:'Sort halves, then merge',rec_merge_a:'merge sort',rec_merge_d:'Sort two small piles, then weigh the lightest of each pile against each other to join them into one line.',
+    rec_fj_n:'Pairs first, then the middle',rec_fj_a:'merge insertion (Ford–Johnson)',rec_fj_d:'Weigh the parcels in pairs, weigh the heavier ones against each other, then put the others in at the middle of the line.',
+    legAlive:'Still possible',legNow:'Thrown out by this weighing',legGone:'Thrown out earlier',legAnswer:'The answer',legSeg:'One weighing',legFewest:'Fewest possible',back:'Back',play:'Play',
+    mapAlt:'All 120 orders of the five parcels, each drawn as a strip of five colours from lightest to heaviest, in a grid. Above it, how many orders are still possible after each weighing.',mapAltRec:'Bars showing how many weighings each way of sorting needs: ',
+    prevStep:'Previous step',nextStep:'Next step',
+    mockStatic:'Mock: all sorted. Play again from the card, or Undo.',mockSound:'Mock: no audio is wired up, the icon just toggles.',mockLast:'Mock: only level 3 is drawn.',
+    mockLost:'Mock: choose Take it back or Keep going first.',mockNoUndo:'Mock: nothing to undo yet.',mockNoHint:'Mock: hints are for choosing a pair.',
+    mockPick:'Mock: put two parcels on the scale first.',mockKnown:'Mock: you already know that pair. Pick another.'}
+};
+
+var $=function(s){return document.querySelector(s);};
+var state={screen:'start',lang:'zh',muted:false,done:[],pans:[],tipped:false,lost:false,hint:0,fresh:false,mapMode:'best',mapStep:0,gen:0,backTo:null};
+function raw(k){var L=STR[state.lang];return L[k]!=null?L[k]:(STR.zh[k]!=null?STR.zh[k]:k);}
+/* English needs "1 order stays", "1 is left"; Chinese has no plurals */
+function one(s){return state.lang!=='en'?s:s.replace(/\b1 orders\b/g,'1 order').replace(/\b1 order stay\b/g,'1 order stays').replace(/\b1 stay\b/g,'1 stays').replace(/\b1 are left\b/g,'1 is left');}
+function fill(s,o){return one(s.replace(/\{(\w+)\}/g,function(m,k){return o&&o[k]!=null?o[k]:m;}));}
+function t(k,o){return fill(raw(k),o).replace(/\|/g,'');}
+function phs(v){return v.indexOf('|')<0?v:v.split('|').map(function(x){return '<span class="ph">'+x+'</span>';}).join('');}
+function ph(k,o){return phs(fill(raw(k),o));}
+function J(){return state.lang==='zh'?'':' ';}
+function cap(s){return state.lang==='zh'?s:s.charAt(0).toUpperCase()+s.slice(1);}
+var q1=function(v){return Math.round(v*10)/10;};
+
+/* ───────── The rules (the source of truth for Magpie's answers, the hints, the score and the map) ─────────
+   Level 3, "Five parcels". The child puts two parcels on the balance and weighs them. There are 5! = 120 orders the parcels
+   could be in; a weighing splits the orders still possible into "left heavier" and "right heavier".
+   Magpie hasn't really filled the parcels yet. She keeps every order that fits the weighings so far and tips the scale so that
+   the BIGGER pile of orders stays (on a tie, the pile that needs more weighings; then the parcel that LOOKS smaller is heavier).
+   She never fibs: every weighing stays true. So the score is the worst case, never luck. 7 weighings is the fewest
+   (2⁶ = 64 < 120 ≤ 128 = 2⁷), and it leaves no slack: every weighing must keep at most 64, 32, 16, 8, 4, 2, then 1 order.
+   Swapping neighbours (bubble sort) takes 10; adding each parcel from the end of the line (insertion sort) takes 10; adding each
+   at the middle (binary insertion) or merge sort takes 8. "Make both answers keep the same number" finds 7, and on five parcels
+   it makes exactly the weighings of merge insertion (Ford–Johnson): two pairs, the two heavier ones, then the rest in at the middle.
+   A pair whose order already follows from the weighings ("you already know") is not weighed at all. */
+var IDS=['red','yellow','green','blue','purple'];
+var LOOK=[2,5,3,1,4];   /* how big each parcel looks: a hatbox, a big box, a tall box, a small box, a flat box */
+var P=[];
+(function gen(a,used){if(a.length===5){P.push(a.slice());return;}for(var i=0;i<5;i++) if(!used[i]){used[i]=1;a.push(i);gen(a,used);a.pop();used[i]=0;}})([],[]);
+var POS=P.map(function(p){var r=[];p.forEach(function(x,k){r[x]=k;});return r;});   /* POS[o][x] = place of parcel x in order o, 0 = lightest */
+var ALLS=P.map(function(_,i){return i;});
+function lt(o,a,b){return POS[o][a]<POS[o][b];}
+var PAIRS=[];for(var pa=0;pa<5;pa++) for(var pb=pa+1;pb<5;pb++) PAIRS.push([pa,pb]);
+/* R[a][b]: a is lighter than b in every order still possible (weighed, or worked out from weighings) */
+function relOf(S){var R=[];for(var a=0;a<5;a++){R[a]=[];for(var b=0;b<5;b++) R[a][b]=a!==b&&S.every(function(o){return lt(o,a,b);});}return R;}
+function knownPair(R,x,y){return R[x][y]||R[y][x];}
+function keyOf(S){var R=relOf(S),m=0;for(var a=0;a<5;a++) for(var b=0;b<5;b++) if(R[a][b]) m|=1<<(a*5+b);return m;}
+function splitOf(S,x,y){var X=[],Y=[];S.forEach(function(o){(lt(o,y,x)?X:Y).push(o);});return {X:X,Y:Y};}   /* X: x is heavier */
+/* the fewest weighings that are sure to sort S, whatever Magpie does */
+var MEMO={};
+function best(S){
+  if(S.length<=1) return 0;
+  var k=keyOf(S);if(MEMO[k]!=null) return MEMO[k];
+  var b=99;PAIRS.forEach(function(p){var s=splitOf(S,p[0],p[1]);if(s.X.length&&s.Y.length) b=Math.min(b,1+best(magpie(S,p[0],p[1]).keep));});
+  return (MEMO[k]=b);
+}
+/* Magpie's answer when x (left pan) and y (right pan) are weighed while the orders in S still fit */
+function magpie(S,x,y){
+  var s=splitOf(S,x,y),nX=s.X.length,nY=s.Y.length,xh;
+  if(nX!==nY) xh=nX>nY; else{var bx=best(s.X),by=best(s.Y);xh=bx!==by?bx>by:LOOK[x]<LOOK[y];}
+  return {x:x,y:y,nX:nX,nY:nY,heavy:xh?x:y,light:xh?y:x,keep:xh?s.X:s.Y,drop:xh?s.Y:s.X};
+}
+function usefulPairs(S){return PAIRS.filter(function(p){var s=splitOf(S,p[0],p[1]);return s.X.length&&s.Y.length;});}
+var BEST=best(ALLS);
+/* the hint's pair: sure to need the fewest weighings; then the most even split; then the first in pair order */
+function hintPair(S){
+  return usefulPairs(S).map(function(p){var m=magpie(S,p[0],p[1]);return {p:p,b:best(m.keep),e:Math.abs(m.nX-m.nY)};})
+    .sort(function(a,b){return (a.b-b.b)||(a.e-b.e)||(PAIRS.indexOf(a.p)-PAIRS.indexOf(b.p));})[0].p;
+}
+function walk(S,chooser){var out=[];while(S.length>1&&out.length<20){var p=chooser(S);if(!p) break;var m=magpie(S,p[0],p[1]);m.k=S.length;m.S=S;out.push(m);S=m.keep;}return out;}
+/* the clever way, for the map: the hint's pair every time (on this level that is merge insertion, 7 weighings) */
+var CLEVER=walk(ALLS,hintPair);
+/* famous ways to sort, played against Magpie. A comparison that already follows from earlier weighings is not weighed. */
+function recBubble(S){var R=relOf(S),line=[0,1,2,3,4];for(var pass=0;pass<4;pass++) for(var i=0;i<4-pass;i++){var a=line[i],b=line[i+1];if(!knownPair(R,a,b)) return [a,b];if(R[b][a]){line[i]=b;line[i+1]=a;}}return null;}
+function recIns(mid){return function(S){var R=relOf(S),sorted=[0];for(var k=1;k<5;k++){var lo=0,hi=sorted.length;while(lo<hi){var md=mid?Math.floor((lo+hi)/2):hi-1,y=sorted[md];if(!knownPair(R,k,y)) return [y,k];if(R[k][y]) hi=md; else lo=md+1;}sorted.splice(lo,0,k);}return null;};}
+function recMerge(S){
+  var R=relOf(S);
+  function ms(arr){
+    if(arr.length<=1) return {arr:arr};
+    var m=Math.floor(arr.length/2),L=ms(arr.slice(0,m));if(L.need) return L;var Rt=ms(arr.slice(m));if(Rt.need) return Rt;
+    var out=[],i=0,j=0;
+    while(i<L.arr.length&&j<Rt.arr.length){var a=L.arr[i],b=Rt.arr[j];if(!knownPair(R,a,b)) return {need:[a,b]};if(R[a][b]){out.push(a);i++;}else{out.push(b);j++;}}
+    return {arr:out.concat(L.arr.slice(i),Rt.arr.slice(j))};
+  }
+  var r=ms([0,1,2,3,4]);return r.need||null;
+}
+var RECIPES=[{id:'bubble',n:walk(ALLS,recBubble).length},{id:'insEnd',n:walk(ALLS,recIns(false)).length},{id:'insMid',n:walk(ALLS,recIns(true)).length},
+  {id:'merge',n:walk(ALLS,recMerge).length},{id:'fj',n:CLEVER.length}];
+/* the game so far, replayed from the child's weighings */
+function game(){
+  var S=ALLS,steps=[];
+  state.done.forEach(function(p){
+    var before=best(S),m=magpie(S,p[0],p[1]),u=usefulPairs(S);
+    m.k=S.length;m.S=S;m.costly=1+best(m.keep)>before;
+    m.h=Math.min.apply(null,u.map(function(q){return magpie(S,q[0],q[1]).keep.length;}));
+    steps.push(m);S=m.keep;
+  });
+  return {S:S,steps:steps,n:steps.length,done:S.length===1,last:steps.length?steps[steps.length-1]:null};
+}
+function mode(G){return state.lost?'lost':(G.done?'done':'play');}
+/* a parcel's place (0 = lightest) when every order still possible agrees on it, else -1 */
+function ranks(S){var r=[];for(var p=0;p<5;p++){var lo=9,hi=-1;S.forEach(function(o){var k=POS[o][p];if(k<lo) lo=k;if(k>hi) hi=k;});r[p]=lo===hi?lo:-1;}return r;}
+/* the strings on the rug: a is lighter than b and nothing known sits between them */
+function covers(R){var c=[];for(var a=0;a<5;a++) for(var b=0;b<5;b++) if(R[a][b]){var mid=false;for(var x=0;x<5;x++) if(R[a][x]&&R[x][b]) mid=true;if(!mid) c.push([a,b]);}return c;}
+/* the chain of strings that shows lo < hi, for "you already know" */
+function chainOf(R,lo,hi){
+  var cv=covers(R),prev={},q=[lo];prev[lo]=-1;
+  while(q.length){var a=q.shift();if(a===hi) break;cv.forEach(function(e){if(e[0]===a&&prev[e[1]]==null){prev[e[1]]=a;q.push(e[1]);}});}
+  var path=[hi];while(prev[path[0]]!==-1&&prev[path[0]]!=null) path.unshift(prev[path[0]]);return path;
+}
+function halvings(k){var s=[k];while(k>1){k=Math.ceil(k/2);s.push(k);}return s.join(' → ');}
+function nm(i){return t('n_'+IDS[i]);}
+function Nm(i){return cap(nm(i));}
+
+/* ───────── Art ───────── */
+var INK='#2B2850';
+var PC={red:{f:'#EC5A43',d:'#B83A26',l:'#FFE0DA'},yellow:{f:'#FFC233',d:'#C98F12',l:'#FFF1C7'},green:{f:'#3DB37A',d:'#23835A',l:'#D8F3E5'},
+        blue:{f:'#3E8DD6',d:'#2462A0',l:'#DCEBFA'},purple:{f:'#9B6BD6',d:'#6B44A8',l:'#EEE3FB'}};
+function col(i){return PC[IDS[i]].f;}
+var PSIZE={red:[78,67],yellow:[90,76],green:[54,86],blue:[46,44],purple:[98,40]};
+function eye(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+INK+'"/><circle cx="'+q1(x+r*.35)+'" cy="'+q1(y-r*.38)+'" r="'+q1(r*.38)+'" fill="#fff"/>';}
+function starPath(x,y,r){var d='';for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,k=i%2?r*.45:r;d+=(i?'L':'M')+q1(x+Math.cos(a)*k)+','+q1(y+Math.sin(a)*k);}return d+'Z';}
+function bow(x,y,c,dc,s){return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><path d="M0,0C-6,-12 -20,-14 -20,-6C-20,1 -8,2 0,0ZM0,0C6,-12 20,-14 20,-6C20,1 8,2 0,0Z" fill="'+c+'" stroke="'+dc+'" stroke-width="2.2" stroke-linejoin="round"/><circle r="3.6" fill="'+c+'" stroke="'+dc+'" stroke-width="2"/></g>';}
+/* the five parcels, origin at the middle of the bottom edge. They look nothing like their weights. */
+function parcelArt(id){
+  var c=PC[id],s='';
+  if(id==='yellow'){   /* a big box tied with string */
+    s+='<rect x="-45" y="-76" width="90" height="76" rx="7" fill="'+c.f+'" stroke="'+c.d+'" stroke-width="3"/><path d="M-43,-62H43" stroke="'+c.d+'" stroke-width="2" opacity=".45"/>';
+    s+='<path d="M0,-76V-1M-44,-38H44" stroke="#8A5A2B" stroke-width="4"/>'+bow(0,-76,'#C58C55','#8A5A2B');
+    s+='<g transform="translate(25,-22) rotate(10)"><rect x="-11" y="-7" width="22" height="14" rx="3" fill="#fff" stroke="#8A5A2B" stroke-width="1.8"/><circle cx="-6.5" cy="0" r="1.8" fill="#8A5A2B"/><path d="M-2,-2h8M-2,2h6" stroke="#C9B48A" stroke-width="1.6" stroke-linecap="round"/></g>';
+  }else if(id==='green'){   /* a tall box with a ribbon */
+    s+='<rect x="-27" y="-86" width="54" height="86" rx="6" fill="'+c.f+'" stroke="'+c.d+'" stroke-width="3"/>';
+    s+='<rect x="-5.5" y="-85" width="11" height="84" fill="'+c.l+'"/><rect x="-26" y="-52" width="52" height="10" fill="'+c.l+'"/>'+bow(0,-86,c.l,c.d);
+  }else if(id==='red'){   /* a round hatbox */
+    s+='<path d="M-37,-52V-9A37,9 0 0 0 37,-9V-52Z" fill="'+c.f+'" stroke="'+c.d+'" stroke-width="3" stroke-linejoin="round"/>';
+    s+='<path d="M-6,-52H6V-0.4L-6,-0.4Z" fill="'+c.l+'"/>';
+    s+='<path d="M-39,-50V-58A39,9 0 0 1 39,-58V-50A39,9 0 0 1 -39,-50Z" fill="#F47C66" stroke="'+c.d+'" stroke-width="3" stroke-linejoin="round"/>';
+    s+='<ellipse cx="0" cy="-58" rx="39" ry="9" fill="#F79380" stroke="'+c.d+'" stroke-width="3"/>'+bow(0,-62,c.l,c.d);
+  }else if(id==='blue'){   /* a small box with a star sticker */
+    s+='<rect x="-23" y="-44" width="46" height="44" rx="5" fill="'+c.f+'" stroke="'+c.d+'" stroke-width="3"/><path d="M-22,-35H22" stroke="'+c.d+'" stroke-width="2" opacity=".5"/>';
+    s+='<path d="'+starPath(0,-17,11)+'" fill="#fff" stroke="'+c.d+'" stroke-width="1.6" stroke-linejoin="round"/>';
+  }else{   /* purple: a flat wide box */
+    s+='<rect x="-49" y="-40" width="98" height="40" rx="6" fill="'+c.f+'" stroke="'+c.d+'" stroke-width="3"/>';
+    s+='<rect x="-51" y="-40" width="102" height="13" rx="5" fill="#B48FE6" stroke="'+c.d+'" stroke-width="3"/><rect x="-5" y="-39" width="10" height="38" fill="'+c.l+'"/>'+bow(0,-40,c.l,c.d,.85);
+  }
+  return s;
+}
+function balloon(x,y,r,cls,delay){
+  var ry=q1(r*1.18);
+  return '<g class="'+(cls||'')+'"'+(delay!=null?' style="animation-delay:'+delay+'s"':'')+'><ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+ry+'" fill="#F7A8C4" stroke="#D9729A" stroke-width="2.6"/>'+
+    '<ellipse cx="'+q1(x-r*.35)+'" cy="'+q1(y-r*.42)+'" rx="'+q1(r*.2)+'" ry="'+q1(r*.32)+'" fill="#fff" opacity=".7" transform="rotate(-20 '+q1(x-r*.35)+' '+q1(y-r*.42)+')"/>'+
+    '<path d="M'+x+','+q1(y+ry)+'l-4,6h8Z" fill="#D9729A"/></g>';
+}
+/* Magpie, facing right. Origin = her feet */
+function magpieSvg(face,pose){
+  var K='#25273D',W='#FFFFFF',T='#2C7F8F',T2='#62C0C8',s='';
+  s+='<g class="sway" style="transform-origin:-12px -36px"><path d="M-12,-40C-44,-34 -84,-18 -112,-2L-105,8C-80,-2 -44,-16 -6,-26Z" fill="'+T+'" stroke="'+K+'" stroke-width="2.4" stroke-linejoin="round"/>'+
+     '<path d="M-30,-33C-56,-25 -80,-13 -100,-1" stroke="'+T2+'" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g>';
+  s+='<path d="M-6,-20 -8,-3M8,-20 9,-3" stroke="'+K+'" stroke-width="4" stroke-linecap="round"/><path d="M-17,-1H1M-1,-1H19" stroke="'+K+'" stroke-width="3.4" stroke-linecap="round"/>';
+  s+='<g class="breathe" style="transform-origin:0 -20px">';
+  s+='<ellipse cx="0" cy="-50" rx="30" ry="33" transform="rotate(-18 0 -50)" fill="'+K+'"/><ellipse cx="11" cy="-41" rx="17" ry="23" transform="rotate(-18 11 -41)" fill="'+W+'"/>';
+  if(pose==='cheer'){   /* the wing flung up behind her back */
+    s+='<path d="M-18,-56C-44,-74 -64,-100 -70,-132C-56,-120 -46,-110 -38,-102C-42,-118 -40,-132 -32,-142C-22,-118 -12,-92 4,-58Z" fill="'+K+'" stroke="#3A3D58" stroke-width="2" stroke-linejoin="round"/>'+
+       '<path d="M-14,-62C-28,-74 -38,-86 -44,-98C-32,-92 -22,-82 -8,-66Z" fill="'+W+'"/><path d="M-70,-132C-56,-120 -46,-110 -38,-102C-42,-118 -40,-132 -32,-142C-38,-132 -46,-126 -52,-122C-58,-124 -64,-128 -70,-132Z" fill="'+T+'"/>';
+  }else if(pose==='point'){   /* the wing held out towards the scale, below her beak */
+    s+='<path d="M-14,-64C10,-72 46,-72 82,-62C72,-56 58,-52 42,-50C56,-46 66,-42 72,-36C48,-32 16,-36 -8,-44Z" fill="'+K+'" stroke="#3A3D58" stroke-width="2" stroke-linejoin="round"/>'+
+       '<path d="M-6,-62C10,-67 26,-68 42,-66C30,-61 16,-59 2,-57Z" fill="'+W+'"/><path d="M82,-62C72,-56 58,-52 42,-50C56,-46 66,-42 72,-36C66,-44 72,-54 82,-62Z" fill="'+T+'"/>';
+  }else{
+    s+='<path d="M-26,-64C-8,-74 16,-66 18,-48C8,-36 -16,-30 -38,-36C-34,-48 -32,-58 -26,-64Z" fill="'+K+'" stroke="#3A3D58" stroke-width="2" stroke-linejoin="round"/>'+
+       '<path d="M-22,-64C-6,-71 10,-66 14,-56C2,-58 -10,-58 -24,-55Z" fill="'+W+'"/><path d="M-38,-36C-18,-32 2,-36 18,-48C14,-34 -6,-26 -42,-30Z" fill="'+T+'"/>';
+  }
+  s+='<circle cx="14" cy="-90" r="20" fill="'+K+'"/><path d="M31,-96L54,-89L31,-82Z" fill="#1A1B2B" stroke="'+K+'" stroke-width="1.5" stroke-linejoin="round"/>';
+  if(face==='happy') s+='<path d="M14,-92Q20,-100 26,-92" stroke="'+W+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+  else{
+    var big=face==='wow';
+    s+='<circle cx="20" cy="-93" r="'+(big?8:6.6)+'" fill="'+W+'"/><g class="blink">'+eye(21,-93,big?4.8:4)+'</g>';
+    if(face==='smug') s+='<path d="M12.6,-94A7.6,7.6 0 0 1 27.4,-94Z" fill="'+K+'"/><path d="M12,-104 28,-100" stroke="'+W+'" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>';
+  }
+  return s+'</g>';
+}
+function cloud(x,y,s,del){return '<g class="cloud" style="animation-delay:'+del+'s"><g transform="translate('+x+','+y+') scale('+s+')" fill="#fff" opacity=".92"><ellipse cx="0" cy="0" rx="46" ry="22"/><ellipse cx="-28" cy="6" rx="28" ry="16"/><ellipse cx="30" cy="5" rx="30" ry="17"/><ellipse cx="6" cy="-14" rx="26" ry="18"/></g></g>';}
+function buildBg(){
+  var s='';
+  s+='<rect x="-1400" y="-1800" width="4000" height="2190" fill="url(#gSky)"/>';
+  s+='<circle cx="566" cy="56" r="70" fill="url(#gSun)"/><circle cx="566" cy="56" r="28" fill="#FFE27A"/>';
+  s+=cloud(420,52,.9,-3)+cloud(1010,70,1.1,-8)+cloud(-80,120,1,-5)+cloud(600,150,.55,-11);
+  s+='<path d="M-1400,372C-900,330 -500,352 -100,340C150,332 260,300 430,318C600,336 700,312 900,326C1300,352 1800,330 2600,350V420H-1400Z" fill="#B7E39B"/>';
+  s+='<rect x="-1400" y="380" width="4000" height="700" fill="url(#gGrass)"/>';
+  s+='<path d="M-1400,382C-200,374 600,386 2600,378" stroke="#7FC566" stroke-width="3" fill="none"/>';
+  /* Balloon Post: a little hut with a letter on its sign */
+  s+='<g transform="translate(718,0)"><rect x="-68" y="236" width="136" height="148" rx="6" fill="#FFF1D6" stroke="#D9B88A" stroke-width="3"/>'+
+     '<path d="M-84,244 0,184 84,244Z" fill="#E07A52" stroke="#B9583A" stroke-width="3.5" stroke-linejoin="round"/><path d="M-84,244H84" stroke="#B9583A" stroke-width="5" stroke-linecap="round"/>'+
+     '<rect x="-24" y="314" width="48" height="70" rx="22" fill="#8EC6E6" stroke="#5B98BD" stroke-width="3"/><circle cx="14" cy="352" r="3" fill="#5B98BD"/>'+
+     '<circle cx="0" cy="276" r="22" fill="#fff" stroke="#D9B88A" stroke-width="3"/><rect x="-13" y="267" width="26" height="18" rx="3" fill="#FFF8E6" stroke="#E07A52" stroke-width="2.4"/><path d="M-12,268 0,278 12,268" fill="none" stroke="#E07A52" stroke-width="2.4" stroke-linejoin="round"/>'+
+     '<rect x="-60" y="300" width="26" height="26" rx="5" fill="#BDE6F6" stroke="#D9B88A" stroke-width="2.6"/><rect x="34" y="300" width="26" height="26" rx="5" fill="#BDE6F6" stroke="#D9B88A" stroke-width="2.6"/></g>';
+  /* the table under the balance */
+  s+='<rect x="314" y="328" width="12" height="62" rx="4" fill="#A86E3C"/><rect x="604" y="328" width="12" height="62" rx="4" fill="#A86E3C"/>';
+  s+='<rect x="296" y="316" width="338" height="16" rx="6" fill="#C98B4F" stroke="#8A5A2B" stroke-width="2.6"/>';
+  /* Magpie's post box */
+  s+='<rect x="144" y="320" width="12" height="70" rx="4" fill="#A86E3C"/><rect x="110" y="288" width="80" height="36" rx="8" fill="#C98B4F" stroke="#8A5A2B" stroke-width="2.6"/><rect x="132" y="298" width="36" height="6" rx="3" fill="#6B4322"/>';
+  $('#bg').innerHTML=s;
+}
+/* the five balloons waiting on the roof, small to big; on the finish they come down to the parcels */
+var HUTB=[[652,148,13],[680,112,17],[714,84,21],[750,62,25],[786,52,29]];
+function hutBalloons(){
+  var s='';
+  HUTB.forEach(function(b,i){
+    s+='<g class="bob" style="animation-delay:'+(-i*.5)+'s"><path d="M'+b[0]+','+q1(b[1]+b[2]*1.18+6)+'Q'+q1((b[0]+718)/2+6)+','+q1((b[1]+184)/2+20)+' 718,184" stroke="#8A6D8F" stroke-width="1.6" fill="none"/>'+balloon(b[0],b[1],b[2])+'</g>';
+  });
+  return s;
+}
+
+/* ───────── Art: the balance. Origin = the middle of its foot, on the table top ───────── */
+var PIV=-136,BL=135,SL=96;
+function panAt(ex,ey,p,live,ghost){
+  var s='<path d="M'+ex+','+ey+'L'+(ex-50)+','+(ey+SL)+'M'+ex+','+ey+'L'+(ex+50)+','+(ey+SL)+'" stroke="#A8741F" stroke-width="2.2"/>';
+  if(p!=null) s+=onPan(p,ex,ey+SL,live);
+  s+='<path d="M'+(ex-58)+','+(ey+SL)+'A58,15 0 0 0 '+(ex+58)+','+(ey+SL)+'Z" fill="url(#gBrass)" stroke="#A8741F" stroke-width="3" stroke-linejoin="round"/>';
+  return s+'<circle cx="'+ex+'" cy="'+ey+'" r="5.5" fill="#E0A93B" stroke="#A8741F" stroke-width="2.4"/>';
+}
+function onPan(p,x,y,live){
+  var id=IDS[p],sc=.9;
+  return '<g transform="translate('+x+','+y+')" data-parcel="'+p+'"'+(live?' role="button" tabindex="0" aria-label="'+t('parcelAria',{C:Nm(p)})+'"':'')+'><g transform="scale('+sc+')">'+parcelArt(id)+'</g>'+
+    '<rect class="cfocus" x="'+q1(-PSIZE[id][0]*sc/2-6)+'" y="'+q1(-PSIZE[id][1]*sc-8)+'" width="'+q1(PSIZE[id][0]*sc+12)+'" height="'+q1(PSIZE[id][1]*sc+12)+'" rx="10" fill="none" stroke="none"/></g>';
+}
+function balanceSvg(G,m){
+  var th=0,pans=m==='done'?[]:state.pans,live=m==='play',anim=false;
+  if(state.tipped&&G.last&&m!=='done'){th=G.last.heavy===G.last.x?-9:9;anim=state.fresh;}
+  var r=th*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),ends=[[q1(-BL*c),q1(PIV-BL*sn)],[q1(BL*c),q1(PIV+BL*sn)]],s='';
+  s+='<path d="M-62,0-46,-20H46L62,0Z" fill="url(#gBrass)" stroke="#A8741F" stroke-width="3" stroke-linejoin="round"/>';
+  s+='<rect x="-8" y="'+PIV+'" width="16" height="'+(-PIV-18)+'" rx="5" fill="url(#gBrass)" stroke="#A8741F" stroke-width="3"/>';
+  /* the dial: the needle is fixed to the beam */
+  s+='<path d="M-34,'+(PIV-4)+'A34,34 0 0 1 34,'+(PIV-4)+'Z" fill="#FFF8E6" stroke="#A8741F" stroke-width="3" stroke-linejoin="round"/>';
+  for(var i=-2;i<=2;i++){var a=(i*18-90)*Math.PI/180;s+='<path d="M'+q1(Math.cos(a)*27)+','+q1(PIV-4+Math.sin(a)*27)+'L'+q1(Math.cos(a)*32)+','+q1(PIV-4+Math.sin(a)*32)+'" stroke="'+(i?'#C9A877':'#3DB37A')+'" stroke-width="'+(i?2.4:3.4)+'" stroke-linecap="round"/>';}
+  [0,1].forEach(function(k){
+    var e=ends[k],pd='';
+    if(anim){var dy=q1((k?1:-1)*BL*sn),dx=q1((k?1:-1)*BL*(1-c));pd=' class="tippan" style="--dx:'+(k?dx:-dx)+'px;--dy:'+(-dy)+'px"';}
+    s+='<g'+pd+'>'+panAt(e[0],e[1],pans[k],live,false)+'</g>';
+  });
+  var beam='<path d="M0,0V-30" stroke="'+INK+'" stroke-width="3.4" stroke-linecap="round"/><circle cy="-30" r="3.4" fill="'+INK+'"/>'+
+    '<rect x="'+(-BL-4)+'" y="-6" width="'+(2*BL+8)+'" height="12" rx="6" fill="url(#gBrass)" stroke="#A8741F" stroke-width="3"/>';
+  s+='<g transform="translate(0,'+PIV+')"><g'+(anim?' class="tipbeam" style="--a:'+th+'deg"':' transform="rotate('+th+')"')+'>'+beam+'</g><circle r="10" fill="#FFD978" stroke="#A8741F" stroke-width="3"/></g>';
+  return s;
+}
+
+/* ───────── Art: the rug and what the child knows. Lighter parcels sit to the left; a string joins a and b when a is surely lighter
+   and nothing known sits between them. Parcels joined by strings form a group; parcels not weighed yet stand on their own. ───────── */
+var MATY=472,MCW=118,MGAP=34,MRH=74;
+function layoutMat(R){
+  var comps=[],seen=[],layer=[0,0,0,0,0],p,q;
+  for(p=0;p<5;p++){if(seen[p]) continue;var cc=[],st=[p];seen[p]=1;while(st.length){var a=st.pop();cc.push(a);for(var b=0;b<5;b++) if(!seen[b]&&knownPair(R,a,b)){seen[b]=1;st.push(b);}}cc.sort();comps.push(cc);}
+  comps.sort(function(a,b){return ((b.length>1)-(a.length>1))||(b.length-a.length)||(a[0]-b[0]);});
+  for(var it=0;it<5;it++) for(p=0;p<5;p++) for(q=0;q<5;q++) if(R[q][p]&&layer[q]+1>layer[p]) layer[p]=layer[q]+1;
+  var pos=[],xcur=0,rows=1;
+  comps.forEach(function(cc){
+    var L=0,rowOf={};cc.forEach(function(x){L=Math.max(L,layer[x]);});
+    for(var l=0;l<=L;l++){
+      var arr=cc.filter(function(x){return layer[x]===l;});
+      arr.sort(function(a,b){return (bary(a)-bary(b))||(a-b);});
+      arr.forEach(function(x,i){rowOf[x]=i-(arr.length-1)/2;});
+      rows=Math.max(rows,arr.length);
+    }
+    function bary(x){var s=0,n=0;cc.forEach(function(y){if(R[y][x]&&rowOf[y]!=null){s+=rowOf[y];n++;}});return n?s/n:0;}
+    cc.forEach(function(x){pos[x]={x:xcur+layer[x]*MCW,row:rowOf[x]};});
+    xcur+=L*MCW+MCW+MGAP;
+  });
+  var w=xcur-MCW-MGAP,x0=410-w/2,sc=Math.min(1,136/(rows*MRH));
+  pos.forEach(function(o){o.x=q1(x0+o.x);o.y=q1(MATY+o.row*MRH*sc);});
+  return {pos:pos,sc:sc,rows:rows};
+}
+function matSvg(G,m,R){
+  var lay=layoutMat(R),pos=lay.pos,ps=.78*lay.sc,rk=ranks(G.S),onp={},s='',live=m==='play',fx='';
+  (m==='done'?[]:state.pans).forEach(function(p){onp[p]=1;});
+  s+='<rect x="24" y="392" width="772" height="194" rx="28" fill="#F7E9CB" stroke="#fff" stroke-width="4"/><rect x="38" y="404" width="744" height="170" rx="20" fill="none" stroke="#E3CF9F" stroke-width="2.6" stroke-dasharray="11 8"/>';
+  /* the ruler: lighter on the left, heavier on the right */
+  s+='<g transform="translate(0,560)" fill="#8A7A5C"><use href="#i-feather" x="48" y="-14" width="24" height="24" style="color:#8A7A5C"/><text x="78" y="5" font-size="17">'+t('lighter')+'</text>'+
+     '<path d="M'+(state.lang==='zh'?104:142)+',0H'+(state.lang==='zh'?706:668)+'" stroke="#CDB98E" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><path d="M'+(state.lang==='zh'?706:668)+',-6 '+(state.lang==='zh'?716:678)+',0 '+(state.lang==='zh'?706:668)+',6Z" fill="#CDB98E"/>'+
+     '<text x="742" y="5" font-size="17" text-anchor="end">'+t('heavier')+'</text><use href="#i-weight" x="748" y="-13" width="24" height="24" style="color:#8A7A5C"/></g>';
+  function half(p){var z=PSIZE[IDS[p]];return [z[0]*ps/2,z[1]*ps/2];}
+  /* "you already know": the chain of strings lights up */
+  var hl={};
+  if(live&&!state.tipped&&state.pans.length===2&&knownPair(R,state.pans[0],state.pans[1])){
+    var a=state.pans[0],b=state.pans[1],path=R[a][b]?chainOf(R,a,b):chainOf(R,b,a);
+    for(var i=1;i<path.length;i++) hl[path[i-1]+'-'+path[i]]=1;
+  }
+  covers(R).forEach(function(e){
+    var A=pos[e[0]],B=pos[e[1]],x1=q1(A.x+half(e[0])[0]+5),x2=q1(B.x-half(e[1])[0]-5),y1=A.y,y2=B.y,mx=q1((x1+x2)/2),my=q1((y1+y2)/2),d='M'+x1+','+y1+'C'+q1(x1+40)+','+y1+' '+q1(x2-40)+','+y2+' '+x2+','+y2;
+    if(hl[e[0]+'-'+e[1]]) s+='<path class="pulse" d="'+d+'" stroke="#FFD24A" stroke-width="14" fill="none" stroke-linecap="round"/>';
+    s+='<path d="'+d+'" stroke="#9B7652" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M'+q1(mx-5)+','+q1(my-6)+'L'+q1(mx+6)+','+my+'L'+q1(mx-5)+','+q1(my+6)+'Z" fill="#9B7652"/>';
+  });
+  IDS.forEach(function(id,p){
+    var o=pos[p],h=half(p),inner;
+    if(onp[p]){
+      inner='<rect x="'+q1(-h[0]-4)+'" y="'+q1(-h[1]-4)+'" width="'+q1(2*h[0]+8)+'" height="'+q1(2*h[1]+8)+'" rx="10" fill="rgba(255,255,255,.35)" stroke="#C9A877" stroke-width="2.6" stroke-dasharray="7 6"/>';
+    }else{
+      inner='<g transform="translate(0,'+q1(h[1])+') scale('+q1(ps)+')">'+parcelArt(id)+'</g>';
+      if(rk[p]>=0) inner+='<g transform="translate('+q1(-h[0]-2)+','+q1(-h[1]-2)+')"><circle r="13" fill="#FFD24A" stroke="#fff" stroke-width="3"/><text y="5.5" text-anchor="middle" font-size="16" fill="'+INK+'">'+(rk[p]+1)+'</text></g>';
+    }
+    inner+='<rect class="cfocus" x="'+q1(-h[0]-8)+'" y="'+q1(-h[1]-10)+'" width="'+q1(2*h[0]+16)+'" height="'+q1(2*h[1]+18)+'" rx="12" fill="none" stroke="none"/>';
+    var pop=state.fresh&&G.last&&(p===G.last.x||p===G.last.y)&&!onp[p];
+    s+='<g transform="translate('+o.x+','+o.y+')" data-parcel="'+p+'"'+(live?' role="button" tabindex="0" aria-label="'+t('parcelAria',{C:Nm(p)})+'" aria-pressed="'+!!onp[p]+'"':' aria-hidden="true"')+'><g'+(pop?' class="popin"':'')+'>'+inner+'</g></g>';
+    /* the finish: each parcel gets its balloon, the lightest the smallest */
+    if(m==='done'){
+      var r=17+rk[p]*6.5,top=o.y-h[1],cy=q1(top-44-r*1.18);
+      fx+='<g class="rise" style="animation-delay:'+(rk[p]*.12)+'s"><g class="bob" style="animation-delay:'+(-rk[p]*.4)+'s"><path d="M'+o.x+','+q1(cy+r*1.18+6)+'Q'+q1(o.x+8)+','+q1((cy+top)/2+8)+' '+o.x+','+q1(top-6)+'" stroke="#8A6D8F" stroke-width="1.8" fill="none"/>'+balloon(o.x,cy,r)+'</g></g>';
+    }
+  });
+  return {svg:s,fx:fx};
+}
+
+function textLines(str,max){
+  if(state.lang==='zh'){var parts=str.split('|'),L=[],cur='';parts.forEach(function(p){if(cur&&(cur+p).length>max){L.push(cur);cur=p;}else cur+=p;});if(cur) L.push(cur);return L;}
+  var w=str.replace(/\|/g,'').split(' '),L2=[],c='';w.forEach(function(x){if(c&&(c+' '+x).length>max){L2.push(c);c=x;}else c=c?c+' '+x:x;});if(c) L2.push(c);return L2;
+}
+/* Magpie's bubble: hello at the start; after a weighing, which parcel is heavier; "you know that one"; ta-da */
+function bubbleSvg(G,m,R){
+  var key=null,o={},colr=INK,big=false;
+  if(m==='done'){key='mTada';big=true;}
+  else if(state.tipped&&G.last){key='mHeavy';o={H:Nm(G.last.heavy)};colr=PC[IDS[G.last.heavy]].d;big=true;}
+  else if(state.pans.length===2&&knownPair(R,state.pans[0],state.pans[1])) key='mKnown';
+  else if(!G.n&&!state.pans.length) key='mHello';
+  if(!key) return '';
+  var lines=textLines(fill(raw(key),o),state.lang==='zh'?7:16),fs=big?(state.lang==='zh'?34:29):24,lh=fs*1.22,y0=q1(80-(lines.length-1)*lh/2+fs*.35);
+  return '<g'+(state.fresh?' class="popin"':'')+'><path d="M176,140 186,176 204,138Z" fill="#FFF8E6" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><rect x="34" y="14" width="300" height="130" rx="32" fill="#FFF8E6" stroke="#fff" stroke-width="4"/>'+
+    '<path d="M180,142 186,170 198,142Z" fill="#FFF8E6"/>'+
+    lines.map(function(l,i){return '<text x="184" y="'+q1(y0+i*lh)+'" text-anchor="middle" font-size="'+fs+'" fill="'+colr+'">'+l+'</text>';}).join('')+'</g>';
+}
+function confetti(){
+  var seed=11,cols=['#FF8F3F','#FFD24A','#EC5A43','#3DB37A','#4AA8DC','#F7A8C4','#FFFFFF','#9B6BD6'],s='';
+  function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  for(var i=0;i<40;i++){
+    var x=Math.round(-260+rnd()*1720),rest=Math.round(60+rnd()*520),dur=(3.6+rnd()*3.4).toFixed(2),del=(-rnd()*7).toFixed(2),rot=Math.round(rnd()*360),c=cols[i%cols.length],
+        st=' style="--rest:'+rest+'px;--rot:'+rot+'deg;animation-duration:'+dur+'s;animation-delay:'+del+'s"';
+    var shape=i%5===0?'<path class="conf" d="'+starPath(0,0,11)+'" fill="#FFD24A" stroke="#fff" stroke-width="1.5"'+st+'/>':(i%3===0?'<circle class="conf" r="7" fill="'+c+'"'+st+'/>':'<rect class="conf" x="-6" y="-10" width="12" height="20" rx="3" fill="'+c+'"'+st+'/>');
+    s+='<g transform="translate('+x+',-40)">'+shape+'</g>';
+  }
+  return s;
+}
+function buildDefs(){
+  var d='';
+  d+='<symbol id="m-star" viewBox="0 0 24 24"><path d="'+starPath(12,12.8,10.5)+'" fill="#fff" stroke="#D9A514" stroke-width="1.4" stroke-linejoin="round"/></symbol>';
+  d+='<symbol id="m-logo" viewBox="0 0 48 48"><rect width="48" height="48" fill="#8FD3F4"/><rect y="38" width="48" height="10" fill="#93D372"/>'+
+     '<g transform="translate(24,18) scale(.5)">'+balloon(0,-6,18)+'</g><path d="M24,24.5V31" stroke="#8A6D8F" stroke-width="1"/>'+
+     '<g transform="translate(24,42) scale(.32)">'+parcelArt('yellow')+'</g></symbol>';
+  $('#genDefs').innerHTML=d;
+}
+function ico(id,cls){return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" aria-hidden="true"><use href="#i-'+id+'"/></svg>';}
+function useSvg(id,vb){return '<svg viewBox="'+vb+'" aria-hidden="true"><use href="#'+id+'"/></svg>';}
+function dot(i){return '<i class="dot" style="background:'+col(i)+'"></i>';}
+/* one order, drawn as five bars from lightest (shortest) to heaviest (tallest) */
+function stripSvg(o,x,base,bw,gap,hs){var s='';P[o].forEach(function(p,j){s+='<rect x="'+q1(x+j*(bw+gap))+'" y="'+q1(base-hs[j])+'" width="'+bw+'" height="'+hs[j]+'" rx="'+q1(bw*.22)+'" fill="'+col(p)+'"/>';});return s;}
+
+/* ───────── Scenes for the mock tabs ───────── */
+/* the clever game: two pairs, the two heavier ones, then purple and green in at the middle. 7 weighings */
+var GOOD=[[0,1],[2,3],[0,3],[0,4],[1,4],[2,4],[0,2]];
+/* a game with one lopsided weighing (red against green second: 40 and 20) and seven good ones: 8 weighings */
+var EIGHT=[[0,1],[0,2],[1,2],[2,3],[0,3],[0,4],[1,4],[2,4]];
+var SCENES={
+  start:function(){},
+  pick:function(){state.done=GOOD.slice(0,2);state.pans=[0,3];},
+  weigh:function(){state.done=GOOD.slice(0,3);state.pans=[0,3];state.tipped=true;},
+  known:function(){state.done=GOOD.slice(0,3);state.pans=[1,3];},
+  oops:function(){state.done=[[0,1],[0,2]];state.pans=[0,2];state.tipped=true;state.lost=true;},
+  done:function(){state.done=GOOD.slice();},
+  map:function(){state.done=EIGHT.slice();}
+};
+function resetPlay(){state.gen++;state.done=[];state.pans=[];state.tipped=false;state.lost=false;state.hint=0;state.fresh=false;}
+function initScene(key){resetPlay();(SCENES[key]||SCENES.start)();}
+
+/* ───────── Drawing the stage ───────── */
+function renderScene(G,m){
+  var L=G.last,R=relOf(G.S),face='idle',pose='idle';
+  if(m==='done'){face='happy';pose='cheer';}
+  else if(m==='lost') face='smug';
+  else if(state.tipped&&L){face=L.nX===L.nY?'wow':'idle';pose='point';}
+  else if(state.pans.length===2&&knownPair(R,state.pans[0],state.pans[1])) face='wow';
+  $('#magpieG').innerHTML='<g transform="translate(150,288)">'+magpieSvg(face,pose)+'</g>';
+  $('#balanceG').innerHTML='<g transform="translate(465,316)">'+balanceSvg(G,m)+'</g>';
+  $('#balloonsG').innerHTML=m==='done'?'':hutBalloons();
+  var mat=matSvg(G,m,R);
+  $('#matG').innerHTML=mat.svg;
+  $('#bubbleG').innerHTML=bubbleSvg(G,m,R);
+  $('#fx').innerHTML=m==='done'?mat.fx+(G.n<=BEST?confetti():''):'';
+}
+
+/* ───────── The side column: the message slot and the orders panel ───────── */
+function capHtml(html,icon,cls){return '<div class="caption'+(cls?' '+cls:'')+'">'+ico(icon||'tap')+'<span>'+html+'</span></div>';}
+function chainText(R,lo,hi){
+  var path=chainOf(R,lo,hi),links=[];
+  for(var i=1;i<path.length;i++) links.push(fill(raw('link'),{a:nm(path[i-1]),b:nm(path[i])}));
+  if(state.lang==='zh') return links.join('，');
+  return cap(links.length<3?links.join(', and '):links.slice(0,-1).join(', ')+', and '+links[links.length-1]);
+}
+function newlySure(G){
+  if(!G.last) return '';
+  var before=ranks(G.last.S),now=ranks(G.S),s='',n=0;
+  now.forEach(function(r,p){if(r>=0&&before[p]<0&&n<2){s+=J()+ph('capSure',{P:Nm(p),p:nm(p),r:t('r'+r)});n++;}});
+  return s;
+}
+function renderSlot(G,m){
+  var s='',L=G.last,R=relOf(G.S),pn=state.pans;
+  if(state.screen==='map'){$('#slot').innerHTML='';return;}
+  if(m==='done') s=resultCard(G);
+  else if(m==='lost') s=capHtml(ph('capOops',{h:nm(L.heavy),k:L.keep.length,d:L.drop.length,best:L.h}),'q','lost');
+  else if(state.hint===1) s='<div class="card hintcard">'+ico('bulb')+'<p>'+ph('hint1',{seq:halvings(G.S.length)})+'</p></div>';
+  else if(state.hint===2){var hm=magpie(G.S,pn[0],pn[1]);s='<div class="card hintcard">'+ico('bulb')+'<p>'+ph('hint2',{x:nm(pn[0]),y:nm(pn[1]),a:hm.nX,b:hm.nY})+'</p></div>';}
+  else if(state.tipped&&L){
+    var half=L.nX===L.nY,near=Math.abs(L.nX-L.nY)===1;
+    s=capHtml(ph('capAns',{H:Nm(L.heavy),d:L.drop.length,k:L.keep.length})+(half?J()+ph('capHalf'):(near?J()+ph('capNear'):''))+newlySure(G)+J()+ph('capNext'),half||near?'check':'scale',half||near?'good':'');
+  }
+  else if(pn.length===2){
+    var x=pn[0],y=pn[1];
+    if(knownPair(R,x,y)){var lo=R[x][y]?x:y,hi=lo===x?y:x,direct=chainOf(R,lo,hi).length===2;
+      s=capHtml(ph(direct?'capKnown1':'capKnown',{chain:chainText(R,lo,hi),x:nm(lo),y:nm(hi)}),'q','lost');}
+    else{var sp=magpie(G.S,x,y);s=capHtml(ph('capPick',{x:nm(x),y:nm(y),a:sp.nX,b:sp.nY}),'scale');}
+  }
+  else if(pn.length===1) s=capHtml(ph('capOne',{C:Nm(pn[0])}),'tap');
+  else if(!L) s=capHtml(ph('capStart'),'tap');
+  else s=capHtml(ph('capNext'),'tap');
+  $('#slot').innerHTML=s;
+}
+function resultCard(G){
+  var stars=G.n<=BEST?3:(G.n<=BEST+1?2:1),bad=null,bi=0,ss='',w=Math.max(G.n,BEST);
+  G.steps.forEach(function(st,i){if(st.costly&&!bad){bad=st;bi=i+1;}});
+  for(var i=0;i<3;i++) ss+='<span'+(i>=stars?' class="off"':'')+'>'+useSvg('m-star','0 0 24 24')+'</span>';
+  function segs(n,cls){var h='';for(var k=0;k<w;k++) h+='<span class="seg1'+(k<n?(cls?' '+cls:''):' gap')+'"></span>';return h;}
+  var seq=[120].concat(G.steps.map(function(st){return st.keep.length;})).join(' → ');
+  return '<div class="card win"><div class="stars">'+ss+'</div><h2>'+ph('resTitle')+'</h2><p>'+ph('resSub',{n:G.n})+'</p>'+
+    '<div class="bars"><span class="bl">'+t('barMine')+'</span><span class="track">'+segs(G.n,stars===3?'best':'')+'</span><b>'+G.n+'</b>'+
+    '<span class="bl">'+t('barBest')+'</span><span class="track">'+segs(BEST,'best')+'</span><b>'+BEST+'</b></div>'+
+    '<p class="note'+(stars<3?' some':'')+'">'+(stars===3||!bad?ph('noteBest',{seq:seq}):ph('noteMore',{i:bi,x:nm(bad.x),y:nm(bad.y),d:bad.drop.length,k:bad.k}))+'</p>'+
+    '<div class="row"><button type="button" class="btn pill'+(stars<2?' primary':'')+'" data-act="again">'+ico('restart')+'<span>'+t('tryAgain')+'</span></button>'+
+    '<button type="button" class="btn pill" data-act="seeMap">'+ico('map')+'<span>'+t('seeMap')+'</span></button>'+
+    (stars>=2?'<button type="button" class="btn pill primary" data-act="next"><span>'+t('next')+'</span>'+ico('next')+'</button>':'')+'</div></div>';
+}
+/* the gallery: 120 little strips, 12 to a row. The first two rows are the orders with red lightest, the next two yellow, and so on.
+   With two parcels on the pans, the strips still possible are tinted blue where the left one is heavier and peach where the right one is. */
+function galSvg(S,pv,drop){
+  var alive={},dr={},s='';S.forEach(function(o){alive[o]=1;});(drop||[]).forEach(function(o){dr[o]=1;});
+  for(var o=0;o<120;o++){
+    var x=(o%12)*30,y=Math.floor(o/12)*15,bg=alive[o]&&pv?(lt(o,pv[1],pv[0])?'#CFE6F8':'#FFDDBF'):'';
+    s+='<g'+(dr[o]?' class="fadeout2"':(alive[o]?'':' opacity=".13"'))+'>'+(bg?'<rect x="'+x+'" y="'+y+'" width="30" height="15" fill="'+bg+'"/>':'')+stripSvg(o,x+2.6,y+13,4.4,.8,[5,6.2,7.4,8.6,10])+'</g>';
+  }
+  return '<svg class="gal" viewBox="0 0 360 150" role="img" aria-label="'+t('galAria',{k:S.length})+'">'+s+'</svg>';
+}
+function renderPanel(G,m){
+  var p=$('#op');
+  if(m==='done'||state.screen==='map'){p.hidden=true;p.innerHTML='';return;}
+  p.hidden=false;
+  var S=G.S,R=relOf(S),pn=state.pans,L=G.last,pv=null,foot;
+  if(m==='play'&&!state.tipped&&pn.length===2&&!knownPair(R,pn[0],pn[1])) pv=pn;
+  var h='<div class="ophead">'+ico('orders')+'<span>'+t('opTitle')+'</span><b class="cnt">'+S.length+'</b></div>'+
+    '<div class="opkey">'+ico('feather')+'<svg class="strip" viewBox="0 0 30 14" aria-hidden="true">'+stripSvg(0,1,13,4.8,1.3,[5.5,7,8.5,10,12])+'</svg>'+ico('weight')+'<span>'+ph('opKey')+'</span></div>'+
+    galSvg(S,pv,state.tipped&&state.fresh&&L?L.drop:null);
+  if(state.tipped&&L) foot='<div class="opfoot">'+ico('scale')+'<span class="qt">'+ph('footKept',{k:L.keep.length,d:L.drop.length})+'</span></div>';
+  else if(pv){
+    var mm=magpie(S,pv[0],pv[1]),ev=mm.nX===mm.nY?' even':'';
+    foot='<div class="opfoot on"><span class="hv l'+ev+'">'+ico('tiltL')+dot(pv[0])+'<span>'+t('heavierChip',{c:nm(pv[0])})+'</span><b>'+mm.nX+'</b></span>'+
+      '<span class="hv r'+ev+'"><b>'+mm.nY+'</b><span>'+t('heavierChip',{c:nm(pv[1])})+'</span>'+dot(pv[1])+ico('tiltR')+'</span></div>';
+  }
+  else if(pn.length===2) foot='<div class="opfoot">'+ico('q')+'<span class="qt">'+ph('footKnown')+'</span></div>';
+  else foot='<div class="opfoot">'+ico('tap')+'<span class="qt">'+ph(pn.length?'footOne':'footTap')+'</span></div>';
+  h+=foot;
+  if(state.hint===1&&m==='play'){
+    h+='<div class="pairs"><div class="pt">'+t('pairsTitle')+'</div><div class="pgrid">';
+    PAIRS.forEach(function(q){
+      var kn=knownPair(R,q[0],q[1]),mm=magpie(S,q[0],q[1]);
+      h+='<button type="button" class="pc'+(kn?' known':(mm.nX===mm.nY?' even':''))+'" data-pair="'+q[0]+','+q[1]+'"><span class="dd">'+dot(q[0])+dot(q[1])+'</span><span>'+(kn?'✓':mm.nX+'·'+mm.nY)+'</span></button>';
+    });
+    h+='</div></div>';
+  }
+  p.innerHTML=h;
+}
+function setBtn(btn,key,icon){btn.querySelector('span').textContent=t(key);btn.querySelector('use').setAttribute('href','#i-'+icon);btn.setAttribute('aria-label',t(key));}
+function canWeigh(G){var pn=state.pans;return !state.tipped&&pn.length===2&&!knownPair(relOf(G.S),pn[0],pn[1]);}
+function updateDock(G,m){
+  var go=$('#goBtn'),no=$('#noBtn');
+  go.className='btn go';no.className='btn no';
+  if(m==='play'){setBtn(go,'weigh','scale');no.classList.add('hide');if(!canWeigh(G)) go.classList.add('off'); else if(state.hint===2) go.classList.add('ready');}
+  else if(m==='lost'){setBtn(go,'takeBack','undo');go.classList.add('ready');setBtn(no,'keepGoing','hand');}
+  else{go.classList.add('hide');no.classList.add('hide');}   /* the finish: the card has Try again */
+  $('#undoBtn').classList.toggle('off',!state.done.length&&!state.pans.length);
+  $('#hintBtn').classList.toggle('off',m!=='play');
+}
+function redraw(){
+  var G=game(),m=mode(G);
+  $('#game').setAttribute('data-mode',m);
+  renderScene(G,m);renderSlot(G,m);renderPanel(G,m);updateDock(G,m);
+  $('#count').textContent=G.n;
+  $('#sceneTitle').textContent=t('sceneAlt');
+}
+
+/* ───────── The map: all 120 orders. "Clever way" and "Your way" replay a game weighing by weighing: the orders each weighing
+   throws out are moved to the front, in the order they went, so every band shows how many went that time.
+   "Ways to sort" plays the famous ways against Magpie and draws how many weighings each needs. ───────── */
+function tallMap(){var b=$('.mapscroll');return b.clientHeight>Math.max(b.clientWidth,720)*.6;}
+/* the map's height in map units: 440 on a wide screen; on a tall one, as tall as the box allows (600 to 900) */
+function mapH(){var b=$('.mapscroll');return tallMap()?Math.min(900,Math.max(600,Math.round(1000*b.clientHeight/Math.max(b.clientWidth,720)))):440;}
+function pairGlyph(x,y,st,cur,fut){
+  var th=st.heavy===st.x?-15:15;
+  return '<g transform="translate('+q1(x)+','+y+')"'+(fut?' opacity=".3"':'')+'>'+(cur?'<rect x="-30" y="-28" width="60" height="54" rx="16" fill="#FFF3C4" stroke="#FFD24A" stroke-width="3"/>':'')+
+    '<path d="M0,-12V16M-9,17H9" stroke="#A8741F" stroke-width="3" stroke-linecap="round"/><g transform="translate(0,-12) rotate('+th+')"><path d="M-20,0H20" stroke="#A8741F" stroke-width="3.4" stroke-linecap="round"/>'+
+    '<g transform="rotate('+(-th)+' -20 0)"><circle cx="-20" cy="11" r="8.5" fill="'+col(st.x)+'" stroke="#fff" stroke-width="2"/></g><g transform="rotate('+(-th)+' 20 0)"><circle cx="20" cy="11" r="8.5" fill="'+col(st.y)+'" stroke="#fff" stroke-width="2"/></g></g></g>';
+}
+function renderOrders(steps,k,H){
+  var n=steps.length,s='',at={},ids=P.map(function(_,i){return i;}),GY=H>440?118:100,CH=Math.min(60,Math.floor((H-GY-6)/10)),x0=60,dx=n?(880/n):0;
+  steps.forEach(function(st,i){st.drop.forEach(function(o){at[o]=i+1;});});
+  ids.sort(function(a,b){return ((at[a]||99)-(at[b]||99))||(a-b);});
+  for(var i=0;i<=n;i++){
+    var x=x0+i*dx,c=i?steps[i-1].keep.length:120,cur=i===k,fut=i>k;
+    if(i) s+=pairGlyph(x-dx/2,46,steps[i-1],cur,fut);
+    s+='<g transform="translate('+q1(x)+',46)"'+(fut?' opacity=".3"':'')+'><circle r="23" fill="'+(cur?INK:'#fff')+'" stroke="'+(cur?INK:'#E3CF9F')+'" stroke-width="2.6"/><text y="6" text-anchor="middle" font-size="'+(c>99?16:19)+'" fill="'+(cur?'#fff':INK)+'">'+c+'</text></g>';
+  }
+  /* orders thrown out earlier keep a faint tint of their band (alternating), and each band is numbered at its first strip,
+     so the finished map shows the halving: 60, then 30, then 15 … */
+  var badges='',seenBand={};
+  ids.forEach(function(o,j){
+    var x=20+(j%12)*80,y=GY+Math.floor(j/12)*CH,a=at[o]||0,st=!a?(k===n&&n?'ans':'alive'):(a<k?'gone':(a===k?'now':'alive'));
+    var bg={alive:'#fff',now:'#FFE0DA',gone:a%2?'#EFE6CF':'#DDEBF2',ans:'#FFF3C4'}[st],sk={alive:'#E3CF9F',now:'#EC5A43',gone:'',ans:'#E0A800'}[st],op={alive:1,now:.5,gone:.2,ans:1}[st];
+    s+='<rect x="'+(x+3)+'" y="'+(y+3)+'" width="74" height="'+(CH-6)+'" rx="8" fill="'+bg+'"'+(sk?' stroke="'+sk+'" stroke-width="'+(st==='alive'?1.5:3)+'"':'')+'/>';
+    var bh=CH-14;s+='<g opacity="'+op+'">'+stripSvg(o,x+8,y+CH-7,11,2.6,[bh*.5,bh*.62,bh*.75,bh*.87,bh])+'</g>';
+    if(st==='ans') s+='<path d="'+starPath(x+74,y+6,11)+'" fill="#FFD24A" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
+    if(a&&a<=k&&!seenBand[a]){seenBand[a]=1;badges+='<g transform="translate('+(x+6)+','+(y+6)+')"><circle r="11" fill="'+(a===k?'#EC5A43':INK)+'" stroke="#fff" stroke-width="2.4"/><text y="5" text-anchor="middle" font-size="13" fill="#fff">'+a+'</text></g>';}
+  });
+  return s+badges;
+}
+function renderRec(k,H){
+  var s='',Y0=H>440?48:36,RH=Math.min(120,Math.floor((H-Y0-6)/5)),BX=372,SW=55,lx=BX+BEST*SW-3;
+  s+='<path d="M'+lx+','+(Y0-16)+'V'+(Y0+5*RH-10)+'" stroke="#3DB37A" stroke-width="3.4" stroke-dasharray="9 7"/><text x="'+lx+'" y="'+(Y0-20)+'" text-anchor="middle" font-size="16" fill="#2A8A5B">'+t('fewest')+' '+BEST+'</text>';
+  RECIPES.forEach(function(r,i){
+    var y=Y0+i*RH,cur=k===i+1;
+    if(cur) s+='<rect x="8" y="'+(y-4)+'" width="984" height="'+(RH-8)+'" rx="18" fill="#FFF3C4" stroke="#FFD24A" stroke-width="3"/>';
+    s+='<text x="26" y="'+q1(y+RH*.36)+'" font-size="22" fill="'+INK+'">'+t('rec_'+r.id+'_n')+'</text><text x="26" y="'+q1(y+RH*.36+24)+'" font-size="16" fill="#5E5A82">'+t('rec_'+r.id+'_a')+'</text>';
+    for(var j=0;j<r.n;j++) s+='<rect x="'+(BX+j*SW)+'" y="'+q1(y+RH*.16)+'" width="'+(SW-7)+'" height="'+q1(RH*.5)+'" rx="9" fill="'+(r.n<=BEST?'#3DB37A':'#FF8F3F')+'"/>';
+    s+='<text x="'+(BX+r.n*SW+8)+'" y="'+q1(y+RH*.16+RH*.25+11)+'" font-size="30" fill="'+INK+'">'+r.n+'</text>';
+  });
+  return s;
+}
+function candHtml(S,chosen){
+  var u=usefulPairs(S).map(function(p){var m=magpie(S,p[0],p[1]);return {p:p,m:m,e:Math.max(m.nX,m.nY)};});
+  u.sort(function(a,b){return (a.e-b.e)||(PAIRS.indexOf(a.p)-PAIRS.indexOf(b.p));});
+  return '<span class="cands">'+u.slice(0,6).map(function(c){var pick=c.p[0]===chosen.x&&c.p[1]===chosen.y;return '<span class="sc'+(pick?' pick':'')+'">'+dot(c.p[0])+dot(c.p[1])+'<b>'+c.m.nX+'·'+c.m.nY+'</b></span>';}).join('')+'</span>';
+}
+function lastStep(){return state.mapMode==='best'?CLEVER.length:(state.mapMode==='you'?game().n:RECIPES.length);}
+function renderMap(){
+  var H=mapH(),k=state.mapStep,Lk=lastStep(),note='',G=game();
+  $('#map').setAttribute('viewBox','0 0 1000 '+H);
+  if(state.mapMode==='rec'){
+    $('#mapG').innerHTML=renderRec(k,H);
+    if(k===0) note=ph('rec0');
+    else{var r=RECIPES[k-1];note=ph('recStep',{name:t('rec_'+r.id+'_n'),algo:t('rec_'+r.id+'_a'),n:r.n})+J()+ph('rec_'+r.id+'_d')+(r.n<=BEST?J()+ph('recBest'):'');}
+    $('#rLbl').textContent=k===0?t('recAll'):t('recLbl',{k:k});
+    $('#mapTitleSvg').textContent=t('mapAltRec')+RECIPES.map(function(r){return t('rec_'+r.id+'_n')+' '+r.n;}).join(', ');
+  }else{
+    var steps=state.mapMode==='best'?CLEVER:G.steps;
+    $('#mapG').innerHTML=renderOrders(steps,k,H);
+    if(state.mapMode==='best'){
+      if(k===0) note=ph('b0');
+      else{var st=steps[k-1];note=ph('bStep',{i:k,x:nm(st.x),y:nm(st.y),a:st.nX,b:st.nY,kept:st.keep.length})+candHtml(st.S,st)+(k===Lk?ph('bEnd'):'');}
+    }else{
+      if(k===0) note=ph('y0');
+      else{var sy=steps[k-1];note=ph('yStep',{i:k,x:nm(sy.x),y:nm(sy.y),k:sy.k,a:sy.nX,b:sy.nY,kept:sy.keep.length})+(sy.costly?J()+ph('yCostly',{h:sy.h}):'');}
+      if(k===Lk&&G.done) note+=J()+ph('yEnd',{c:G.n});
+    }
+    $('#rLbl').textContent=k===0?t('step0'):t(k===Lk?'stepDone':'stepLbl',{k:k});
+    $('#mapTitleSvg').textContent=t('mapAlt');
+  }
+  $('#rNote').innerHTML=note;
+  $('#rPrev').disabled=k===0;$('#rNext').disabled=k===Lk;
+  $('#mapSub').innerHTML=ph(state.mapMode==='best'?'mapSubBest':(state.mapMode==='you'?'mapSubYou':'mapSubRec'));
+  [].forEach.call(document.querySelectorAll('#seg button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-mode')===state.mapMode));});
+  renderLegend();
+}
+function renderLegend(){
+  var cell=function(bg,sk,op,star){var o=0,s='<rect x="3" y="4" width="46" height="26" rx="7" fill="'+bg+'"'+(sk?' stroke="'+sk+'" stroke-width="2.4"':'')+'/><g opacity="'+op+'">';
+    [3,1,0,2,4].forEach(function(p,j){s+='<rect x="'+(9+j*7.4)+'" y="'+(26-(8+j*3))+'" width="5.6" height="'+(8+j*3)+'" rx="1.4" fill="'+col(p)+'"/>';});
+    return s+'</g>'+(star?'<path d="'+starPath(46,6,7)+'" fill="#FFD24A" stroke="#fff" stroke-width="1.2"/>':'');};
+  var chips=state.mapMode==='rec'?[['legSeg','<rect x="4" y="7" width="20" height="20" rx="5" fill="#FF8F3F"/><rect x="28" y="7" width="20" height="20" rx="5" fill="#FF8F3F"/>'],
+      ['legFewest','<path d="M26,2V32" stroke="#3DB37A" stroke-width="3.4" stroke-dasharray="6 5"/>']]
+    :[['legAlive',cell('#fff','#E3CF9F',1)],['legNow',cell('#FFE0DA','#EC5A43',.5)],['legGone',cell('#EFE6CF','',.16)],['legAnswer',cell('#FFF3C4','#E0A800',1,true)]];
+  $('#legend').innerHTML=chips.map(function(c){return '<span class="chip"><svg viewBox="0 0 52 34" aria-hidden="true">'+c[1]+'</svg><span>'+t(c[0])+'</span></span>';}).join('');
+}
+var playTimer=null;
+function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;}}
+function setStep(k){state.mapStep=Math.max(0,Math.min(lastStep(),k));renderMap();}
+
+/* ───────── Language, screens and layout ───────── */
+function applyLang(){
+  document.documentElement.lang=state.lang==='zh'?'zh-CN':'en';
+  document.title=t('docTitle');
+  [].forEach.call(document.querySelectorAll('[data-i18n]'),function(el){el.innerHTML=ph(el.getAttribute('data-i18n'));});
+  [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-lang')===state.lang));});
+  $('#muteBtn').setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));
+  ['undo','hint'].forEach(function(k){$('#'+k+'Btn').setAttribute('aria-label',t(k));});
+  $('#rPrev').setAttribute('aria-label',t('prevStep'));$('#rNext').setAttribute('aria-label',t('nextStep'));
+  renderMap();redraw();
+}
+function setLang(l){state.lang=l;try{localStorage.setItem('bp-mock-lang',l);}catch(e){} applyLang();}
+var TABS=['start','pick','weigh','known','oops','done','map'];
+function show(screen,keep){
+  stopPlay();
+  state.screen=screen;
+  $('#game').setAttribute('data-screen',screen);
+  [].forEach.call(document.querySelectorAll('.mocktabs button'),function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-go')===screen));});
+  if(!keep) initScene(screen);
+  if(screen==='map'){state.mapMode='best';state.mapStep=lastStep();renderMap();}
+  redraw();placeSide();
+  try{history.replaceState(null,'','#'+screen+'-'+state.lang);}catch(e){}
+}
+var noteTimer;
+function note(k,o){var n=$('#mockNote');n.textContent=t(k,o);n.classList.add('show');clearTimeout(noteTimer);noteTimer=setTimeout(function(){n.classList.remove('show');},2800);}
+
+var mqP=window.matchMedia('(max-aspect-ratio:4/5)'),mqS=window.matchMedia('(max-height:560px) and (min-aspect-ratio:3/2)');
+var VBS={wide:'0 0 1200 590',portrait:'8 0 796 590',short:'8 0 796 590'};
+function layout(){return mqP.matches?'portrait':(mqS.matches?'short':'wide');}
+function placeSide(){
+  var g=$('#game'),m=layout(),sc=$('#scene');
+  sc.setAttribute('viewBox',VBS[m]);
+  if(m!=='wide'){g.style.removeProperty('--sideL');return;}
+  var ctm=sc.getScreenCTM(),sw=$('.stagewrap').getBoundingClientRect();
+  if(!ctm) return;
+  g.style.setProperty('--sideL',Math.round(ctm.a*812+ctm.e-sw.left)+'px');
+}
+window.addEventListener('resize',function(){placeSide();if(state.screen==='map') renderMap();});
+
+/* ───────── Playing: tap two parcels onto the pans, weigh them, and see which orders tricky Magpie keeps ───────── */
+function blocked(m){if(m==='done'){note('mockStatic');return true;}if(m==='lost'){note('mockLost');return true;}return false;}
+function tapParcel(p){
+  if(blocked(mode(game()))) return;
+  if(state.tipped){state.pans=[];state.tipped=false;}
+  var i=state.pans.indexOf(p);
+  if(i>=0) state.pans.splice(i,1);
+  else if(state.pans.length<2) state.pans.push(p);
+  else state.pans=[state.pans[0],p];
+  state.hint=0;redraw();
+}
+function pickPair(x,y){if(blocked(mode(game()))) return;state.pans=[x,y];state.tipped=false;state.hint=0;redraw();}
+function weigh(){
+  var G=game();
+  if(blocked(mode(G))) return;
+  if(state.tipped||state.pans.length<2){note('mockPick');return;}
+  if(!canWeigh(G)){note('mockKnown');return;}
+  state.gen++;state.done.push(state.pans.slice());state.tipped=true;state.hint=0;
+  var G2=game();
+  if(G2.last.costly&&!G2.done) state.lost=true;
+  state.fresh=true;redraw();state.fresh=false;
+}
+function undo(){
+  if(!state.done.length&&!state.pans.length){note('mockNoUndo');return;}
+  state.gen++;
+  if(state.pans.length&&!state.tipped) state.pans=[];
+  else state.done.pop();
+  state.pans=[];state.tipped=false;state.lost=false;state.hint=0;state.fresh=false;redraw();
+}
+function keepGoing(){if(!state.lost) return;state.lost=false;redraw();}
+function restart(){resetPlay();redraw();}
+function goAct(){var m=mode(game());if(m==='play') weigh(); else if(m==='lost') undo();}
+function noAct(){if(mode(game())==='lost') keepGoing();}
+/* Hint: first the idea (both answers should keep the same number) with every pair's numbers, then the pair itself, on the pans and ready */
+function hintAct(){
+  var G=game();
+  if(mode(G)!=='play'){note('mockNoHint');return;}
+  state.hint=(state.hint+1)%3;
+  if(state.hint===2){state.pans=hintPair(G.S).slice();state.tipped=false;}
+  redraw();
+}
+
+document.querySelector('.mocktabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b) show(b.getAttribute('data-go'));});
+document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setLang(b.getAttribute('data-lang'));try{history.replaceState(null,'','#'+state.screen+'-'+state.lang);}catch(err){}}});
+$('#muteBtn').addEventListener('click',function(){state.muted=!state.muted;$('#muteIcon').setAttribute('href',state.muted?'#i-mute':'#i-sound');this.setAttribute('aria-pressed',String(state.muted));this.setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));note('mockSound');});
+$('#goBtn').addEventListener('click',goAct);
+$('#noBtn').addEventListener('click',noAct);
+$('#undoBtn').addEventListener('click',undo);
+$('#hintBtn').addEventListener('click',hintAct);
+$('#op').addEventListener('click',function(e){var b=e.target.closest('[data-pair]');if(!b) return;var q=b.getAttribute('data-pair').split(',');pickPair(+q[0],+q[1]);});
+$('#scene').addEventListener('click',function(e){var c=e.target.closest('[data-parcel]');if(c) tapParcel(+c.getAttribute('data-parcel'));});
+$('#scene').addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' ') return;
+  var c=e.target.closest('[data-parcel]');if(!c) return;
+  e.preventDefault();e.stopPropagation();
+  var p=c.getAttribute('data-parcel');tapParcel(+p);
+  var n=document.querySelector('#matG [data-parcel="'+p+'"]');if(n&&n.focus) n.focus();
+});
+$('#mapBack').addEventListener('click',function(){show(state.backTo||'done',true);});
+$('#slot').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b) return;var a=b.getAttribute('data-act');
+  if(a==='again') restart();
+  else if(a==='seeMap'){state.backTo=state.screen;show('map',true);}
+  else if(a==='next') note('mockLast');});
+$('#seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b) return;stopPlay();state.mapMode=b.getAttribute('data-mode');state.mapStep=lastStep();renderMap();});
+$('#rPrev').addEventListener('click',function(){stopPlay();setStep(state.mapStep-1);});
+$('#rNext').addEventListener('click',function(){stopPlay();setStep(state.mapStep+1);});
+$('#rPlay').addEventListener('click',function(){
+  stopPlay();
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){setStep(lastStep());return;}
+  setStep(state.mapStep>=lastStep()?0:state.mapStep);
+  playTimer=setInterval(function(){if(state.mapStep>=lastStep()){stopPlay();return;}setStep(state.mapStep+1);},1300);
+});
+/* keyboard: 1–7 mock tabs; W weighs (or takes it back: the big button), K keeps going, U or Backspace undoes, H hint, Esc clears the pans; ← → step the map */
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey) return;
+  var i='1234567'.indexOf(e.key);if(i>=0&&e.key.length===1){show(TABS[i]);return;}
+  if(state.screen==='map'){if(e.key==='ArrowLeft'){stopPlay();setStep(state.mapStep-1);}else if(e.key==='ArrowRight'){stopPlay();setStep(state.mapStep+1);}return;}
+  var k=e.key.toLowerCase();
+  if(k==='w'){e.preventDefault();goAct();}
+  else if(k==='k'){e.preventDefault();noAct();}
+  else if(k==='u'||e.key==='Backspace'){e.preventDefault();undo();}
+  else if(k==='h'){hintAct();}
+  else if(e.key==='Escape'&&mode(game())==='play'){state.pans=[];state.tipped=false;state.hint=0;redraw();}
+});
+
+/* ───────── Boot ───────── */
+(function(){
+  buildDefs();buildBg();
+  var lang=null,screen='start',h=(location.hash||'').replace('#','').split('-');
+  if(TABS.indexOf(h[0])>=0) screen=h[0];
+  if(h[1]==='en'||h[1]==='zh') lang=h[1];
+  if(!lang){try{lang=localStorage.getItem('bp-mock-lang');}catch(e){}}
+  if(lang!=='zh'&&lang!=='en') lang=/^zh/i.test(navigator.language||'')?'zh':'en';
+  state.lang=lang;
+  show(screen);applyLang();
+  /* optional deep links for reviewers: #pick-en-h1, #start-zh-h2 (hint stages), #map-en-you (your weighings), #map-zh-rec (ways to sort), #map-en-s3 (step 3) */
+  if((h[2]==='h1'||h[2]==='h2')&&mode(game())==='play'){state.hint=+h[2].charAt(1);if(state.hint===2){state.pans=hintPair(game().S).slice();state.tipped=false;}redraw();}
+  if(screen==='map'){
+    if(h.indexOf('you')>=0) state.mapMode='you';else if(h.indexOf('rec')>=0) state.mapMode='rec';
+    state.mapStep=lastStep();
+    for(var i=2;i<h.length;i++){var sm=h[i].match(/^s(\d+)$/);if(sm) state.mapStep=+sm[1];}
+    setStep(state.mapStep);
+  }
+  setTimeout(placeSide,0);
+})();
+})();
+</script>
+</body>
+</html>

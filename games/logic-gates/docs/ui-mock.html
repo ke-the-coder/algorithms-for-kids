@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>点亮台灯 · 睡觉啦 · 界面样稿</title>
+<style>
+:root{
+  --ink:#2B2850; --ink-soft:#5E5A82;
+  --paper:#FFF8E6; --paper-edge:#E3CF9F;
+  --orange:#FF8F3F; --orange-d:#D9651C;
+  --yellow:#FFD24A; --yellow-d:#D9A514;
+  --coral:#EC5A43; --green:#3DB37A; --cyan:#3EA6D6;
+  --and:#5B7BE0; --and-d:#3F5BB8; --or:#2BB3A8; --or-d:#1E8A81; --not:#B06BD6; --not-d:#8546AD;
+  --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:16px;height:100%}
+@media (max-width:760px),(max-height:560px){ html{font-size:12.5px} }
+@media (min-width:1280px) and (min-height:860px){ html{font-size:18px} }
+body{margin:0;height:100%;display:flex;flex-direction:column;background:#1F1C36;font-family:var(--font);color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg{display:block}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+[hidden]{display:none !important}
+
+/* ───────── Mock navigation (NOT part of the game UI) ───────── */
+.mocknav{flex:none;display:flex;align-items:center;gap:10px;padding:6px 12px;background:#1F1C36;color:#C9C5E6;
+  font:600 13px/1.2 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;overflow-x:auto;white-space:nowrap;
+  border-bottom:2px dashed #5C5788}
+.mocktag{flex:none;font-size:11px;letter-spacing:.06em;color:#9D98C4;border:1px dashed #5C5788;border-radius:6px;padding:4px 8px}
+.mocktag .short{display:none}
+.mocktabs{display:flex;gap:6px}
+.mocktabs button{border:1px solid #5C5788;background:transparent;color:#C9C5E6;border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.mocktabs button b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#3A3660;font-size:11px}
+.mocktabs button[aria-selected="true"]{background:#F2EFFF;color:#1F1C36;border-color:#F2EFFF}
+.mocktabs button[aria-selected="true"] b{background:#1F1C36;color:#F2EFFF}
+.mocktabs button:focus-visible{outline:2px solid #FFD24A;outline-offset:2px}
+.mocknote{position:fixed;z-index:50;top:52px;right:12px;max-width:min(88vw,360px);white-space:normal;background:#1F1C36;color:#F2EFFF;border:1px dashed #9D98C4;border-radius:8px;padding:8px 12px;
+  font:600 12px/1.4 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
+.mocknote.show{opacity:1;transform:none}
+@media (max-width:760px){ .mocktag .long{display:none} .mocktag .short{display:inline} .mocknav{gap:6px;padding:5px 8px} .mocktabs button{padding:5px 7px} .mocknote{top:46px} }
+
+/* ───────── Game frame ───────── */
+.game{position:relative;flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+  background:linear-gradient(#2E2C4E 0 45%,#5A3B27 45%);user-select:none;-webkit-user-select:none}
+.hud,.dock{position:relative;z-index:3}
+.stagewrap{position:relative;min-height:0;z-index:1}
+.scenebox{position:absolute;inset:0}
+.scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* toy buttons */
+.btn{border:0;cursor:pointer;font-weight:800;color:var(--ink);background:var(--paper);border-radius:1.25rem;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .55rem .9rem rgba(43,40,80,.22);
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;transition:transform .08s,box-shadow .08s,filter .2s,opacity .2s}
+.btn:active{transform:translateY(.22rem);box-shadow:0 .08rem 0 var(--paper-edge),0 .2rem .4rem rgba(43,40,80,.2)}
+.btn:focus-visible,.lang button:focus-visible,.seg button:focus-visible,.wrow:focus-visible,.piece:focus-visible{outline:.22rem solid var(--yellow);outline-offset:.18rem}
+.btn svg{width:2rem;height:2rem;flex:none}
+.btn.sq{flex-direction:column;gap:.1rem;width:4.9rem;height:4.9rem;font-size:.9rem;line-height:1.1}
+.btn.sq.off{opacity:.45;cursor:default}
+.btn.hint{background:var(--yellow);box-shadow:0 .3rem 0 var(--yellow-d),0 .55rem .9rem rgba(43,40,80,.22)}
+.btn.hint:active{box-shadow:0 .08rem 0 var(--yellow-d)}
+.btn.primary,.btn.go{background:var(--orange);box-shadow:0 .36rem 0 var(--orange-d),0 .6rem 1rem rgba(43,40,80,.25)}
+.btn.primary:active,.btn.go:active{box-shadow:0 .1rem 0 var(--orange-d)}
+/* The big button in the middle: "Try every way" runs the switches through all four ways; it becomes Play again at the end. */
+.mid{display:flex;align-items:flex-end;justify-content:center;gap:.8rem}
+.btn.go{height:5.4rem;min-width:13rem;padding:0 1.9rem;border-radius:2.7rem;font-size:1.9rem;letter-spacing:.02em;border:.25rem solid #FFE3C2}
+.btn.go svg{width:2.6rem;height:2.6rem}
+.btn.go.soft{background:var(--paper);box-shadow:0 .36rem 0 var(--paper-edge),0 .6rem 1rem rgba(43,40,80,.2);border-color:#fff;font-size:1.6rem}
+.btn.go.busy{opacity:.6;cursor:default}
+.btn.ready{animation:ready 1.1s ease-in-out infinite}
+.btn.pill{height:3.6rem;padding:0 1.3rem;border-radius:1.8rem;font-size:1.15rem}
+.btn.pill svg{width:1.6rem;height:1.6rem}
+@keyframes ready{0%,100%{transform:none}50%{transform:translateY(-.3rem) scale(1.03)}}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;padding:.6rem .9rem .3rem}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0}
+.logo{flex:none;width:3.5rem;height:3.5rem;border-radius:1rem;background:var(--paper);box-shadow:0 .22rem 0 var(--paper-edge);display:grid;place-items:center;overflow:hidden}
+.logo svg{width:3.5rem;height:3.5rem}
+.brand h1{margin:0;font-size:1.7rem;font-weight:900;letter-spacing:.03em;color:var(--ink);white-space:nowrap;
+  text-shadow:0 2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 -2px 0 #fff,0 .28rem 0 rgba(43,40,80,.15)}
+.brand .lvl{font-size:.95rem;font-weight:800;color:var(--ink-soft);background:var(--paper);border-radius:1rem;padding:.25rem .7rem;box-shadow:0 .18rem 0 var(--paper-edge);white-space:nowrap}
+.counter{display:flex;align-items:center;gap:.5rem;background:var(--paper);border-radius:1.6rem;padding:.3rem 1rem .3rem .6rem;box-shadow:0 .22rem 0 var(--paper-edge);font-weight:800}
+.counter svg{width:2.1rem;height:2.1rem}
+.counter .lbl{font-size:.9rem;color:var(--ink-soft)}
+.counter b{font-size:1.9rem;line-height:1;min-width:1.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.tools{display:flex;align-items:center;justify-content:flex-end;gap:.6rem}
+.lang{display:flex;background:var(--paper);border-radius:1.5rem;padding:.25rem;box-shadow:0 .22rem 0 var(--paper-edge)}
+.lang button{border:0;background:transparent;border-radius:1.25rem;min-height:3rem;padding:0 .9rem;font-weight:800;font-size:.95rem;cursor:pointer;color:var(--ink-soft)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.lang .s{display:none}
+.btn.round{width:3.5rem;height:3.5rem;border-radius:50%}
+.btn.round svg{width:1.7rem;height:1.7rem}
+@media (max-width:760px),(max-height:560px){
+  .counter .lbl{display:none}
+  .btn.sq span{display:none} .btn.sq{width:4.6rem;height:4.6rem} .btn.sq svg{width:2.4rem;height:2.4rem}
+  .btn.round,.logo{width:3.6rem;height:3.6rem}
+  .lang button{min-height:3.1rem}
+}
+@media (max-width:1000px){ .brand .lvl{display:none} }
+@media (max-width:860px){ .lang .l{display:none} .lang .s{display:inline} }
+@media (max-width:620px){ .brand h1{display:none} .btn.go{min-width:0;padding:0 1.3rem;font-size:1.55rem} }
+
+/* Dock */
+.dock{padding:.4rem .9rem .9rem}
+.dock-game{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:.6rem}
+.grp{display:flex;gap:.7rem}
+.grp.right{justify-content:flex-end}
+.dock-map{display:none;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem .6rem}
+.chip{display:flex;align-items:center;gap:.45rem;background:var(--paper);border-radius:1.2rem;padding:.35rem .85rem .35rem .5rem;font-weight:800;font-size:.95rem;box-shadow:0 .2rem 0 var(--paper-edge)}
+.chip svg{width:2.4rem;height:1.8rem}
+.game[data-screen="map"] .dock-game{display:none}
+.game[data-screen="map"] .dock-map{display:flex}
+.game[data-screen="map"] .counter{visibility:hidden}
+
+/* ───────── The side column: message slot on top; under it Mimi's wish card and the toolbox ─────────
+   In landscape it sits right of the room; the script sets --sideL to just past the wiring board. */
+.side{position:absolute;z-index:2;left:var(--sideL,66%);right:.9rem;top:.6rem;bottom:.6rem;display:flex;flex-direction:column;align-items:center;gap:.6rem;pointer-events:none;min-height:0;overflow:auto;scrollbar-width:none}
+.side>*{pointer-events:auto;width:100%;max-width:28rem;position:relative;z-index:2;flex:none}
+.slot{display:flex;justify-content:center}
+.slot:empty{display:none}
+.game[data-screen="map"] .side{display:none}
+.ph{display:inline-block}
+.caption{display:flex;align-items:center;gap:.6rem;background:rgba(255,248,230,.97);border-radius:1.6rem;padding:.55rem 1.1rem .55rem .7rem;font-weight:800;font-size:1.1rem;line-height:1.3;text-wrap:balance;box-shadow:0 .22rem 0 var(--paper-edge),0 .5rem 1rem rgba(20,18,40,.25)}
+.caption>svg{width:2rem;height:2rem;flex:none;color:var(--orange-d)}
+.caption.good>svg{color:var(--green)}
+.caption.pk>svg{width:2.4rem;height:2.4rem}
+.caption.lost{background:#FFF3C4;border:.2rem dashed var(--yellow-d)}
+.caption.lost>svg{color:var(--yellow-d)}
+.card{background:var(--paper);border-radius:1.6rem;padding:1rem 1.2rem 1.1rem;box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(20,18,40,.35);border:.2rem solid #fff;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both;text-align:center}
+.card h2{margin:0;font-size:1.9rem;font-weight:900;line-height:1.15}
+.card p{margin:.2rem 0 0;font-size:1.15rem;font-weight:700;line-height:1.35;color:var(--ink);text-wrap:balance}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.card.hintcard{display:flex;align-items:center;gap:.8rem;text-align:left;background:#FFF3C4;border-color:var(--yellow)}
+.card.hintcard>svg{width:2.6rem;height:2.6rem;flex:none;color:var(--yellow-d)}
+.card.hintcard p{margin:0}
+.bulbs{display:flex;justify-content:center;align-items:flex-end;gap:.25rem;margin-top:-2.7rem}
+.bulbs span{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:50%;background:var(--yellow);border:.2rem solid #fff;box-shadow:0 .22rem 0 var(--yellow-d);animation:starPop .6s cubic-bezier(.3,1.6,.5,1) both}
+.bulbs span:nth-child(2){width:4.3rem;height:4.3rem;animation-delay:.15s}
+.bulbs span:nth-child(3){animation-delay:.3s}
+.bulbs svg{width:62%;height:auto;color:#fff}
+.bulbs span.off{filter:grayscale(1);opacity:.35}
+@keyframes starPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+/* the result card: pieces placed next to the fewest that do the job */
+.bars{margin:.7rem 0 0;display:grid;grid-template-columns:auto 1fr auto;gap:.35rem .6rem;align-items:center;text-align:left}
+.bars .bl{font-weight:800;font-size:1rem;white-space:nowrap}
+.bars .track{height:1.5rem;border-radius:.75rem;background:#EFE6CF;overflow:hidden}
+.bars .fill{display:block;height:100%;border-radius:.75rem;background:var(--orange)}
+.bars .fill.best{background:var(--green)}
+.bars b{font-size:1.4rem;font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:right}
+.card p.note{font-size:1.05rem;color:#2A8A5B;font-weight:800;margin-top:.55rem}
+.card p.note.some{color:var(--orange-d)}
+.row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
+
+/* Mimi's wish card (the truth table, in pictures) and the toolbox */
+.wishp{margin-top:auto;background:var(--paper);border-radius:1.5rem;border:.2rem solid #fff;box-shadow:0 .3rem 0 var(--paper-edge),0 .8rem 1.6rem rgba(20,18,40,.3);padding:.6rem .8rem .75rem}
+.wphead{display:flex;align-items:center;gap:.5rem;font-weight:900;font-size:1.15rem;line-height:1.2}
+.wphead svg{width:2.4rem;height:2.4rem;flex:none}
+.wtab{display:grid;gap:.3rem;margin-top:.4rem}
+.wrow,.whead{display:grid;grid-template-columns:2.4rem 2.4rem 1.3rem 1fr 1fr 2.2rem;align-items:center;justify-items:center;gap:.15rem}
+.whead{font-weight:800;font-size:.85rem;color:var(--ink-soft);line-height:1.1;text-align:center}
+.whead svg{width:1.9rem;height:1.9rem}
+.wrow{border:0;cursor:pointer;width:100%;min-height:2.75rem;padding:.15rem .2rem;border-radius:1.1rem;background:#fff;box-shadow:0 .15rem 0 var(--paper-edge)}
+.wrow[aria-pressed="true"]{background:#E9E4FF;box-shadow:0 0 0 .2rem var(--ink)}
+.wrow.hl{background:#FFF3C4;box-shadow:0 0 0 .22rem var(--yellow-d);animation:ready 1.1s ease-in-out infinite}
+.wrow svg.sw{width:1.5rem;height:2.1rem}
+.wrow svg.bl{width:2.2rem;height:2.2rem}
+.wrow .arr{font-weight:900;color:var(--ink-soft)}
+.wrow .q{font-weight:900;font-size:1.2rem;color:#C9C3DD}
+.tick{display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;color:#fff}
+.tick svg{width:1.2rem;height:1.2rem}
+.tick.ok{background:var(--green)} .tick.no{background:var(--coral)}
+.tbhead{display:flex;align-items:center;gap:.4rem;margin-top:.7rem;font-weight:900;font-size:1rem;color:var(--ink-soft)}
+.tbhead svg{width:1.4rem;height:1.4rem;flex:none}
+.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.35rem}
+.piece{border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.05rem;padding:.35rem .2rem .45rem;border-radius:1.1rem;background:#fff;box-shadow:0 .2rem 0 var(--paper-edge);font-weight:900;line-height:1.1}
+.piece svg{width:3.2rem;height:2.6rem}
+.piece b{font-size:1.05rem}
+.piece small{font-size:.8rem;font-weight:800;color:var(--ink-soft)}
+.piece[aria-pressed="true"]{background:#FFF3C4;box-shadow:0 0 0 .22rem var(--yellow-d),0 .35rem 0 var(--yellow-d);transform:translateY(-.25rem)}
+.piece.ready{animation:ready 1.1s ease-in-out infinite;box-shadow:0 0 0 .22rem var(--yellow-d)}
+
+/* Map view */
+.mapview{position:absolute;inset:.2rem .8rem .3rem;z-index:2;display:none;flex-direction:column;background:var(--paper);border-radius:1.6rem;border:.2rem solid #fff;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(20,18,40,.35);overflow:hidden;
+  background-image:radial-gradient(rgba(43,40,80,.09) 1.5px,transparent 1.6px);background-size:22px 22px}
+.game[data-screen="map"] .mapview{display:flex}
+.maphead{display:flex;align-items:center;gap:.5rem .9rem;padding:.7rem 1.2rem .1rem;flex-wrap:wrap}
+.maphead h2{margin:0;font-size:1.6rem;font-weight:900}
+.maphead p{margin:0;flex:1 1 100%;min-width:0;font-size:1rem;font-weight:700;color:var(--ink-soft);line-height:1.35}
+.seg{display:flex;background:#fff;border-radius:1.4rem;padding:.2rem;box-shadow:0 .18rem 0 var(--paper-edge)}
+.seg button{border:0;background:transparent;border-radius:1.2rem;min-height:2.7rem;padding:0 .9rem;font-weight:800;font-size:.98rem;cursor:pointer;color:var(--ink-soft)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.mapscroll{flex:1;min-height:0;overflow:auto;display:flex}
+#map{flex:none;width:max(100%,720px);height:max(100%,290px)}
+#map text{font-family:var(--font);font-weight:900}
+.mapfoot{display:flex;align-items:center;gap:.6rem 1.1rem;padding:.25rem 1.2rem .7rem;flex-wrap:wrap}
+.rounds{display:flex;align-items:center;gap:.5rem}
+.btn.rnd{width:3.3rem;height:3.3rem;border-radius:50%}
+.btn.rnd svg{width:1.5rem;height:1.5rem}
+.btn.rnd[disabled]{opacity:.45;cursor:default}
+.rlbl{min-width:8.5rem;text-align:center;font-weight:900;font-size:1.2rem;background:#fff;border-radius:1.2rem;padding:.45rem .9rem;box-shadow:0 .18rem 0 var(--paper-edge);white-space:nowrap}
+.rnote{margin:0;flex:1 1 14rem;font-weight:700;color:var(--ink);font-size:1.05rem;line-height:1.35}
+
+/* ───────── Layout modes ─────────
+   wide (default)  : tablet / laptop landscape. HUD row, stage row, dock row; the side column sits right of the room.
+   portrait        : message slot on top, the room and its wiring board in the middle, the wish card and toolbox under it.
+   short landscape : (phones on their side) HUD floats over the room and the side column keeps the right edge. */
+@media (max-aspect-ratio:4/5){
+  .hud{grid-template-columns:auto 1fr auto}
+  .counter{justify-self:center}
+  .stagewrap{display:flex;flex-direction:column;gap:.5rem;padding:0 .8rem .3rem}
+  .side{display:contents}
+  .side>*{align-self:center}
+  .slot{order:-1}
+  .scenebox{position:relative;inset:auto;flex:1;min-height:12rem;order:0;margin:0 -.8rem}
+  .wishp{order:1;flex:none;margin-top:0;max-width:34rem;display:grid;grid-template-columns:1.25fr 1fr;gap:0 .8rem;align-items:start}
+  .wphead{grid-column:1 / -1}
+  .tbhead{margin-top:.1rem}
+  .tray{grid-template-columns:1fr;gap:.35rem}
+  .piece{flex-direction:row;justify-content:flex-start;gap:.5rem;padding:.25rem .6rem;text-align:left}
+  .piece svg{width:2.6rem;height:2.1rem}
+  .slot>.card{max-width:31rem}
+}
+@media (max-height:560px) and (min-aspect-ratio:3/2){
+  .stagewrap{grid-row:1 / 3;grid-column:1;display:flex}
+  .hud{grid-row:1;grid-column:1;grid-template-columns:auto 1fr auto}
+  /* the switches are at the top of the room: keep the title and the counter off them */
+  .brand h1{display:none}
+  .counter{justify-self:end}
+  .scenebox{position:relative;inset:auto;flex:1;min-width:0}
+  .side{position:static;flex:none;width:22rem;padding:5.2rem .8rem .3rem 0;overflow:auto}
+  .caption{border-radius:1.3rem;font-size:1.05rem}
+  .card{padding:.7rem .8rem .8rem}
+  .card h2{font-size:1.6rem}
+  .card p{font-size:1.05rem}
+  .card.hintcard{flex-direction:column;text-align:center;gap:.3rem}
+  .card.win .bulbs{margin-top:-2rem}
+  .card.win .bulbs span{width:2.6rem;height:2.6rem}
+  .card.win .bulbs span:nth-child(2){width:3.2rem;height:3.2rem}
+  .row{margin-top:.5rem;gap:.5rem}
+  .btn.pill{height:3.4rem;font-size:1.05rem;padding:0 1rem}
+  /* the toolbox comes first here, so the pieces stay in view; the wish card scrolls under it */
+  .wishp{margin-top:0;display:flex;flex-direction:column;padding:.5rem .6rem .6rem}
+  .tbox{order:-1;margin-bottom:.4rem}
+  .tbhead{display:none}
+  .tray{margin-top:0;gap:.4rem}
+  .piece{flex-direction:row;justify-content:center;gap:.3rem;padding:.2rem .3rem}
+  .piece svg{width:2.3rem;height:1.9rem}
+  .piece small{display:none}
+  .wphead{font-size:1rem}
+  .wphead svg{width:1.9rem;height:1.9rem}
+  .whead{display:none}
+  .wrow{min-height:2.4rem}
+  .mapview{top:5rem}
+  .maphead{padding:.5rem 1rem 0}
+  .maphead p{display:none}
+  #map{height:max(100%,220px)}
+  .rnote{font-size:.95rem}
+  .dock{padding-top:.2rem;padding-bottom:.6rem}
+}
+@media (max-width:480px){
+  .mocktabs button span{display:none}
+  .mocktabs button[aria-selected="true"] span{display:inline}
+}
+
+/* ───────── Scene art & motion ───────── */
+#scene text{font-family:var(--font);font-weight:900}
+#dark{transition:opacity .35s ease}
+#lampGlow{transition:opacity .35s ease}
+.hit{cursor:pointer;outline:none}
+.hit .fr{fill:none;stroke:#2B2850;stroke-width:4;stroke-dasharray:8 6;opacity:0}
+.hit:focus-visible .fr{opacity:1}
+.blink,.breathe,.bob,.zzz,.wavearm{transform-origin:0 0}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.breathe{animation:breathe 2.6s ease-in-out infinite alternate}
+.bob{animation:bob 2.4s ease-in-out infinite alternate}
+.hop{animation:hop .62s ease-in-out infinite}
+.wavearm{transform-box:fill-box;transform-origin:50% 90%;animation:wavearm .5s ease-in-out infinite alternate}
+.zzz{animation:zzz 2.4s ease-in-out infinite}
+.pulse{animation:pulse 1.1s ease-in-out infinite alternate}
+.spark{animation:spark .9s linear infinite}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 1.4s ease-in-out infinite alternate}
+.place{transform-box:fill-box;transform-origin:center;animation:place .45s cubic-bezier(.3,1.6,.5,1) both}
+.conf{transform-box:fill-box;transform-origin:center;animation:fall linear infinite}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes breathe{from{transform:scale(1,1)}to{transform:scale(.985,1.03)}}
+@keyframes bob{from{transform:translateY(-2px)}to{transform:translateY(3px)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes wavearm{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes zzz{0%{transform:translate(0,0);opacity:0}25%{opacity:1}100%{transform:translate(14px,-26px);opacity:0}}
+@keyframes pulse{from{opacity:.35}to{opacity:.95}}
+@keyframes spark{to{stroke-dashoffset:-44}}
+@keyframes twinkle{from{transform:scale(.4);opacity:.3}to{transform:scale(1.1);opacity:1}}
+@keyframes place{from{transform:scale(.4) translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(800px) rotate(600deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .conf{transform:translateY(var(--rest)) rotate(var(--rot))}
+}
+</style>
+</head>
+<body>
+
+<!-- Shared symbols: UI icons. The gate pieces, Mimi, the cheese and the logo are added to #genDefs by the script, from the same art functions as the scene. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-restart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 12.4a7.6 7.6 0 1 1-2.5-6"/><path d="M18 2.6v4.6h-4.6"/></g></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.5 4 9.5l5-5"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></g></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 18.2h5.2M10.4 21.2h3.2"/><path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.5 1.1 1.2 1.1 2h5.2c0-.8.4-1.5 1.1-2A6.2 6.2 0 0 0 12 2.8Z"/></g></symbol>
+    <symbol id="i-bulbf" viewBox="0 0 24 24"><path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.5 1.1 1.2 1.1 2h5.2c0-.8.4-1.5 1.1-2A6.2 6.2 0 0 0 12 2.8Z" fill="currentColor"/><path d="M9.4 18.6h5.2M10.4 21.4h3.2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.2a8 8 0 0 1 0 11.6"/></g></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="m15.8 9.4 5.2 5.2M21 9.4l-5.2 5.2"/></g></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></g></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></g></symbol>
+    <symbol id="i-prev1" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-next1" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flash" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h6l-1.5 8L18 10.5h-6l1.5-8Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V6.6a1.7 1.7 0 0 1 3.4 0V11l4.3 1c1.2.3 2 1.4 1.8 2.6l-.5 3.4a3 3 0 0 1-3 2.6h-3.2a3 3 0 0 1-2.4-1.2l-3.2-4.2c-.6-.8-.3-1.9.5-2.3.7-.4 1.5-.2 2 .4l.3.4"/><path d="M6.6 6.4A5.4 5.4 0 0 1 11.7 2a5.4 5.4 0 0 1 5.1 4.4" opacity=".55"/></g></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5h18v10H3z"/><path d="M8.5 9.5V7a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 7v2.5M3 13.5h18"/></g></symbol>
+    <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F2B417"/><path d="M9 9.2a3 3 0 1 1 4.4 2.7c-.9.5-1.4 1.1-1.4 2.1v.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="18" r="1.6" fill="#fff"/></symbol>
+  </defs>
+  <defs id="genDefs"></defs>
+</svg>
+
+<!-- ═════════ MOCK NAVIGATION — not part of the game UI ═════════ -->
+<nav class="mocknav" aria-label="Mock navigation">
+  <span class="mocktag"><span class="long" data-i18n="mockTag"></span><span class="short">MOCK</span></span>
+  <div class="mocktabs" role="tablist">
+    <button role="tab" data-go="start"><b>1</b><span data-i18n="navStart"></span></button>
+    <button role="tab" data-go="pick"><b>2</b><span data-i18n="navPick"></span></button>
+    <button role="tab" data-go="oops"><b>3</b><span data-i18n="navOops"></span></button>
+    <button role="tab" data-go="hint"><b>4</b><span data-i18n="navHint"></span></button>
+    <button role="tab" data-go="done"><b>5</b><span data-i18n="navDone"></span></button>
+    <button role="tab" data-go="map"><b>6</b><span data-i18n="navMap"></span></button>
+  </div>
+</nav>
+<div class="mocknote" id="mockNote" role="status"></div>
+
+<!-- ═════════ THE GAME UI ═════════ -->
+<main class="game" id="game" data-screen="start" data-mode="build">
+
+  <header class="hud">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#m-logo"/></svg></span>
+      <h1 data-i18n="title"></h1>
+      <span class="lvl" data-i18n="levelName"></span>
+    </div>
+    <div class="counter" id="counter">
+      <svg aria-hidden="true" viewBox="0 0 100 84"><use href="#g-OR"/></svg>
+      <span class="lbl" data-i18n="placed"></span>
+      <b id="count">0</b>
+    </div>
+    <div class="tools">
+      <div class="lang" role="group" aria-label="语言 / Language">
+        <button type="button" data-lang="zh" lang="zh-CN"><span class="l">简体中文</span><span class="s">中文</span></button>
+        <button type="button" data-lang="en" lang="en"><span class="l">English</span><span class="s">EN</span></button>
+      </div>
+      <button type="button" class="btn round" id="muteBtn" aria-pressed="false"><svg aria-hidden="true"><use id="muteIcon" href="#i-sound"/></svg></button>
+    </div>
+  </header>
+
+  <section class="stagewrap">
+    <div class="scenebox">
+    <svg class="scene" id="scene" viewBox="0 0 1200 590" preserveAspectRatio="xMidYMax meet" role="group" aria-labelledby="sceneTitle">
+      <title id="sceneTitle"></title>
+      <defs>
+        <pattern id="pWall" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#F6E1BE"/><circle cx="11" cy="11" r="3" fill="#F2C9A0"/><circle cx="33" cy="33" r="3" fill="#E9D3EE"/><path d="M33,8v6M30,11h6" stroke="#F2C9A0" stroke-width="2" stroke-linecap="round"/></pattern>
+        <pattern id="pBoard" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#F5EEDD"/><circle cx="13" cy="13" r="2.2" fill="#E0D2B4"/></pattern>
+        <radialGradient id="gLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF1B8" stop-opacity=".9"/><stop offset=".45" stop-color="#FFE38A" stop-opacity=".45"/><stop offset="1" stop-color="#FFE38A" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3B0" stop-opacity=".85"/><stop offset="1" stop-color="#FFF3B0" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3A78"/><stop offset="1" stop-color="#4C5FA8"/></linearGradient>
+        <radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE27A" stop-opacity=".95"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient>
+      </defs>
+      <!-- Everything is drawn in a 1200×590 space. Mimi's bedroom is the band above the floor (y < 222); the wiring board under the floor
+           runs from x=22 to 792. The side column covers the rest. The switches' wires come down into the board, climb through the four
+           spots, and the last one comes up through the floor to the desk lamp.
+           Layers, bottom to top: room, the bed, lamp and Mimi, darkness, lamp light, room wires and switches (and Mimi's bubble),
+           the board under the floor, its wires, the pieces, the tap targets, effects. -->
+      <g id="room"></g>
+      <g id="furn"></g>
+      <rect id="dark" x="-1400" y="-1800" width="4000" height="2054" fill="#141838" style="opacity:.55"/>
+      <g id="lampGlow" style="opacity:0"></g>
+      <g id="roomTop"></g>
+      <g id="under"></g>
+      <g id="wires"></g>
+      <g id="parts"></g>
+      <g id="hits"></g>
+      <g id="fx"></g>
+    </svg>
+    </div>
+
+    <div class="mapview" id="mapview">
+      <div class="maphead">
+        <h2 id="mapH"></h2>
+        <div class="seg" role="group" id="seg"><button type="button" data-mode="a" data-i18n="modeA"></button><button type="button" data-mode="b" data-i18n="modeB"></button></div>
+        <p id="mapSub"></p>
+      </div>
+      <div class="mapscroll"><svg id="map" viewBox="0 0 1000 436" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="mapTitleSvg"><title id="mapTitleSvg"></title><g id="mapG"></g></svg></div>
+      <div class="mapfoot">
+        <div class="rounds">
+          <button type="button" class="btn rnd" id="rPrev"><svg aria-hidden="true"><use href="#i-prev1"/></svg></button>
+          <span class="rlbl" id="rLbl" aria-live="polite"></span>
+          <button type="button" class="btn rnd" id="rNext"><svg aria-hidden="true"><use href="#i-next1"/></svg></button>
+          <button type="button" class="btn pill" id="rPlay"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play"></span></button>
+        </div>
+        <p class="rnote" id="rNote" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="side" id="side">
+      <div class="slot" id="slot" aria-live="polite"></div>
+      <div class="wishp" id="wishp"></div>
+    </div>
+  </section>
+
+  <footer class="dock">
+    <div class="dock-game">
+      <div class="grp">
+        <button type="button" class="btn sq" id="undoBtn"><svg aria-hidden="true"><use href="#i-undo"/></svg><span data-i18n="undo"></span></button>
+      </div>
+      <div class="mid">
+        <button type="button" class="btn go" id="goBtn"><svg aria-hidden="true"><use href="#i-flash"/></svg><span></span></button>
+      </div>
+      <div class="grp right">
+        <button type="button" class="btn sq hint" id="hintBtn"><svg aria-hidden="true"><use href="#i-bulb"/></svg><span data-i18n="hint"></span></button>
+      </div>
+    </div>
+    <div class="dock-map">
+      <div class="legend" id="legend"></div>
+      <button type="button" class="btn pill primary" id="mapBack"><svg aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="back"></span></button>
+    </div>
+  </footer>
+</main>
+
+<noscript><p style="color:#fff;padding:1rem">This mock needs JavaScript to draw its scenes.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ───────── All strings in one place ('|' marks a preferred line break, keeping Chinese phrases whole) ───────── */
+var STR={
+  zh:{docTitle:'点亮台灯 · 睡觉啦 · 界面样稿',mockTag:'样稿导航 · 不属于游戏界面',navStart:'开始',navPick:'拿零件',navOops:'不对',navHint:'提示',navDone:'成功',navMap:'地图',
+    title:'点亮台灯',levelName:'第 4 关 · 睡觉啦',placed:'放了几块',test:'每种都试试',testing:'试一试…',again:'再玩一次',undo:'退一步',hint:'提示',soundOn:'声音：开',soundOff:'声音：关',
+    swD:'门口的开关',swB:'床头的开关',on:'开',off:'关',lit:'亮',unlit:'不亮',
+    sp1:'左下的空位',sp2:'右下的空位',sp3:'圆圆的空位',sp4:'最上面的空位',
+    pAND:'与',pOR:'或',pNOT:'非',mAND:'两个都开',mOR:'有一个开',mNOT:'反过来',
+    sceneAlt:'晚上，米米的卧室。门边有一个开关，床头有一个开关，床边的小桌上有一盏台灯。地板下面是电线板：两个开关的电线从下面进来，经过四个空位往上走，最后通到台灯。空位里可以放与门、或门和非门。',
+    spotEmpty:'{spot}：空的',spotHas:'{spot}：{piece}',swState:'{sw}：{state}',
+    capStart:'米米想要：|在门口|能开关台灯，|在床上|也能开关台灯。|从工具箱里|拿零件，|放进|带“?”的空位。',
+    capFill:'还有|带“?”的空位。|每个都要|放一块零件。',
+    capPickAND:'与门：|进来的两根电线|都有电，|它才有电。|点一个|发光的空位。',
+    capPickOR:'或门：|进来的两根电线|只要有一根有电，|它就有电。|点一个|发光的空位。',
+    capPickNOT:'非门：|把电|反过来。|进来有电，|出去就没电；|进来没电，|出去就有电。|它只放得进|圆圆的空位。',
+    capNoFitNOT:'非门|只有一根|进来的电线，|放不进这里。|试试|圆圆的空位。',capNoFit2:'与门和或门|有两根|进来的电线，|放不进|圆圆的空位。',
+    capRight:'这样|对了！|再扳扳开关，|或者|每种都试试。',capPickFirst:'先从|工具箱里|拿一块零件，|再点空位。',
+    capTesting:'每种都试试：|第 {k} 种，|一共 4 种。',
+    w0:'哎呀！|两个开关|都关着，|台灯|却亮了。',w1:'哎呀！|米米在门口|打开了开关，|房间里|还是黑黑的。',
+    w2:'哎呀！|米米在床上|关了开关，|台灯|还亮着。|太亮了，|睡不着！',w3:'哎呀！|米米在床上|打开了开关，|房间里|还是黑黑的。',
+    hintFill:'先给|每个带“?”的空位|都放上零件，|再扳开关|看一看。',
+    hint1:'点心愿卡上|发光的这一行：|门口{d}，|床头{b}。|米米想要|台灯{want}。|你的台灯|会怎么样？',
+    hintOk:'说不定|已经对了！|按“每种都试试”|检查一下。',
+    hS1:'在左下的空位|放或门：|有一个开关开着，|它就有电。|也就是|“至少一个”。',
+    hS2:'在右下的空位|放与门：|两个开关|都开着，|它才有电。',
+    hS3:'在圆圆的空位|放非门：|“两个都开”|就变成了|“不是两个都开”。',
+    hS4:'在最上面的空位|放与门：|“至少一个”|和|“不是两个都开”|都有电，|台灯才亮。',
+    panelTitle:'米米的心愿',colWish:'想要',colYours:'你的',toolbox:'工具箱',rowLbl:'门口{d}，床头{b}：米米想要台灯{want}。{yours}',yoursIs:'你的台灯{lamp}。',yoursNot:'还没试。',
+    resTitle:'米米能睡个好觉啦！',resSub:'四种情况，|台灯|全都对了。',barMine:'你放的零件',barBest:'最少',
+    noteBest:'或门说|“至少一个”，|与门加非门说|“不是两个都开”。|合起来：|只开一个才亮！',noteMore:'放 4 块|就够了。|再试一次？',
+    tryAgain:'再试一次',seeMap:'看看地图',next:'下一关',
+    mapTitleA:'所有的放法',mapTitleB:'它还会数数',modeA:'16 种放法',modeB:'还会做加法！',
+    mapSubA:'四个空位|一共有|16 种放法，|台灯却只有|6 种亮法。|只有一种|是米米的心愿。',
+    mapSubB:'给你的电路|再加一个与门，|它就会数数：|每个开着的开关|算一块奶酪，|两盏灯|告诉你|一共几块。',
+    g_wish:'米米的心愿',g_or:'有一个开就亮|（像或门）',g_and:'两个都开才亮|（像与门）',g_off:'从来不亮',g_on:'一直亮着',g_opp:'正好反过来',
+    ways:'{n} 种放法',
+    step0:'开始',stepTry:'第 {k} 次',stepLbl:'第 {k} 步',
+    a0:'16 种放法，|6 种亮法。|带数字的|是你试过的电路。',
+    aTry:'你的第 {k} 次：|{name}。|四种情况里|对了 {n} 种。',aWin:'你的第 {k} 次：|米米的心愿！|四种情况|全都对了。',
+    b0:'每个开着的开关|算一块奶酪。|“1”灯是|你的睡觉电路，|“2”灯是|新加的与门。',
+    b1:'没有奶酪：|两盏灯|都不亮。|就是 0。',b2:'一块奶酪：|“1”灯亮了。|就是 1。',b3:'换一块奶酪：|还是|“1”灯亮。|还是 1。',
+    b4:'两块奶酪：|“2”灯亮了，|“1”灯灭了。|这就是 2，|用灯写出来|是“亮、灭”。|每台电脑|都是这样|做加法的。',
+    lampOnes:'“1”灯',lampTwos:'“2”灯',yourCircuit:'你的睡觉电路',newAnd:'新加的与门',
+    legTry:'你试过的',legWish:'米米的心愿',legAND:'与门',legOR:'或门',legNOT:'非门',legLit:'有电',legOff:'没电',back:'返回',play:'播放',
+    mapAltA:'地图：四个空位的 16 种放法，按台灯怎么亮分成 6 组。只有一种放法，台灯正好按米米的心愿亮。',
+    mapAltB:'地图：你的睡觉电路加上一个与门，就能把两个开关加起来。“1”灯和“2”灯一起，写出 0、1 或者 2。',
+    prevStep:'上一步',nextStep:'下一步',
+    mockStatic:'样稿：这一关玩完了。按“再玩一次”从头开始，或者按“退一步”。',mockSound:'样稿：没有接入声音，只切换图标。',mockLast:'样稿：只做了第 4 关。',
+    mockNoUndo:'样稿：还没有可以退的。',mockBusy:'样稿：正在试，等一下。',mockNoHint:'样稿：现在没有提示。'},
+  en:{docTitle:'Light the Lamp · Bedtime · UI mock',mockTag:'MOCK NAVIGATION · not part of the game UI',navStart:'Start',navPick:'Pick a piece',navOops:'Oops',navHint:'Hint',navDone:'It works',navMap:'Map',
+    title:'Light the Lamp',levelName:'Level 4 · Bedtime',placed:'Pieces',test:'Try every way',testing:'Trying…',again:'Play again',undo:'Undo',hint:'Hint',soundOn:'Sound: on',soundOff:'Sound: off',
+    swD:'Door switch',swB:'Bed switch',on:'on',off:'off',lit:'on',unlit:'off',
+    sp1:'bottom-left spot',sp2:'bottom-right spot',sp3:'round spot',sp4:'top spot',
+    pAND:'AND',pOR:'OR',pNOT:'NOT',mAND:'both on',mOR:'either on',mNOT:'flips it',
+    sceneAlt:'Mimi’s bedroom at night. There is a switch by the door, a switch by the bed, and a desk lamp on the bedside table. Under the floor is the wiring board: the two switches’ wires come in at the bottom, climb through four spots, and the last one goes up to the lamp. AND, OR and NOT pieces fit in the spots.',
+    spotEmpty:'{spot}: empty',spotHas:'{spot}: {piece}',swState:'{sw}: {state}',
+    capStart:'Mimi wants to switch the lamp on and off from the door, and from bed too. Take pieces from the toolbox and put them in the spots marked “?”.',
+    capFill:'Some spots still say “?”. Each one needs a piece.',
+    capPickAND:'AND: on only when both wires coming in are on. Tap a glowing spot.',
+    capPickOR:'OR: on when either wire coming in is on. Tap a glowing spot.',
+    capPickNOT:'NOT flips it: on goes in, off comes out; off goes in, on comes out. It only fits the round spot.',
+    capNoFitNOT:'NOT has only one wire coming in, so it doesn’t fit here. Try the round spot.',capNoFit2:'AND and OR have two wires coming in, so they don’t fit the round spot.',
+    capRight:'Right for this way! Flip the switches, or try every way.',capPickFirst:'Take a piece from the toolbox first, then tap the spot.',
+    capTesting:'Trying every way: way {k} of 4.',
+    w0:'Oops! Both switches are off, but the lamp is on.',w1:'Oops! Mimi switched on at the door, but the room is still dark.',
+    w2:'Oops! Mimi switched off from bed, but the lamp is still on. Too bright to sleep!',w3:'Oops! Mimi switched on from bed, but the room is still dark.',
+    hintFill:'First put a piece in every spot marked “?”, then flip the switches and see.',
+    hint1:'Tap the glowing row on the wish card: door {d}, bed {b}. Mimi wants the lamp {want}. What does yours do?',
+    hintOk:'It might work already! Press Try every way to check.',
+    hS1:'Put OR in the bottom-left spot: it’s on when either switch is on. That means “at least one”.',
+    hS2:'Put AND in the bottom-right spot: it’s on only when both switches are on.',
+    hS3:'Put NOT in the round spot: “both on” turns into “not both on”.',
+    hS4:'Put AND in the top spot: the lamp lights when “at least one” and “not both” are both on.',
+    panelTitle:'Mimi’s wish',colWish:'Wish',colYours:'Yours',toolbox:'Toolbox',rowLbl:'Door {d}, bed {b}: Mimi wants the lamp {want}. {yours}',yoursIs:'Yours is {lamp}.',yoursNot:'Not tried yet.',
+    resTitle:'Mimi can sleep!',resSub:'The lamp is right all four ways.',barMine:'Your pieces',barBest:'Fewest',
+    noteBest:'OR says “at least one”. AND with NOT says “not both”. Together: on when just one is on!',noteMore:'4 pieces are enough. Try again?',
+    tryAgain:'Try again',seeMap:'See the map',next:'Next level',
+    mapTitleA:'Every way to fill the spots',mapTitleB:'It can count',modeA:'16 circuits',modeB:'It can add!',
+    mapSubA:'The four spots can be filled 16 ways, but the lamp can only do 6 different things. Only one of them is Mimi’s wish.',
+    mapSubB:'Add one more AND to your circuit and it can count: each switch that’s on is one piece of cheese, and the two lamps show how many.',
+    g_wish:'Mimi’s wish',g_or:'On if either is on (like OR)',g_and:'On only if both are on (like AND)',g_off:'Never on',g_on:'Always on',g_opp:'Back to front',
+    ways:'{n} ways',
+    step0:'Start',stepTry:'Try {k}',stepLbl:'Step {k}',
+    a0:'16 circuits, 6 lamps. The numbers are the circuits you tried.',
+    aTry:'Your try {k}: {name}. Right {n} ways out of 4.',aWin:'Your try {k}: Mimi’s wish! Right all 4 ways.',
+    b0:'Each switch that’s on is one piece of cheese. The “1” lamp is your bedtime circuit; the “2” lamp is the new AND.',
+    b1:'No cheese: both lamps off. That’s 0.',b2:'One piece of cheese: the “1” lamp lights. That’s 1.',b3:'The other piece: the “1” lamp again. Still 1.',
+    b4:'Two pieces: the “2” lamp lights and the “1” lamp goes off. That’s 2, written in lamps as “on, off”. Every computer adds like this.',
+    lampOnes:'“1” lamp',lampTwos:'“2” lamp',yourCircuit:'Your bedtime circuit',newAnd:'New AND',
+    legTry:'You tried',legWish:'Mimi’s wish',legAND:'AND',legOR:'OR',legNOT:'NOT',legLit:'On',legOff:'Off',back:'Back',play:'Play',
+    mapAltA:'The map: the 16 ways to fill the four spots, in 6 groups by what the lamp does. Only one way lights the lamp just as Mimi wishes.',
+    mapAltB:'The map: your bedtime circuit plus one AND adds the two switches. Together the “1” and “2” lamps show 0, 1 or 2.',
+    prevStep:'Previous step',nextStep:'Next step',
+    mockStatic:'Mock: this level is finished. Play again to start over, or Undo.',mockSound:'Mock: no audio is wired up, the icon just toggles.',mockLast:'Mock: only level 4 is drawn.',
+    mockNoUndo:'Mock: nothing to undo yet.',mockBusy:'Mock: still trying, one moment.',mockNoHint:'Mock: no hint right now.'}
+};
+
+var $=function(s){return document.querySelector(s);};
+var state={screen:'start',lang:'zh',muted:false,sock:{},hist:[],sw:{d:0,b:0},last:'d',checked:{},ckey:null,tries:[],pick:null,hint:0,testing:false,testK:0,lastTest:null,flash:null,fresh:null,mapMode:'a',mapStep:0,gen:0,backTo:null};
+function raw(k){var L=STR[state.lang];return L[k]!=null?L[k]:(STR.zh[k]!=null?STR.zh[k]:k);}
+function fill(s,o){return s.replace(/\{(\w+)\}/g,function(m,k){return o&&o[k]!=null?o[k]:m;});}
+function t(k,o){return fill(raw(k),o).replace(/\|/g,'');}
+function phs(v){return v.indexOf('|')<0?v:v.split('|').map(function(x){return '<span class="ph">'+x+'</span>';}).join('');}
+function ph(k,o){return phs(fill(raw(k),o));}
+function J(){return state.lang==='zh'?'':' ';}
+function has(a,x){return a.indexOf(x)>=0;}
+var q=function(v){return Math.round(v*10)/10;};
+
+/* ───────── The rules (the source of truth for the lamp, the wish card, the hints and the map) ─────────
+   Level 4, "Bedtime": the two-way switch. Mimi wants to switch her desk lamp on and off from the door AND from bed, so the lamp
+   must be on when exactly one switch is on (XOR). The board has four spots, wired upwards:
+     s1 (bottom-left)  takes the door wire and the bed wire        AND or OR
+     s2 (bottom-right) takes the door wire and the bed wire        AND or OR
+     s3 (round)        sits on s2's wire to the top                NOT, or left empty (the wire just passes through)
+     s4 (top)          takes s1's wire and s3's wire, feeds the lamp AND or OR
+   That is 2×2×2×2 = 16 circuits, which make only 6 different lamps. Exactly one is Mimi's wish: OR, AND, NOT, AND
+   ("at least one" and "not both"). The tempting one is plain OR (4 circuits make it): right 3 ways out of 4, wrong when both
+   switches are on, where Mimi has just switched off from bed and wants to sleep.
+   Testing is free: the lamp shows the current way live, and each way the child sees is ticked on the wish card for the circuit
+   on the board. Stars count pieces placed (the fewest is 4), as other games count moves. */
+var SPOTS=['s1','s2','s3','s4'];
+var SPOT={s1:{x:395,y:486,n:2},s2:{x:615,y:486,n:2},s3:{x:615,y:408,n:1},s4:{x:505,y:318,n:2}};
+var ROWS=[{d:0,b:0},{d:1,b:0},{d:1,b:1},{d:0,b:1}];  /* card order: each way is one flip from the next, as in Try every way */
+var WISH=[0,1,0,1];
+var FEWEST=4;
+function gate(p,x,y){return p==='AND'?(x&&y):(x||y);}
+function evalC(c,d,b){
+  var o1=c.s1?gate(c.s1,!!d,!!b):null,o2=c.s2?gate(c.s2,!!d,!!b):null,
+      o3=o2==null?null:(c.s3==='NOT'?!o2:o2),
+      o4=(o1==null||o3==null||!c.s4)?null:gate(c.s4,o1,o3);
+  return {d:!!d,b:!!b,o1:o1,o2:o2,o3:o3,o4:o4};
+}
+function complete(c){return !!(c.s1&&c.s2&&c.s4);}
+function ckey(c){return SPOTS.map(function(s){return c[s]||'-';}).join(' ');}
+function fromKey(k){var a=k.split(' '),c={};SPOTS.forEach(function(s,i){c[s]=a[i]==='-'?null:a[i];});return c;}
+function pattern(c){return ROWS.map(function(r){return evalC(c,r.d,r.b).o4?1:0;});}
+function rightCount(p){var n=0;for(var i=0;i<4;i++) if(p[i]===WISH[i]) n++;return n;}
+function rowOf(sw){for(var i=0;i<4;i++) if(ROWS[i].d===sw.d&&ROWS[i].b===sw.b) return i;return 0;}
+/* every circuit, grouped by what the lamp does */
+var ALL=[];['AND','OR'].forEach(function(a){['AND','OR'].forEach(function(b){[null,'NOT'].forEach(function(n){['AND','OR'].forEach(function(d){ALL.push({s1:a,s2:b,s3:n,s4:d});});});});});
+var GROUPS=[{id:'wish',p:[0,1,0,1]},{id:'or',p:[0,1,1,1]},{id:'and',p:[0,0,1,0]},{id:'off',p:[0,0,0,0]},{id:'on',p:[1,1,1,1]},{id:'opp',p:[1,0,1,0]}];
+GROUPS.forEach(function(g){g.cs=ALL.filter(function(c){return pattern(c).join('')===g.p.join('');});});
+function groupOf(c){var p=pattern(c).join('');for(var i=0;i<GROUPS.length;i++) if(GROUPS[i].p.join('')===p) return GROUPS[i];return null;}
+var SOLS=ALL.filter(function(c){return pattern(c).join('')===WISH.join('');});
+/* the hint's fix: the solution needing the fewest changes, and the first spot to change, in the order the explanation builds up */
+var FIX_ORDER=['s1','s2','s3','s4'];
+function nextFix(c){
+  var best=null,bd=99;
+  SOLS.forEach(function(s){var d=SPOTS.filter(function(k){return (c[k]||null)!==s[k];}).length;if(d<bd){bd=d;best=s;}});
+  if(!best) return null;
+  for(var i=0;i<FIX_ORDER.length;i++){var k=FIX_ORDER[i];if((c[k]||null)!==best[k]) return {spot:k,piece:best[k]};}
+  return null;
+}
+function fits(spot,piece){return piece==='NOT'?SPOT[spot].n===1:SPOT[spot].n===2;}
+
+/* the game so far */
+function liveCheck(){
+  var c=state.sock;
+  if(!complete(c)){state.ckey=null;state.checked={};return;}
+  var k=ckey(c);
+  if(state.ckey!==k){state.ckey=k;state.checked={};if(!has(state.tries,k)) state.tries.push(k);}
+  state.checked[rowOf(state.sw)]=true;
+}
+function won(){if(!complete(state.sock)) return false;var p=pattern(state.sock);for(var i=0;i<4;i++){if(!state.checked[i]||p[i]!==WISH[i]) return false;}return true;}
+function mode(){return state.testing?'test':(won()?'done':'build');}
+function now(){return evalC(state.sock,state.sw.d,state.sw.b);}
+function stars(){var n=state.hist.length;return n<=FEWEST?3:(n<=FEWEST*2?2:1);}
+
+/* ───────── Geometry: wires climb from the switches at the bottom of the board to the lamp ─────────
+   Each wire has a part in the room (in the wall, under the darkness) and a part on the board. */
+var SW={d:{x:165,y:118},b:{x:745,y:100}};
+var LAMP={x:695,y:168};
+var WIRE={
+  d:{room:'M165,152V254',board:['M165,254V552H593V523','M373,552V523'],dots:[[373,552]]},
+  b:{room:'M745,134V254',board:['M745,254V570H637V523','M637,570H417V561A9,9 0 0 1 417,543V523'],dots:[[637,570]]},
+  o1:{board:['M395,449V368H483V355']},
+  o2:{board:['M615,449V433']},
+  o3:{board:['M615,383V368H527V355']},
+  o4:{room:'M695,254V172',board:['M505,281V270H695V254']}
+};
+var MIMI={door:[228,222],bed:[598,198]};
+
+/* ───────── Art ───────── */
+var ink='#2B2850';
+var GC={AND:['#5B7BE0','#3F5BB8'],OR:['#2BB3A8','#1E8A81'],NOT:['#B06BD6','#8546AD']};
+function gatePath(p){
+  if(p==='AND') return 'M-44,36 L-44,-2 A44,36 0 0 1 44,-2 L44,36 Z';
+  if(p==='OR') return 'M-44,36 Q0,20 44,36 Q42,-10 0,-38 Q-42,-10 -44,36 Z';
+  return 'M-24,22 L24,22 L0,-14 Z';
+}
+/* a gate piece, pointing up (inputs at the bottom, output at the top). Origin = its middle. */
+function pieceSvg(p,on,label){
+  var c=GC[p],s='';
+  if(on) s+=(p==='NOT'?'<circle r="36" fill="url(#gGlow)"/>':'<path d="'+gatePath(p)+'" fill="none" stroke="#FFE27A" stroke-width="16" stroke-linejoin="round" opacity=".85"/>');
+  if(p==='NOT'){
+    s+='<circle r="27" fill="#F4EAFB" stroke="'+c[1]+'" stroke-width="3"/>';
+    s+='<path d="'+gatePath(p)+'" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="3" stroke-linejoin="round"/><circle cy="-19" r="5.5" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="3"/>';
+    if(label) s+='<text y="'+(state.lang==='zh'?16.5:15)+'" text-anchor="middle" font-size="'+(state.lang==='zh'?15:10.5)+'" fill="#fff">'+label+'</text>';
+    return s;
+  }
+  s+='<path d="'+gatePath(p)+'" transform="translate(0,4)" fill="'+c[1]+'" opacity=".45"/>';
+  s+='<path d="'+gatePath(p)+'" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="3.2" stroke-linejoin="round"/>';
+  s+='<path d="'+(p==='AND'?'M-34,-4A34,26 0 0 1 0,-30':'M-30,14Q-26,-8 -6,-26')+'" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35"/>';
+  if(label) s+='<text y="'+(state.lang==='zh'?20:17)+'" text-anchor="middle" font-size="'+(state.lang==='zh'?30:21)+'" fill="#fff">'+label+'</text>';
+  return s;
+}
+function plug(on){return '<circle r="7" fill="'+(on?'#FFD24A':'#9C97BC')+'" stroke="'+(on?'#C98A0E':'#4A4668')+'" stroke-width="2.5"/>';}
+function cable(d,on){
+  if(on) return '<path d="'+d+'" fill="none" stroke="#C98A0E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#FFD24A" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<path class="spark" d="'+d+'" fill="none" stroke="#FFF9DC" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 16"/>';
+  return '<path d="'+d+'" fill="none" stroke="#4A4668" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#9C97BC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+function doorIcon(){return '<rect x="-8" y="-11" width="16" height="22" rx="2" fill="#C98A4E" stroke="#8A5A2E" stroke-width="2"/><rect x="-5" y="-8" width="10" height="7" rx="1" fill="#E0AC72"/><circle cx="4.5" cy="2.5" r="1.8" fill="#FFD24A"/>';}
+function bedIcon(){return '<path d="M-12,8V-8M12,8V0" stroke="#8A5A2E" stroke-width="2.6" stroke-linecap="round"/><rect x="-12" y="-1" width="24" height="6" rx="2" fill="#F27BA8" stroke="#C2457A" stroke-width="1.6"/><rect x="-10" y="-6" width="8" height="5" rx="2" fill="#fff" stroke="#C9B48E" stroke-width="1.4"/>';}
+function badge(icon){return '<circle r="17" fill="#FFF8E6" stroke="#E3CF9F" stroke-width="3"/>'+icon;}
+/* a light switch on the wall. Origin = middle of the plate. */
+function switchSvg(on,icon){
+  var s='<rect x="-26" y="-36" width="52" height="72" rx="11" fill="#FFF8E6" stroke="#C9B48E" stroke-width="3"/><rect x="-26" y="-36" width="52" height="72" rx="11" fill="none" stroke="#fff" stroke-width="1.5" transform="translate(0,-2)" opacity=".7"/>';
+  s+='<rect x="-10" y="-24" width="20" height="48" rx="10" fill="#4A4668"/>';
+  if(on) s+='<circle cy="-12" r="16" fill="url(#gGlow)"/>';
+  s+='<circle cy="'+(on?-12:12)+'" r="10.5" fill="'+(on?'#FFD24A':'#E8E4F0')+'" stroke="'+(on?'#C98A0E':'#9C97BC')+'" stroke-width="2.5"/>';
+  s+='<g transform="translate(0,-56) scale(.9)">'+badge(icon)+'</g>';
+  return s;
+}
+function miniSw(on){return '<svg class="sw" viewBox="0 0 24 34" aria-hidden="true"><rect x="2" y="2" width="20" height="30" rx="6" fill="#FFF8E6" stroke="#C9B48E" stroke-width="2"/><rect x="8" y="7" width="8" height="20" rx="4" fill="#4A4668"/><circle cx="12" cy="'+(on?12:22)+'" r="5.2" fill="'+(on?'#FFD24A':'#E8E4F0')+'" stroke="'+(on?'#C98A0E':'#9C97BC')+'" stroke-width="1.8"/></svg>';}
+function bulbArt(on){
+  var s='';
+  if(on) s+='<circle cx="16" cy="13" r="14" fill="url(#gGlow)"/><path d="M16,0.5v2.6M4.5,5l2,2M27.5,5l-2,2M1.5,15h2.6M28,15h2.6" stroke="#E0A812" stroke-width="2" stroke-linecap="round"/>';
+  s+='<path d="M16,5.5a8,8 0 0 0-4.8,14.4c.9.7 1.4 1.5 1.4 2.6h6.8c0-1.1.5-1.9 1.4-2.6A8,8 0 0 0 16,5.5Z" fill="'+(on?'#FFE27A':'#D9D5E4')+'" stroke="'+(on?'#C98A0E':'#8D87A8')+'" stroke-width="1.8"/>';
+  s+='<rect x="12.4" y="23.5" width="7.2" height="5.5" rx="1.6" fill="#8D87A8"/>';
+  return s;
+}
+function miniBulb(on){return '<svg class="bl" viewBox="0 0 32 32" aria-hidden="true">'+bulbArt(on)+'</svg>';}
+/* Mimi the mouse. Origin = between the feet (height ≈ 112). face: '', 'happy', 'oops', 'sleep'. pose: 'stand', 'cheer'. */
+function mimiSvg(face,pose){
+  var F='#C2BCD3',D='#8E87A3',P='#F7A8B8',PJ='#9FC8F0',PJD='#5E93C8',s='';
+  s+='<ellipse rx="26" ry="5.5" fill="'+ink+'" opacity=".16"/>';
+  var f='';
+  f+='<path d="M16,-12C40,-8 46,-30 34,-40C28,-45 22,-40 26,-35" fill="none" stroke="'+D+'" stroke-width="4" stroke-linecap="round"/>';
+  f+='<ellipse cx="-10" cy="-3" rx="10" ry="5" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/><ellipse cx="10" cy="-3" rx="10" ry="5" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/>';
+  f+='<ellipse cy="-30" rx="22" ry="26" fill="'+PJ+'" stroke="'+PJD+'" stroke-width="2.4"/>';
+  f+='<circle cx="-8" cy="-38" r="2.6" fill="#fff"/><circle cx="7" cy="-28" r="2.6" fill="#fff"/><circle cx="-6" cy="-18" r="2.6" fill="#fff"/><circle cx="10" cy="-44" r="2.2" fill="#fff"/>';
+  f+=pose==='cheer'?'<g class="wavearm"><ellipse cx="-24" cy="-56" rx="5.5" ry="11" transform="rotate(-30 -24 -56)" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/></g><ellipse cx="24" cy="-56" rx="5.5" ry="11" transform="rotate(30 24 -56)" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/>'
+    :'<ellipse cx="-20" cy="-32" rx="5.5" ry="10" transform="rotate(16 -20 -32)" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/><ellipse cx="20" cy="-32" rx="5.5" ry="10" transform="rotate(-16 20 -32)" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/>';
+  f+='<circle cx="-21" cy="-92" r="15" fill="'+F+'" stroke="'+D+'" stroke-width="2.4"/><circle cx="-21" cy="-92" r="9" fill="'+P+'"/><circle cx="21" cy="-92" r="15" fill="'+F+'" stroke="'+D+'" stroke-width="2.4"/><circle cx="21" cy="-92" r="9" fill="'+P+'"/>';
+  f+='<ellipse cy="-72" rx="23" ry="21" fill="'+F+'" stroke="'+D+'" stroke-width="2.4"/><ellipse cy="-63" rx="12" ry="8" fill="#E4E0EE"/>';
+  var E=[-8.5,8.5];
+  if(face==='happy') f+=E.map(function(x){return '<path d="M'+(x-4)+',-73Q'+x+',-79 '+(x+4)+',-73" stroke="'+ink+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';}).join('')+'<path d="M-5,-60Q0,-54 5,-60Z" fill="#C2452E" stroke="'+ink+'" stroke-width="1.4" stroke-linejoin="round"/>';
+  else if(face==='oops') f+=E.map(function(x){return '<circle cx="'+x+'" cy="-75" r="5" fill="#fff" stroke="'+ink+'" stroke-width="1.5"/><circle cx="'+x+'" cy="-75.5" r="2.4" fill="'+ink+'"/>';}).join('')+'<ellipse cy="-57.5" rx="3" ry="3.4" fill="#C2452E" stroke="'+ink+'" stroke-width="1.3"/>';
+  else if(face==='sleep') f+=E.map(function(x){return '<path d="M'+(x-4)+',-74Q'+x+',-70 '+(x+4)+',-74" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';}).join('')+'<path d="M-3,-58.5Q0,-56.5 3,-58.5" stroke="'+ink+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  else f+='<g class="blink">'+E.map(function(x){return '<ellipse cx="'+x+'" cy="-75" rx="3" ry="3.8" fill="'+ink+'"/><circle cx="'+(x+1)+'" cy="-76.5" r="1.1" fill="#fff"/>';}).join('')+'</g><path d="M0,-61v2.4M0,-58.6q-3,2.6 -5.2,0M0,-58.6q3,2.6 5.2,0" stroke="'+ink+'" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+  f+='<ellipse cy="-64" rx="4" ry="3" fill="#F27B98"/>';
+  f+='<path d="M-9,-64H-26M-9,-62L-24,-57M9,-64H26M9,-62L24,-57" stroke="'+D+'" stroke-width="1.3" stroke-linecap="round"/>';
+  f+='<circle cx="-14" cy="-63" r="3.4" fill="#F58A8A" opacity=".45"/><circle cx="14" cy="-63" r="3.4" fill="#F58A8A" opacity=".45"/>';
+  f+='<path d="M-20,-84C-18,-104 6,-112 22,-100C14,-98 12,-92 20,-86Z" fill="#5B7BE0" stroke="#3F5BB8" stroke-width="2" stroke-linejoin="round"/><circle cx="25" cy="-101" r="5" fill="#FFD24A" stroke="#D9A514" stroke-width="1.5"/>';
+  return s+'<g class="breathe">'+f+'</g>';
+}
+function bubbleSvg(kind){
+  var s='<path d="M-6,22 L-14,36 L6,24Z" fill="#fff" stroke="#C9C5DA" stroke-width="2" stroke-linejoin="round"/><circle r="25" fill="#fff" stroke="#C9C5DA" stroke-width="2.5"/>';
+  if(kind==='bright') s+='<g transform="translate(-16,-16)">'+bulbArt(true)+'</g>';
+  else if(kind==='dark') s+='<circle r="17" fill="#2E3466"/><text y="8" text-anchor="middle" font-size="24" fill="#fff">?</text>';
+  return s;
+}
+function cheese(){return '<path d="M-14,8 L14,8 L14,-4 L-14,-8Z" fill="#FFD24A" stroke="#D9A514" stroke-width="2.2" stroke-linejoin="round"/><path d="M-14,-8 L8,-14 L14,-4Z" fill="#FFE58A" stroke="#D9A514" stroke-width="2.2" stroke-linejoin="round"/><circle cx="-5" cy="1" r="2.6" fill="#E8B21C"/><circle cx="6" cy="3" r="1.8" fill="#E8B21C"/>';}
+/* the desk lamp. Origin = middle of its base. */
+function lampSvg(on){
+  var s='<ellipse cy="0" rx="22" ry="6" fill="#6E5A8A" stroke="#4E3F66" stroke-width="2"/><path d="M0,-2V-34" stroke="#6E5A8A" stroke-width="5" stroke-linecap="round"/>';
+  s+='<circle cy="-34" r="7.5" fill="'+(on?'#FFF3B0':'#B9B4C9')+'" stroke="'+(on?'#E0A812':'#8D87A8')+'" stroke-width="2"/>';
+  s+='<path d="M-27,-36 L27,-36 L17,-64 L-17,-64Z" fill="'+(on?'#FFE58A':'#8FD3C8')+'" stroke="'+(on?'#D9A514':'#4E9E92')+'" stroke-width="2.8" stroke-linejoin="round"/>';
+  s+='<path d="M-20,-42 L20,-42" stroke="#fff" stroke-width="2.5" opacity=".5" stroke-linecap="round"/>';
+  return s;
+}
+function confetti(){
+  var seed=11,cols=['#FF8F3F','#FFD24A','#EC5A43','#3DB37A','#5B7BE0','#2BB3A8','#B06BD6','#FFFFFF'],s='';
+  function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  for(var i=0;i<40;i++){
+    var x=Math.round(-160+rnd()*1100),rest=Math.round(60+rnd()*500),dur=(3.6+rnd()*3.4).toFixed(2),del=(-rnd()*7).toFixed(2),rot=Math.round(rnd()*360),c=cols[i%cols.length],st=' style="--rest:'+rest+'px;--rot:'+rot+'deg;animation-duration:'+dur+'s;animation-delay:'+del+'s"';
+    var shape=i%5===0?'<g class="conf"'+st+'><g transform="translate(-10,-10) scale(.65)">'+bulbArt(true)+'</g></g>':(i%3===0?'<circle class="conf" r="7" fill="'+c+'"'+st+'/>':'<rect class="conf" x="-6" y="-10" width="12" height="20" rx="3" fill="'+c+'"'+st+'/>');
+    s+='<g transform="translate('+x+',-40)">'+shape+'</g>';
+  }
+  return s;
+}
+function buildDefs(){
+  var d='';
+  ['AND','OR','NOT'].forEach(function(p){d+='<symbol id="g-'+p+'" viewBox="-50 -42 100 84">'+(p==='NOT'?'<g transform="scale(1.45)">'+pieceSvg(p,false,'')+'</g>':pieceSvg(p,false,''))+'</symbol>';});
+  d+='<symbol id="m-mimi" viewBox="-36 -122 72 72">'+mimiSvg('happy','stand').replace(' class="breathe"','')+'</symbol>';
+  d+='<symbol id="m-door" viewBox="-18 -18 36 36">'+badge(doorIcon())+'</symbol>';
+  d+='<symbol id="m-bed" viewBox="-18 -18 36 36">'+badge(bedIcon())+'</symbol>';
+  d+='<symbol id="m-logo" viewBox="0 0 48 48"><rect width="48" height="48" fill="#2E3466"/><circle cx="24" cy="22" r="20" fill="url(#gGlow)"/><path d="M14,40 L34,40" stroke="#E3CF9F" stroke-width="3" stroke-linecap="round"/>'+
+     '<g transform="translate(24,39) scale(.52)">'+lampSvg(true)+'</g><circle cx="9" cy="10" r="1.6" fill="#fff"/><circle cx="40" cy="8" r="1.3" fill="#fff"/><circle cx="38" cy="18" r="1" fill="#fff"/></symbol>';
+  $('#genDefs').innerHTML=d;
+}
+function useSvg(id,vb,cls){return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="'+vb+'" aria-hidden="true"><use href="#'+id+'"/></svg>';}
+function ico(id,cls){return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" aria-hidden="true"><use href="#i-'+id+'"/></svg>';}
+var GVB='0 0 100 84';
+
+/* ───────── The room and the board's frame (drawn once) ───────── */
+function buildRoom(){
+  var s='',seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  s+='<rect x="-1400" y="-1800" width="4000" height="2022" fill="url(#pWall)"/>';
+  s+='<rect x="-1400" y="-1800" width="4000" height="1806" fill="#E9CFA6"/><path d="M-1400,6H2600" stroke="#C9A57A" stroke-width="4"/>';
+  /* window with the night sky */
+  s+='<g transform="translate(270,34)"><rect x="-6" y="-6" width="112" height="112" rx="10" fill="#C98A4E" stroke="#8A5A2E" stroke-width="3"/><rect width="100" height="100" rx="5" fill="url(#gNight)"/>'+
+     '<path d="M70,22a14,14 0 1 0 10,24a11,11 0 1 1 -10,-24Z" fill="#FFF3B0"/>';
+  for(var i=0;i<6;i++){var sx=Math.round(10+rnd()*55),sy=Math.round(10+rnd()*80);s+='<path class="twinkle" style="animation-delay:'+(-rnd()*1.4).toFixed(1)+'s" d="M'+sx+','+(sy-5)+'l1.2,3.8 3.8,1.2 -3.8,1.2 -1.2,3.8 -1.2,-3.8 -3.8,-1.2 3.8,-1.2Z" fill="#fff"/>';}
+  s+='<path d="M50,0V100M0,50H100" stroke="#C98A4E" stroke-width="5"/><path d="M-14,-10Q4,40 -8,112L-20,112V-10Z" fill="#F27BA8" stroke="#C2457A" stroke-width="2"/><path d="M114,-10Q96,40 108,112L120,112V-10Z" fill="#F27BA8" stroke="#C2457A" stroke-width="2"/></g>';
+  /* a picture of cheese on the wall */
+  s+='<g transform="translate(470,64)"><rect x="-30" y="-24" width="60" height="48" rx="5" fill="#FFF8E6" stroke="#C98A4E" stroke-width="4"/><g transform="scale(1.3)">'+cheese()+'</g></g>';
+  /* skirting and floor */
+  s+='<rect x="-1400" y="210" width="4000" height="12" fill="#E3CF9F"/><rect x="-1400" y="222" width="4000" height="32" fill="#B98256"/>';
+  for(var x=-60;x<900;x+=74) s+='<path d="M'+x+',222V254" stroke="#8E5E38" stroke-width="2"/>';
+  s+='<path d="M-1400,223H2600" stroke="#D6A274" stroke-width="2"/><path d="M-1400,253H2600" stroke="#6E4A30" stroke-width="3"/>';
+  /* door */
+  s+='<g transform="translate(40,70)"><rect x="-6" y="-6" width="102" height="158" rx="6" fill="#C98A4E" stroke="#8A5A2E" stroke-width="3"/><rect width="90" height="152" rx="4" fill="#E0AC72" stroke="#A8743E" stroke-width="2.5"/>'+
+     '<rect x="12" y="14" width="66" height="52" rx="5" fill="none" stroke="#C98A4E" stroke-width="3"/><rect x="12" y="80" width="66" height="58" rx="5" fill="none" stroke="#C98A4E" stroke-width="3"/><circle cx="76" cy="78" r="5.5" fill="#FFD24A" stroke="#D9A514" stroke-width="2"/></g>';
+  /* bedside table and lamp body */
+  s+='<g transform="translate(660,168)"><rect width="70" height="54" rx="6" fill="#C98A4E" stroke="#8A5A2E" stroke-width="3"/><rect x="8" y="10" width="54" height="18" rx="4" fill="#E0AC72" stroke="#A8743E" stroke-width="2"/><circle cx="35" cy="19" r="3" fill="#8A5A2E"/>'+
+     '<rect x="-4" y="-5" width="78" height="8" rx="4" fill="#B07A44" stroke="#8A5A2E" stroke-width="2"/></g>';
+  /* a little rug */
+  s+='<ellipse cx="300" cy="236" rx="80" ry="12" fill="#B06BD6" opacity=".55"/><ellipse cx="300" cy="236" rx="62" ry="8" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" opacity=".6"/>';
+  $('#room').innerHTML=s;
+  /* under the floor: beams, and the light wiring board */
+  var u='<rect x="-1400" y="254" width="4000" height="1600" fill="#6E4A30"/>';
+  for(var bx=-40;bx<1300;bx+=150) u+='<rect x="'+bx+'" y="254" width="26" height="1000" fill="#5E3E27"/>';
+  u+='<rect x="22" y="262" width="770" height="322" rx="18" fill="url(#pBoard)" stroke="#C9A57A" stroke-width="4"/>';
+  u+='<rect x="22" y="262" width="770" height="322" rx="18" fill="none" stroke="#fff" stroke-width="2" opacity=".55" transform="translate(0,3)"/>';
+  [[38,278],[776,278],[38,568],[776,568]].forEach(function(p){u+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#D9C39A" stroke="#B0956A" stroke-width="1.6"/>';});
+  $('#under').innerHTML=u;
+}
+
+/* ───────── Scenes for the mock tabs ───────── */
+function setSpotCore(s,p){
+  if((state.sock[s]||null)===p) return false;
+  state.hist.push({s:s,prev:state.sock[s]||null});state.sock[s]=p;liveCheck();return true;
+}
+/* setting a whole way at once (a wish-card row, or Try every way) puts Mimi where that way happens in her evening (ROW_AT) */
+function setRowCore(i){var r=ROWS[i];state.sw={d:r.d,b:r.b};state.last=ROW_AT[i];liveCheck();}
+var SCENES={
+  start:function(){},
+  pick:function(){setSpotCore('s1','OR');state.pick='AND';},
+  /* the tempting circuit: OR everywhere. Try every way finds it wrong when both switches are on, and goes back to that way. */
+  oops:function(){['s1','s2','s4'].forEach(function(s){setSpotCore(s,'OR');});[0,1,2,3].forEach(setRowCore);state.lastTest={wrong:[2]};setRowCore(2);},
+  hint:function(){SCENES.oops();state.hint=1;},
+  /* OR everywhere first, then the three changes the hints lead to: 6 pieces, 2 bulbs. Lights out at the end: Mimi sleeps. */
+  done:function(){['s1','s2','s4'].forEach(function(s){setSpotCore(s,'OR');});setSpotCore('s2','AND');setSpotCore('s3','NOT');setSpotCore('s4','AND');[0,1,2,3].forEach(setRowCore);setRowCore(2);},
+  map:function(){SCENES.done();}
+};
+function initScene(key){
+  state.gen++;state.sock={s1:null,s2:null,s3:null,s4:null};state.hist=[];state.sw={d:0,b:0};state.last='d';state.checked={};state.ckey=null;state.tries=[];
+  state.pick=null;state.hint=0;state.testing=false;state.lastTest=null;state.flash=null;state.fresh=null;
+  (SCENES[key]||SCENES.start)();
+}
+
+/* ───────── Drawing the scene ───────── */
+function onOff(v){return t(v?'on':'off');}
+function mimiMood(E,m){
+  var lamp=!!E.o4,row=rowOf(state.sw),inBed=state.last==='b',face='',pose='stand',bubble=null;
+  if(complete(state.sock)){
+    if(lamp===!!WISH[row]){face=inBed&&!lamp?'sleep':'happy';if(m==='done'&&face==='happy') pose='cheer';}
+    else{face='oops';bubble=lamp?'bright':'dark';}
+  }
+  return {face:face,pose:pose,bubble:bubble,inBed:inBed};
+}
+function renderScene(){
+  var c=state.sock,E=now(),m=mode(),lamp=!!E.o4,M=mimiMood(E,m),fresh=state.fresh;
+  $('#dark').style.opacity=lamp?'0':'.55';
+  $('#lampGlow').style.opacity=lamp?'1':'0';
+  /* the bed, the lamp and Mimi (under the darkness) */
+  var f='',P=M.inBed?MIMI.bed:MIMI.door;
+  f+='<g transform="translate(420,120)"><rect x="198" y="0" width="24" height="102" rx="8" fill="#C98A4E" stroke="#8A5A2E" stroke-width="3"/><rect x="-4" y="54" width="14" height="48" rx="5" fill="#C98A4E" stroke="#8A5A2E" stroke-width="3"/>'+
+     '<rect x="0" y="56" width="214" height="26" rx="8" fill="#FFF8E6" stroke="#C9B48E" stroke-width="2.5"/><rect x="0" y="80" width="214" height="10" rx="3" fill="#B07A44"/>'+
+     '<path d="M168,40Q186,30 206,40Q212,52 204,60Q186,64 166,58Q160,50 168,40Z" fill="#fff" stroke="#C9B48E" stroke-width="2.5"/></g>';
+  var fig='<g transform="translate('+P[0]+','+P[1]+') scale('+(M.inBed?.78:.86)+')"><g class="'+(M.pose==='cheer'&&!M.inBed?'hop':'')+'">'+mimiSvg(M.face,M.pose)+'</g></g>';
+  f+=fig;
+  if(M.inBed) f+='<path d="M424,172Q500,160 572,168Q590,176 600,170Q618,176 614,200L614,206Q520,214 424,206Z" fill="#F27BA8" stroke="#C2457A" stroke-width="2.6" stroke-linejoin="round"/>'+
+     '<path d="M440,184h20M480,190h20M520,184h20M560,190h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>';
+  else f+='<path d="M424,176Q520,168 614,176L614,206Q520,214 424,206Z" fill="#F27BA8" stroke="#C2457A" stroke-width="2.6" stroke-linejoin="round"/><path d="M440,188h20M480,194h20M520,188h20M560,194h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>';
+  f+='<g transform="translate('+LAMP.x+','+LAMP.y+')">'+lampSvg(lamp)+'</g>';
+  $('#furn').innerHTML=f;
+  /* above the darkness: the room's wires, the switches, Mimi's bubble */
+  var top='';
+  ['d','b','o4'].forEach(function(k){var on=k==='o4'?lamp:!!E[k];top+=cable(WIRE[k].room,on);});
+  top+='<g transform="translate('+SW.d.x+','+SW.d.y+')">'+switchSvg(!!state.sw.d,doorIcon())+'</g>';
+  top+='<g transform="translate('+SW.b.x+','+SW.b.y+')">'+switchSvg(!!state.sw.b,bedIcon())+'</g>';
+  var hx=P[0]+(M.inBed?-34:30),hy=P[1]-(M.inBed?96:118);
+  if(M.bubble) top+='<g transform="translate('+hx+','+hy+')"><g class="bob">'+bubbleSvg(M.bubble)+'</g></g>';
+  if(M.face==='sleep') top+='<g transform="translate('+(P[0]-30)+','+(P[1]-90)+')"><text class="zzz" font-size="20" fill="#fff">z</text><text class="zzz" style="animation-delay:-1.2s" x="10" y="-8" font-size="26" fill="#fff">Z</text></g>';
+  $('#roomTop').innerHTML=top;
+  /* the board: wires, then pieces and empty spots */
+  var w='',sig={d:E.d,b:E.b,o1:!!E.o1,o2:!!E.o2,o3:!!E.o3,o4:lamp};
+  ['o1','o2','o3','o4','b','d'].forEach(function(k){WIRE[k].board.forEach(function(d){w+=cable(d,sig[k]);});(WIRE[k].dots||[]).forEach(function(p){w+='<g transform="translate('+p[0]+','+p[1]+')">'+plug(sig[k])+'</g>';});});
+  if(!c.s3) w+=cable('M615,433V383',sig.o2);
+  w+='<g transform="translate(695,254)"><rect x="-10" y="-5" width="20" height="10" rx="4" fill="#8E5E38" stroke="#5E3E27" stroke-width="2"/></g>';
+  w+='<g transform="translate(165,300)">'+badge(doorIcon())+'</g><g transform="translate(745,300)">'+badge(bedIcon())+'</g>';
+  $('#wires').innerHTML=w;
+  var H=state.hint===2?hintInfo():null,fixSpot=H&&H.fix?H.fix.spot:null,p='';
+  SPOTS.forEach(function(s){
+    var S=SPOT[s],piece=c[s],on={s1:sig.o1,s2:sig.o2,s3:sig.o3,s4:sig.o4}[s],g='';
+    if(state.pick&&fits(s,state.pick)) g+=S.n===1?'<circle class="pulse" r="40" fill="none" stroke="#FFD24A" stroke-width="10"/>':'<rect class="pulse" x="-60" y="-48" width="120" height="96" rx="26" fill="none" stroke="#FFD24A" stroke-width="10"/>';
+    if(fixSpot===s) g+=S.n===1?'<circle class="pulse" r="44" fill="#FFE27A" opacity=".7"/>':'<rect class="pulse" x="-62" y="-50" width="124" height="100" rx="28" fill="#FFE27A" opacity=".7"/>';
+    if(piece) g+='<g'+(fresh===s?' class="place"':'')+'>'+pieceSvg(piece,on,t('p'+piece))+'</g>';
+    else if(S.n===1) g+='<circle r="27" fill="#fff" fill-opacity=".35" stroke="#A79BC2" stroke-width="3" stroke-dasharray="7 6"/>';
+    else g+='<rect x="-46" y="-36" width="92" height="72" rx="16" fill="#fff" fill-opacity=".8" stroke="#A79BC2" stroke-width="3" stroke-dasharray="9 7"/><text y="13" text-anchor="middle" font-size="36" fill="#A79BC2">?</text>';
+    p+='<g transform="translate('+S.x+','+S.y+')">'+g+'</g>';
+  });
+  $('#parts').innerHTML=p;
+  state.fresh=null;
+  $('#fx').innerHTML=m==='done'&&state.screen!=='map'?confetti():'';
+}
+/* tap targets: the switches and the four spots (focusable, so the board can be played from the keyboard) */
+function renderHits(){
+  var act=document.activeElement,keep=act&&act.getAttribute?act.getAttribute('data-hit'):null,h='';
+  function hit(id,lbl,shape,fr){return '<g class="hit" tabindex="0" role="button" data-hit="'+id+'" aria-label="'+lbl+'">'+shape+fr+'</g>';}
+  ['d','b'].forEach(function(k){var S=SW[k];
+    h+=hit('sw-'+k,t('swState',{sw:t(k==='d'?'swD':'swB'),state:onOff(state.sw[k])}),
+      '<rect x="'+(S.x-48)+'" y="'+(S.y-80)+'" width="96" height="124" rx="18" fill="transparent"/>','<rect class="fr" x="'+(S.x-36)+'" y="'+(S.y-46)+'" width="72" height="92" rx="16"/>');});
+  SPOTS.forEach(function(s){var S=SPOT[s],pc=state.sock[s],lbl=pc?t('spotHas',{spot:t('sp'+s.charAt(1)),piece:t('p'+pc)}):t('spotEmpty',{spot:t('sp'+s.charAt(1))});
+    h+=S.n===1?hit(s,lbl,'<circle cx="'+S.x+'" cy="'+S.y+'" r="36" fill="transparent"/>','<circle class="fr" cx="'+S.x+'" cy="'+S.y+'" r="34"/>')
+      :hit(s,lbl,'<rect x="'+(S.x-58)+'" y="'+(S.y-44)+'" width="116" height="88" rx="20" fill="transparent"/>','<rect class="fr" x="'+(S.x-56)+'" y="'+(S.y-44)+'" width="112" height="88" rx="22"/>');});
+  $('#hits').innerHTML=h;
+  if(keep){var el=document.querySelector('#hits [data-hit="'+keep+'"]');if(el) el.focus({preventScroll:true});}
+}
+
+/* ───────── Hints: a question about one way first, then one piece to change ───────── */
+function hintInfo(){
+  var c=state.sock;
+  if(!complete(c)) return {k1:'hintFill',fix:nextFix(c)};
+  var p=pattern(c),wrong=-1;for(var i=0;i<4;i++) if(p[i]!==WISH[i]){wrong=i;break;}
+  if(wrong<0) return {k1:'hintOk',ok:true};
+  return {k1:'hint1',row:wrong,fix:nextFix(c)};
+}
+function hintHtml(){
+  var H=hintInfo(),txt;
+  if(H.ok) txt=ph('hintOk');
+  else if(state.hint===2&&H.fix) txt=ph('hS'+H.fix.spot.charAt(1));
+  else if(H.row!=null){var r=ROWS[H.row];txt=ph('hint1',{d:onOff(r.d),b:onOff(r.b),want:t(WISH[H.row]?'lit':'unlit')});}
+  else txt=ph(H.k1);
+  return '<div class="card hintcard">'+ico('bulb')+'<p>'+txt+'</p></div>';
+}
+
+/* ───────── The side column: the message slot, Mimi's wish card and the toolbox ───────── */
+function capHtml(html,icon,cls){return '<div class="caption'+(cls?' '+cls:'')+'">'+icon+'<span>'+html+'</span></div>';}
+function renderSlot(){
+  var m=mode(),c=state.sock,s='';
+  if(state.screen==='map'){$('#slot').innerHTML='';return;}
+  if(m==='done') s=resultCard();
+  else if(m==='test') s=capHtml(ph('capTesting',{k:state.testK+1}),ico('flash'));
+  else if(state.hint) s=hintHtml();
+  else if(state.flash) s=capHtml(ph(state.flash),ico('q'),'lost');
+  else if(state.pick) s=capHtml(ph('capPick'+state.pick),useSvg('g-'+state.pick,GVB),'pk');
+  else if(state.lastTest&&state.lastTest.wrong.length) s=capHtml(ph('w'+state.lastTest.wrong[0]),ico('q'),'lost');
+  else if(complete(c)){var row=rowOf(state.sw);s=pattern(c)[row]===WISH[row]?capHtml(ph('capRight'),ico('check'),'good'):capHtml(ph('w'+row),ico('q'),'lost');}
+  else if(!state.hist.length) s=capHtml(ph('capStart'),ico('tap'));
+  else s=capHtml(ph('capFill'),ico('box'));
+  $('#slot').innerHTML=s;
+}
+function resultCard(){
+  var n=state.hist.length,st=stars(),bs='',mx=Math.max(n,FEWEST),w=function(v){return Math.round(v/mx*100);};
+  for(var i=0;i<3;i++) bs+='<span'+(i>=st?' class="off"':'')+'>'+ico('bulbf')+'</span>';
+  return '<div class="card win"><div class="bulbs">'+bs+'</div><h2>'+t('resTitle')+'</h2><p>'+ph('resSub')+'</p>'+
+    '<div class="bars"><span class="bl">'+t('barMine')+'</span><span class="track"><span class="fill'+(st===3?' best':'')+'" style="width:'+w(n)+'%"></span></span><b>'+n+'</b>'+
+    '<span class="bl">'+t('barBest')+'</span><span class="track"><span class="fill best" style="width:'+w(FEWEST)+'%"></span></span><b>'+FEWEST+'</b></div>'+
+    '<p class="note'+(st<3?' some':'')+'">'+(st===3?ph('noteBest'):ph('noteMore'))+'</p>'+
+    '<div class="row"><button type="button" class="btn pill'+(st<2?' primary':'')+'" data-act="again">'+ico('restart')+'<span>'+t('tryAgain')+'</span></button>'+
+    '<button type="button" class="btn pill" data-act="seeMap">'+ico('map')+'<span>'+t('seeMap')+'</span></button>'+
+    (st>=2?'<button type="button" class="btn pill primary" data-act="next"><span>'+t('next')+'</span>'+ico('next')+'</button>':'')+'</div></div>';
+}
+function renderPanel(){
+  var P=$('#wishp');
+  if(state.screen==='map'||mode()==='done'){P.hidden=true;P.innerHTML='';return;}
+  P.hidden=false;
+  var c=state.sock,comp=complete(c),pat=comp?pattern(c):null,row=rowOf(state.sw),H=state.hint?hintInfo():null,s='';
+  s+='<div class="wphead">'+useSvg('m-mimi','0 0 72 72')+'<span>'+t('panelTitle')+'</span></div>';
+  s+='<div class="wtab"><div class="whead" aria-hidden="true">'+useSvg('m-door','0 0 36 36')+useSvg('m-bed','0 0 36 36')+'<span></span><span>'+t('colWish')+'</span><span>'+t('colYours')+'</span><span></span></div>';
+  ROWS.forEach(function(r,i){
+    var yours=comp&&state.checked[i]?pat[i]:null,hl=state.hint===1&&H&&H.row===i;
+    var lbl=t('rowLbl',{d:onOff(r.d),b:onOff(r.b),want:t(WISH[i]?'lit':'unlit'),yours:yours==null?t('yoursNot'):t('yoursIs',{lamp:t(yours?'lit':'unlit')})});
+    s+='<button type="button" class="wrow'+(hl?' hl':'')+'" data-row="'+i+'" aria-pressed="'+(i===row)+'" aria-label="'+lbl+'">'+miniSw(r.d)+miniSw(r.b)+'<span class="arr" aria-hidden="true">→</span>'+miniBulb(WISH[i])+
+      (yours==null?'<span class="q" aria-hidden="true">?</span>':miniBulb(yours))+
+      (yours==null?'<span></span>':'<span class="tick '+(yours===WISH[i]?'ok':'no')+'">'+ico(yours===WISH[i]?'check':'x')+'</span>')+'</button>';
+  });
+  s+='</div>';
+  var fixP=state.hint===2&&H&&H.fix?H.fix.piece:null;
+  s+='<div class="tbox"><div class="tbhead">'+ico('box')+'<span>'+t('toolbox')+'</span></div><div class="tray">';
+  ['AND','OR','NOT'].forEach(function(p){
+    s+='<button type="button" class="piece'+(fixP===p&&state.pick!==p?' ready':'')+'" data-piece="'+p+'" aria-pressed="'+(state.pick===p)+'">'+useSvg('g-'+p,GVB)+'<span><b>'+t('p'+p)+'</b><br><small>'+t('m'+p)+'</small></span></button>';
+  });
+  s+='</div></div>';
+  var act=document.activeElement,keepRow=act&&act.getAttribute?act.getAttribute('data-row'):null,keepP=act&&act.getAttribute?act.getAttribute('data-piece'):null;
+  P.innerHTML=s;
+  var el=keepRow!=null?P.querySelector('[data-row="'+keepRow+'"]'):(keepP?P.querySelector('[data-piece="'+keepP+'"]'):null);
+  if(el) el.focus({preventScroll:true});
+}
+
+/* ───────── Chrome: the dock and the counter ───────── */
+function setBtn(btn,key,icon){btn.querySelector('span').textContent=t(key);btn.querySelector('use').setAttribute('href','#i-'+icon);btn.setAttribute('aria-label',t(key));}
+function updateDock(){
+  var m=mode(),go=$('#goBtn'),H=state.hint?hintInfo():null;
+  go.className='btn go';
+  if(m==='done'){setBtn(go,'again','restart');go.classList.add('soft');}
+  else if(m==='test'){setBtn(go,'testing','flash');go.classList.add('busy');}
+  else{setBtn(go,'test','flash');if(H&&H.ok) go.classList.add('ready');}
+  $('#undoBtn').classList.toggle('off',!state.hist.length||m==='test');
+  $('#hintBtn').classList.toggle('off',m!=='build');
+}
+function redraw(){
+  var m=mode();
+  $('#game').setAttribute('data-mode',m);
+  renderScene();renderHits();renderSlot();renderPanel();updateDock();
+  $('#count').textContent=state.hist.length;
+  $('#sceneTitle').textContent=t('sceneAlt');
+}
+
+/* ───────── The map ─────────
+   a: every way to fill the four spots (16), grouped by what the lamp does (6), with the child's tries numbered in order.
+   b: "It can add!": the bedtime circuit plus one AND is a half adder; each switch that is on is one piece of cheese. */
+var LX=[66,120,174,228],MY0=58,MBH=60,MSTEP=63;
+var ADD_ROWS=[{d:0,b:0},{d:1,b:0},{d:0,b:1},{d:1,b:1}];
+function lastStep(){return state.mapMode==='a'?state.tries.length:4;}
+function gname(g){return t('g_'+g.id);}
+/* a tiny picture of a circuit, laid out like the board: s1 and s2 at the bottom, s3 above s2, s4 on top */
+function miniCircuit(c){
+  var s='<path d="M-22,6V-4H-8V-10M16,6V-14H0V-10" fill="none" stroke="#B0A4C8" stroke-width="2.4" stroke-linejoin="round"/>';
+  function g(p,x,y,sc){return '<g transform="translate('+x+','+y+') scale('+sc+')">'+pieceSvg(p,false,'')+'</g>';}
+  s+=g(c.s1,-22,12,.2)+g(c.s2,16,12,.2);
+  s+=c.s3?'<g transform="translate(16,-4) scale(.28)"><path d="'+gatePath('NOT')+'" fill="'+GC.NOT[0]+'" stroke="'+GC.NOT[1]+'" stroke-width="5" stroke-linejoin="round"/><circle cy="-19" r="6" fill="'+GC.NOT[0]+'" stroke="'+GC.NOT[1]+'" stroke-width="4"/></g>'
+         :'<circle cx="16" cy="-4" r="3" fill="#B0A4C8"/>';
+  s+=g(c.s4,-4,-17,.2);
+  return s;
+}
+function dotOn(on,x,y){return '<circle cx="'+x+'" cy="'+y+'" r="8" fill="'+(on?'#FFD24A':'#E8E4F0')+'" stroke="'+(on?'#C98A0E':'#9C97BC')+'" stroke-width="2.2"/>';}
+function renderMapA(){
+  var k=state.mapStep,zh=state.lang==='zh',s='',curKey=k>0?state.tries[k-1]:null;
+  /* the header: the four ways, as the door switch (top dot) and the bed switch (bottom dot) */
+  s+='<g transform="translate(26,18) scale(.8)">'+badge(doorIcon())+'</g><g transform="translate(26,44) scale(.8)">'+badge(bedIcon())+'</g>';
+  ROWS.forEach(function(r,i){s+=dotOn(r.d,LX[i],18)+dotOn(r.b,LX[i],44);});
+  GROUPS.forEach(function(g,gi){
+    var y=MY0+gi*MSTEP,cy=y+MBH/2,wish=g.id==='wish';
+    s+='<rect x="8" y="'+y+'" width="984" height="'+MBH+'" rx="16" fill="'+(wish?'#FFF5CF':'#fff')+'" stroke="'+(wish?'#D9A514':'#E3CF9F')+'" stroke-width="'+(wish?3.5:2)+'"/>';
+    g.p.forEach(function(on,i){
+      if(!wish&&on!==WISH[i]) s+='<circle cx="'+LX[i]+'" cy="'+cy+'" r="22" fill="#FFE0DA" stroke="#EC5A43" stroke-width="2.5" stroke-dasharray="4 4"/>';
+      s+='<g transform="translate('+(LX[i]-16)+','+(cy-17)+')">'+bulbArt(!!on)+'</g>';
+    });
+    s+='<text x="266" y="'+(cy-2)+'" font-size="'+(zh?18:15.5)+'" fill="'+ink+'">'+gname(g)+'</text>';
+    s+='<text x="266" y="'+(cy+19)+'" font-size="13" fill="#5E5A82">'+t('ways',{n:g.cs.length})+'</text>';
+    g.cs.forEach(function(c,j){
+      var key=ckey(c),x=548+j*112,ti=state.tries.indexOf(key),isCur=key===curKey;
+      s+='<g transform="translate('+(x+52)+','+cy+')"><rect x="-52" y="-25" width="104" height="50" rx="13" fill="'+(isCur?'#FFF3C4':(ti>=0?'#F4F0FF':'#F5EEDD'))+'" stroke="'+(isCur?ink:(ti>=0?'#9C97BC':'#E3CF9F'))+'" stroke-width="'+(isCur?3:2)+'"/>'+
+        '<g transform="translate(-6,4)">'+miniCircuit(c)+'</g>';
+      if(ti>=0) s+='<circle cx="40" cy="-15" r="12" fill="'+(ti<k?ink:'#B3B0C9')+'" stroke="#fff" stroke-width="2.5"/><text x="40" y="-10" text-anchor="middle" font-size="14" fill="#fff">'+(ti+1)+'</text>';
+      s+='</g>';
+    });
+  });
+  $('#mapG').innerHTML=s;
+  var note;
+  if(k===0) note=ph('a0');
+  else{var c=fromKey(curKey),p=pattern(c),g=groupOf(c);note=g.id==='wish'?ph('aWin',{k:k}):ph('aTry',{k:k,name:gname(g),n:rightCount(p)});}
+  $('#rNote').innerHTML=note;
+  $('#rLbl').textContent=k===0?t('step0'):t('stepTry',{k:k});
+}
+function renderMapB(){
+  var k=state.mapStep,zh=state.lang==='zh',r=k>0?ADD_ROWS[k-1]:{d:0,b:0},x1=r.d!==r.b,a1=!!(r.d&&r.b),s='';
+  /* the two switches, each with its cheese */
+  s+='<g transform="translate(110,150) scale(.85)">'+switchSvg(!!r.d,doorIcon())+'</g><g transform="translate(110,300) scale(.85)">'+switchSvg(!!r.b,bedIcon())+'</g>';
+  if(r.d) s+='<g transform="translate(52,150) scale(1.2)">'+cheese()+'</g>';
+  if(r.b) s+='<g transform="translate(52,300) scale(1.2)">'+cheese()+'</g>';
+  /* wires: the door wire hops over the bed wire */
+  s+=cable('M132,150H240V120H300',!!r.d)+cable('M240,150V291A9,9 0 0 0 240,309H394',!!r.d);
+  s+=cable('M132,300H270V180H300',!!r.b)+cable('M270,300V351H394',!!r.b);
+  s+='<g transform="translate(240,150)">'+plug(!!r.d)+'</g><g transform="translate(270,300)">'+plug(!!r.b)+'</g>';
+  s+=cable('M560,150H770',x1)+cable('M468,330H770',a1);
+  /* the bedtime circuit, as a box */
+  s+='<rect x="300" y="72" width="260" height="156" rx="22" fill="#EEF0FF" stroke="#9C97BC" stroke-width="3"/><text x="430" y="104" text-anchor="middle" font-size="'+(zh?18:16)+'" fill="'+ink+'">'+t('yourCircuit')+'</text>';
+  s+='<g transform="translate(430,170) scale(2.1)">'+miniCircuit(SOLS[0])+'</g>';
+  if(x1) s+='<rect x="300" y="72" width="260" height="156" rx="22" fill="none" stroke="#FFD24A" stroke-width="5" opacity=".9"/>';
+  /* the new AND, pointing right */
+  s+='<g transform="translate(430,330) rotate(90)">'+pieceSvg('AND',a1,'')+'</g><text x="434" y="'+(zh?341:337)+'" text-anchor="middle" font-size="'+(zh?28:19)+'" fill="#fff">'+t('pAND')+'</text>';
+  s+='<text x="430" y="392" text-anchor="middle" font-size="14" fill="#5E5A82">'+t('newAnd')+'</text>';
+  /* the two lamps */
+  [[150,x1,'lampOnes'],[330,a1,'lampTwos']].forEach(function(L){
+    s+='<circle cx="800" cy="'+L[0]+'" r="44" fill="#fff" stroke="#E3CF9F" stroke-width="3"/><g transform="translate(770,'+(L[0]-32)+') scale(1.9)">'+bulbArt(L[1])+'</g>';
+    s+='<text x="856" y="'+(L[0]+7)+'" font-size="'+(zh?20:18)+'" fill="'+ink+'">'+t(L[2])+'</text>';
+  });
+  /* the sum */
+  var sum=(r.d?1:0)+(r.b?1:0);
+  s+='<g transform="translate(800,240)"><rect x="-86" y="-30" width="172" height="60" rx="30" fill="#fff" stroke="#E3CF9F" stroke-width="3"/>'+
+     '<text y="13" text-anchor="middle" font-size="34" fill="'+ink+'">'+(r.d?1:0)+' + '+(r.b?1:0)+' = <tspan fill="#D9651C">'+sum+'</tspan></text></g>';
+  $('#mapG').innerHTML=s;
+  $('#rNote').innerHTML=ph('b'+k);
+  $('#rLbl').textContent=k===0?t('step0'):t('stepLbl',{k:k});
+}
+function renderMap(){
+  var L=lastStep();state.mapStep=Math.max(0,Math.min(L,state.mapStep));
+  if(state.mapMode==='a') renderMapA(); else renderMapB();
+  $('#rPrev').disabled=state.mapStep===0;$('#rNext').disabled=state.mapStep===L;
+  $('#mapH').textContent=t(state.mapMode==='a'?'mapTitleA':'mapTitleB');
+  $('#mapSub').innerHTML=ph(state.mapMode==='a'?'mapSubA':'mapSubB');
+  $('#mapTitleSvg').textContent=t(state.mapMode==='a'?'mapAltA':'mapAltB');
+  [].forEach.call(document.querySelectorAll('#seg button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-mode')===state.mapMode));});
+  renderLegend();
+}
+function renderLegend(){
+  var chips;
+  if(state.mapMode==='a') chips=[['legTry','<circle cx="26" cy="17" r="12" fill="'+ink+'" stroke="#fff" stroke-width="2.5"/><text x="26" y="22" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">1</text>'],
+    ['legWish','<rect x="3" y="5" width="46" height="24" rx="10" fill="#FFF5CF" stroke="#D9A514" stroke-width="2.5"/>'],
+    ['legAND','<g transform="translate(26,18) scale(.3)">'+pieceSvg('AND',false,'')+'</g>'],['legOR','<g transform="translate(26,18) scale(.3)">'+pieceSvg('OR',false,'')+'</g>'],
+    ['legNOT','<g transform="translate(26,19) scale(.5)">'+pieceSvg('NOT',false,'')+'</g>']];
+  else chips=[['legLit',cable('M6,17H46',true)],['legOff',cable('M6,17H46',false)]];
+  $('#legend').innerHTML=chips.map(function(c){return '<span class="chip"><svg viewBox="0 0 52 34" aria-hidden="true">'+c[1]+'</svg><span>'+t(c[0])+'</span></span>';}).join('');
+}
+var playTimer=null;
+function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;}}
+function setStep(k){state.mapStep=k;renderMap();}
+
+/* ───────── Language, screens, layout ───────── */
+function applyLang(){
+  document.documentElement.lang=state.lang==='zh'?'zh-CN':'en';
+  document.title=t('docTitle');
+  [].forEach.call(document.querySelectorAll('[data-i18n]'),function(el){el.innerHTML=ph(el.getAttribute('data-i18n'));});
+  [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-lang')===state.lang));});
+  $('#muteBtn').setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));
+  ['undo','hint'].forEach(function(k){$('#'+k+'Btn').setAttribute('aria-label',t(k));});
+  $('#rPrev').setAttribute('aria-label',t('prevStep'));$('#rNext').setAttribute('aria-label',t('nextStep'));
+  renderMap();redraw();
+}
+function setLang(l){state.lang=l;try{localStorage.setItem('lamp-mock-lang',l);}catch(e){} applyLang();}
+var TABS=['start','pick','oops','hint','done','map'];
+function show(screen,keep){
+  stopPlay();
+  state.screen=screen;
+  $('#game').setAttribute('data-screen',screen);
+  [].forEach.call(document.querySelectorAll('.mocktabs button'),function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-go')===screen));});
+  if(!keep) initScene(screen);
+  if(screen==='map'){state.mapStep=lastStep();renderMap();}
+  redraw();placeSide();
+  try{history.replaceState(null,'','#'+screen+'-'+state.lang);}catch(e){}
+}
+var noteTimer;
+function note(k,o){var n=$('#mockNote');n.textContent=t(k,o);n.classList.add('show');clearTimeout(noteTimer);noteTimer=setTimeout(function(){n.classList.remove('show');},2800);}
+var mqP=window.matchMedia('(max-aspect-ratio:4/5)'),mqS=window.matchMedia('(max-height:560px) and (min-aspect-ratio:3/2)');
+var VBS={wide:'0 0 1200 590',portrait:'14 -6 786 596',short:'14 2 786 588'};
+function layout(){return mqP.matches?'portrait':(mqS.matches?'short':'wide');}
+function placeSide(){
+  var g=$('#game'),m=layout(),sc=$('#scene');
+  sc.setAttribute('viewBox',VBS[m]);
+  if(m!=='wide'){g.style.removeProperty('--sideL');return;}
+  var ctm=sc.getScreenCTM(),sw=$('.stagewrap').getBoundingClientRect();
+  if(!ctm) return;
+  g.style.setProperty('--sideL',Math.round(ctm.a*808+ctm.e-sw.left)+'px');
+}
+window.addEventListener('resize',placeSide);
+function buildGlow(){
+  $('#lampGlow').innerHTML='<circle cx="'+LAMP.x+'" cy="120" r="330" fill="url(#gLamp)" opacity=".75"/>'+
+    '<path d="M'+(LAMP.x-26)+',132 L'+(LAMP.x+26)+',132 L'+(LAMP.x+52)+',164 L'+(LAMP.x-52)+',164Z" fill="url(#gCone)"/>';
+}
+
+/* ───────── Playing: pick a piece, put it in a spot, flip the switches, try every way ───────── */
+var ROW_AT=['d','d','b','b'];  /* where Mimi is for each way: she comes in, switches on at the door, switches off from bed, switches on from bed */
+function busy(){if(state.testing){note('mockBusy');return true;}return false;}
+function pickPiece(p){if(busy()) return;if(mode()==='done'){note('mockStatic');return;}state.pick=state.pick===p?null:p;state.flash=null;redraw();}
+function tapSpot(s){
+  if(busy()) return;
+  if(mode()==='done'){note('mockStatic');return;}
+  state.flash=null;
+  if(state.pick){
+    if(!fits(s,state.pick)){state.flash=state.pick==='NOT'?'capNoFitNOT':'capNoFit2';redraw();return;}
+    if(setSpotCore(s,state.pick)) state.fresh=s;
+    state.pick=null;
+  }else if(state.sock[s]) setSpotCore(s,null);
+  else{state.flash='capPickFirst';redraw();return;}
+  state.hint=0;state.lastTest=null;redraw();
+}
+function flip(k){
+  if(busy()) return;
+  state.sw[k]=1-state.sw[k];state.last=k;state.flash=null;state.hint=0;state.lastTest=null;liveCheck();redraw();
+}
+function setRow(i){if(busy()) return;setRowCore(i);state.flash=null;state.hint=0;state.lastTest=null;redraw();}
+function testRun(){
+  if(busy()) return;
+  if(mode()==='done'){restart();return;}
+  if(!complete(state.sock)){state.flash='capFill';state.hint=0;redraw();return;}
+  state.pick=null;state.hint=0;state.flash=null;state.lastTest=null;state.testing=true;
+  var gen=++state.gen,k=0;
+  function step(){
+    if(gen!==state.gen) return;
+    state.testK=k;setRowCore(k);redraw();k++;
+    setTimeout(k<4?step:finish,k<4?900:1100);
+  }
+  function finish(){
+    if(gen!==state.gen) return;
+    state.testing=false;
+    var p=pattern(state.sock),wrong=[];for(var i=0;i<4;i++) if(p[i]!==WISH[i]) wrong.push(i);
+    if(wrong.length){state.lastTest={wrong:wrong};setRowCore(wrong[0]);}
+    else setRowCore(2);   /* lights out: Mimi switches off from bed and falls asleep */
+    redraw();
+  }
+  step();
+}
+function undo(){
+  if(busy()) return;
+  if(!state.hist.length){note('mockNoUndo');return;}
+  var h=state.hist.pop();state.sock[h.s]=h.prev;state.pick=null;state.hint=0;state.flash=null;state.lastTest=null;liveCheck();redraw();
+}
+function restart(){initScene('start');redraw();}
+function hintAct(){
+  if(busy()) return;
+  if(mode()!=='build'){note('mockNoHint');return;}
+  var H=hintInfo();state.hint=(state.hint+1)%3;if(H.ok&&state.hint===2) state.hint=0;state.flash=null;redraw();
+}
+function clearAll(){state.pick=null;state.hint=0;state.flash=null;redraw();}
+
+document.querySelector('.mocktabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b) show(b.getAttribute('data-go'));});
+document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setLang(b.getAttribute('data-lang'));try{history.replaceState(null,'','#'+state.screen+'-'+state.lang);}catch(err){}}});
+$('#muteBtn').addEventListener('click',function(){state.muted=!state.muted;$('#muteIcon').setAttribute('href',state.muted?'#i-mute':'#i-sound');this.setAttribute('aria-pressed',String(state.muted));this.setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));note('mockSound');});
+$('#goBtn').addEventListener('click',testRun);
+$('#undoBtn').addEventListener('click',undo);
+$('#hintBtn').addEventListener('click',hintAct);
+$('#wishp').addEventListener('click',function(e){var r=e.target.closest('[data-row]');if(r){setRow(+r.getAttribute('data-row'));return;}var p=e.target.closest('[data-piece]');if(p) pickPiece(p.getAttribute('data-piece'));});
+function hitAct(id){if(id==='sw-d') flip('d'); else if(id==='sw-b') flip('b'); else tapSpot(id);}
+$('#scene').addEventListener('click',function(e){var h=e.target.closest('[data-hit]');if(h) hitAct(h.getAttribute('data-hit'));});
+$('#scene').addEventListener('keydown',function(e){var h=e.target.closest&&e.target.closest('[data-hit]');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();hitAct(h.getAttribute('data-hit'));}});
+$('#mapBack').addEventListener('click',function(){show(state.backTo||'done',true);});
+$('#slot').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b) return;var a=b.getAttribute('data-act');
+  if(a==='again') restart();
+  else if(a==='seeMap'){state.backTo=state.screen;show('map',true);}
+  else if(a==='next') note('mockLast');});
+$('#seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b) return;stopPlay();state.mapMode=b.getAttribute('data-mode');state.mapStep=lastStep();renderMap();});
+$('#rPrev').addEventListener('click',function(){stopPlay();setStep(state.mapStep-1);});
+$('#rNext').addEventListener('click',function(){stopPlay();setStep(state.mapStep+1);});
+$('#rPlay').addEventListener('click',function(){
+  stopPlay();
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){setStep(lastStep());return;}
+  setStep(state.mapStep>=lastStep()?0:state.mapStep);
+  playTimer=setInterval(function(){if(state.mapStep>=lastStep()){stopPlay();return;}setStep(state.mapStep+1);},1300);
+});
+/* keyboard: 1–6 mock tabs; D door switch, B bed switch; A, O, N pick AND, OR, NOT (then Tab to a spot and Enter);
+   T try every way; U or Backspace undo; H hint; Esc puts the piece back and clears the hint; ← → step the map */
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey) return;
+  var i='123456'.indexOf(e.key);if(i>=0&&e.key.length===1){show(TABS[i]);return;}
+  if(state.screen==='map'){if(e.key==='ArrowLeft'){stopPlay();setStep(state.mapStep-1);}else if(e.key==='ArrowRight'){stopPlay();setStep(state.mapStep+1);}return;}
+  var k=e.key.toLowerCase();
+  if(k==='d'){flip('d');}
+  else if(k==='b'){flip('b');}
+  else if(k==='a'){pickPiece('AND');}
+  else if(k==='o'){pickPiece('OR');}
+  else if(k==='n'){pickPiece('NOT');}
+  else if(k==='t'){e.preventDefault();testRun();}
+  else if(k==='u'||e.key==='Backspace'){e.preventDefault();undo();}
+  else if(k==='h'){hintAct();}
+  else if(e.key==='Escape'){clearAll();}
+});
+
+/* ───────── Boot ───────── */
+(function(){
+  buildDefs();buildRoom();buildGlow();
+  var lang=null,screen='start',h=(location.hash||'').replace('#','').split('-');
+  if(has(TABS,h[0])) screen=h[0];
+  if(h[1]==='en'||h[1]==='zh') lang=h[1];
+  if(!lang){try{lang=localStorage.getItem('lamp-mock-lang');}catch(e){}}
+  if(lang!=='zh'&&lang!=='en') lang=/^zh/i.test(navigator.language||'')?'zh':'en';
+  state.lang=lang;
+  show(screen);applyLang();
+  /* optional deep links for reviewers: #oops-en-h2 (second hint stage), #map-zh-b (It can add!), #map-en-b-s4 (step 4) */
+  if((h[2]==='h1'||h[2]==='h2')&&mode()==='build'){state.hint=+h[2].charAt(1);redraw();}
+  if(screen==='map'){if(has(h,'b')){state.mapMode='b';state.mapStep=lastStep();}var sm=null;h.forEach(function(x){var mm=x.match(/^s(\d+)$/);if(mm) sm=+mm[1];});if(sm!=null) state.mapStep=sm;setStep(state.mapStep);}
+  setTimeout(placeSide,0);
+})();
+})();
+</script>
+</body>
+</html>

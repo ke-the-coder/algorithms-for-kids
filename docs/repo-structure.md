@@ -1,6 +1,6 @@
 # Repo structure: `algorithms-for-kids`
 
-Status: **applied.** Steps 1 and 2 are done, and games 3 to 8 are in: River Crossing, Golden Acorn (take-away), Turtle Tower (tower-of-hanoi), Shy Dragons (n-queens), Treasure Cave (wumpus-world), Little Train Yard (train-yard) and Elephant Shop (coin-change) live in `games/`, and `shared/` holds their common code, including the breadth-first search. Shy Dragons keeps its depth-first search in its own `logic/`: it crosses things out and backtracks rather than looking for a shortest route, so the shared search wasn't bent to fit it. Treasure Cave keeps its reasoning (the notebook's pictures, fitting, "safe in every picture") in its own `logic/`, and uses the shared search only for Pip's walking route. Little Train Yard asks the shared search everything about where the yard can go (hints, "Can't be done?", stuck), but enumerates its map directly, since every way to shunt forms a tree. Elephant Shop uses no search at all: its hints, jars and map all come from a fewest-coins table (dynamic programming) in its own `logic/`. Lantern Bridge needs the fewest *minutes*, not the fewest moves, so it keeps a uniform-cost search in its own `logic/search.ts`, written in the shape of the shared breadth-first search (a key, the steps out of a state with their costs, the goal) so it can move to `shared/` as it is when a second game needs it; the shared search was left unchanged. Folders that hold only a brief and a mock (`blocks-world`, `grid-world`, `dining-philosophers`) are games still being designed; the build skips them until they have an `index.html`. Written 2026-11-23, simplified 2026-11-27, brought up to date 2026-12-04.
+Status: **applied.** Steps 1 and 2 are done, and games 3 to 14 are in: River Crossing, Golden Acorn (take-away), Turtle Tower (tower-of-hanoi), Shy Dragons (n-queens), Treasure Cave (wumpus-world), Little Train Yard (train-yard), Elephant Shop (coin-change), Lantern Bridge (bridge-and-torch), Little Crane (blocks-world), Icy Pond (grid-world), Say Cheese! (sliding-puzzle), Island Hop (minimum-spanning-tree) and Light the Lamp (logic-gates) live in `games/`, and `shared/` holds their common code, including the breadth-first search. Shy Dragons keeps its depth-first search in its own `logic/`: it crosses things out and backtracks rather than looking for a shortest route, so the shared search wasn't bent to fit it. Treasure Cave keeps its reasoning (the notebook's pictures, fitting, "safe in every picture") in its own `logic/`, and uses the shared search only for Pip's walking route. Little Train Yard asks the shared search everything about where the yard can go (hints, "Can't be done?", stuck), but enumerates its map directly, since every way to shunt forms a tree. Elephant Shop uses no search at all: its hints, jars and map all come from a fewest-coins table (dynamic programming) in its own `logic/`. Lantern Bridge needs the fewest *minutes*, not the fewest moves, so it keeps a uniform-cost search in its own `logic/search.ts`, written in the shape of the shared breadth-first search (a key, the steps out of a state with their costs, the goal) so it can move to `shared/` as it is when a second game needs it; the shared search was left unchanged. Little Crane asks the shared search for everything: the fewest moves, the hint's next move, plans checked against the shortest, and the map's distances, over whole arrangements of blocks. Icy Pond's lesson is value iteration, which lives in its own `logic/solver.ts`; it uses the shared search only for walking distance from the fish, to find the long-way squares (where the best signpost leads further from the fish on foot). Say Cheese! uses the shared search for the slides to the photo on 2×2 and 2×3, but keeps two things in its own `logic/` until a second game needs them: A\* (`astar.ts`, the shared `Problem` shape plus a guess), which works out Owl's looks for the map, and the 3×3 table (`table.ts`), a breadth-first search over permutation ranks into a byte array, since 181,440 string keys are too heavy for the shared search. A\* with a guess of 0 is Lantern Bridge's uniform-cost search, so the two are the candidate for a shared search with costs and a guess. Island Hop keeps union-find (`groups.ts`, which islands are joined and the flag colour each group flies) and the cheapest-way solver (`solver.ts`: the cheapest way, the question for the rope on offer, and the cheapest finish from any position) in its own `logic/`, since no other game needs them yet; it uses the shared search only for the way round between two islands on a given set of ropes (`paths.ts`). Light the Lamp uses no search: its levels are small enough to list every circuit, so circuit evaluation (`rules.ts`, the power at every spot and lamp), every circuit and what it makes the lamp do (`circuits.ts`), the checking and Try every way (`play.ts`), the hints (`hints.ts`) and the map's numbers (`map.ts`) all live in its own `logic/`. A folder that holds only design documents, such as a mock (`dining-philosophers`, `twenty-questions`, `twisty-cube`, `weigh-and-sort`), is a game still being designed; the build skips it until it has an `index.html`. Written 2026-11-23, simplified 2026-11-27, brought up to date 2026-12-05.
 
 This repo holds small browser games that teach children computer-science ideas. River Crossing (农夫过河) is the first, Golden Acorn (金橡子, the take-away game against a robot) the second, Turtle Tower (乌龟搬家, the Tower of Hanoi) the third, Shy Dragons (害羞的小龙, the N-queens puzzle) the fourth, Treasure Cave (寻宝山洞, the wumpus world) the fifth, Little Train Yard (火车排排队, railway shunting with a stack) the sixth, Elephant Shop (大象小卖部, the coin change problem) the seventh and Lantern Bridge (夜过独木桥, the bridge and torch problem) the eighth (see [next-game-options.md](next-game-options.md)). This document says where things go and how to get there.
 
@@ -36,10 +36,15 @@ algorithms-for-kids/
 │  ├─ wumpus-world/      same shape
 │  ├─ train-yard/        same shape
 │  ├─ coin-change/       same shape
-│  └─ bridge-and-torch/  same shape, with its own uniform-cost search in logic/
+│  ├─ bridge-and-torch/  same shape, with its own uniform-cost search in logic/
+│  ├─ blocks-world/      same shape
+│  ├─ grid-world/        same shape, with its own value iteration in logic/
+│  ├─ sliding-puzzle/    same shape, with its own A* and 3×3 table in logic/
+│  ├─ minimum-spanning-tree/  same shape, with its own union-find and cheapest-way solver in logic/
+│  └─ logic-gates/       same shape, with its own circuit evaluation, checking and hints in logic/
 │
 ├─ shared/               code that two or more games actually use
-│  ├─ search.ts          breadth-first search (River Crossing, Tower of Hanoi, Treasure Cave's walking route, Train Yard)
+│  ├─ search.ts          breadth-first search (River Crossing, Tower of Hanoi, Treasure Cave's walking route, Train Yard, Little Crane, Icy Pond's walking distances, Say Cheese!'s slides to the photo on 2×2 and 2×3, Island Hop's ways round)
 │  └─ tests/
 │
 ├─ scripts/
@@ -56,7 +61,12 @@ algorithms-for-kids/
 │  ├─ wumpus-world/index.html
 │  ├─ train-yard/index.html
 │  ├─ coin-change/index.html
-│  └─ bridge-and-torch/index.html
+│  ├─ bridge-and-torch/index.html
+│  ├─ blocks-world/index.html
+│  ├─ grid-world/index.html
+│  ├─ sliding-puzzle/index.html
+│  ├─ minimum-spanning-tree/index.html
+│  └─ logic-gates/index.html
 │
 └─ docs/                 repo-wide docs only: this file, next-game-options.md, algorithms.md
 ```

@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小岛串门 · 绳桥 · 界面样稿</title>
+<style>
+:root{
+  --ink:#2B2850; --ink-soft:#5E5A82;
+  --paper:#FFF8E6; --paper-edge:#E3CF9F;
+  --orange:#FF8F3F; --orange-d:#D9651C;
+  --yellow:#FFD24A; --yellow-d:#D9A514;
+  --coral:#EC5A43; --green:#3DB37A; --cyan:#3EA6D6;
+  --sky:#BDE8F7; --sea:#8FDAEE;
+  --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:16px;height:100%}
+@media (max-width:760px),(max-height:560px){ html{font-size:12.5px} }
+@media (min-width:1280px) and (min-height:860px){ html{font-size:18px} }
+body{margin:0;height:100%;display:flex;flex-direction:column;background:#1F1C36;font-family:var(--font);color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg{display:block}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+[hidden]{display:none !important}
+
+/* ───────── Mock navigation (NOT part of the game UI) ───────── */
+.mocknav{flex:none;display:flex;align-items:center;gap:10px;padding:6px 12px;background:#1F1C36;color:#C9C5E6;
+  font:600 13px/1.2 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;overflow-x:auto;white-space:nowrap;
+  border-bottom:2px dashed #5C5788}
+.mocktag{flex:none;font-size:11px;letter-spacing:.06em;color:#9D98C4;border:1px dashed #5C5788;border-radius:6px;padding:4px 8px}
+.mocktag .short{display:none}
+.mocktabs{display:flex;gap:6px}
+.mocktabs button{border:1px solid #5C5788;background:transparent;color:#C9C5E6;border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.mocktabs button b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#3A3660;font-size:11px}
+.mocktabs button[aria-selected="true"]{background:#F2EFFF;color:#1F1C36;border-color:#F2EFFF}
+.mocktabs button[aria-selected="true"] b{background:#1F1C36;color:#F2EFFF}
+.mocktabs button:focus-visible{outline:2px solid #FFD24A;outline-offset:2px}
+.mocknote{position:fixed;z-index:50;top:52px;right:12px;max-width:min(88vw,360px);white-space:normal;background:#1F1C36;color:#F2EFFF;border:1px dashed #9D98C4;border-radius:8px;padding:8px 12px;
+  font:600 12px/1.4 ui-monospace,"Cascadia Mono",Consolas,Menlo,"Microsoft YaHei UI",monospace;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
+.mocknote.show{opacity:1;transform:none}
+@media (max-width:760px){ .mocktag .long{display:none} .mocktag .short{display:inline} .mocknav{gap:6px;padding:5px 8px} .mocktabs button{padding:5px 7px} .mocknote{top:46px} }
+
+/* ───────── Game frame ───────── */
+.game{position:relative;flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+  background:linear-gradient(var(--sky) 0 16%,var(--sea) 16%);user-select:none;-webkit-user-select:none}
+.hud,.dock{position:relative;z-index:3}
+.stagewrap{position:relative;min-height:0;z-index:1}
+.scenebox{position:absolute;inset:0}
+.scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* toy buttons */
+.btn{border:0;cursor:pointer;font-weight:800;color:var(--ink);background:var(--paper);border-radius:1.25rem;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .55rem .9rem rgba(43,40,80,.22);
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;transition:transform .08s,box-shadow .08s,filter .2s,opacity .2s}
+.btn:active{transform:translateY(.22rem);box-shadow:0 .08rem 0 var(--paper-edge),0 .2rem .4rem rgba(43,40,80,.2)}
+.btn:focus-visible,.lang button:focus-visible,.tog:focus-visible,.seg button:focus-visible{outline:.22rem solid var(--ink);outline-offset:.18rem}
+.btn svg{width:2rem;height:2rem;flex:none}
+.btn.sq{flex-direction:column;gap:.1rem;width:4.9rem;height:4.9rem;font-size:.9rem;line-height:1.1}
+.btn.sq.off{opacity:.45;cursor:default}
+.btn.hint{background:var(--yellow);box-shadow:0 .3rem 0 var(--yellow-d),0 .55rem .9rem rgba(43,40,80,.22)}
+.btn.hint:active{box-shadow:0 .08rem 0 var(--yellow-d)}
+.btn.primary,.btn.go{background:var(--orange);box-shadow:0 .36rem 0 var(--orange-d),0 .6rem 1rem rgba(43,40,80,.25)}
+.btn.primary:active,.btn.go:active{box-shadow:0 .1rem 0 var(--orange-d)}
+/* The two big buttons in the middle: Build! and No thanks for each rope Captain Otter brings; Take it back (and Keep it, for a loop) after a mistake; Play again at the end. */
+.mid{display:flex;align-items:flex-end;justify-content:center;gap:.8rem}
+.btn.go{height:5.4rem;min-width:11.5rem;padding:0 1.9rem;border-radius:2.7rem;font-size:2rem;letter-spacing:.02em;border:.25rem solid #FFE3C2}
+.btn.go svg{width:2.6rem;height:2.6rem}
+.btn.go.soft{background:var(--paper);box-shadow:0 .36rem 0 var(--paper-edge),0 .6rem 1rem rgba(43,40,80,.2);border-color:#fff;font-size:1.6rem}
+.btn.no{height:5.4rem;min-width:9.5rem;padding:0 1.5rem;border-radius:2.7rem;font-size:1.55rem;border:.25rem solid #fff}
+.btn.no svg{width:2.1rem;height:2.1rem;color:var(--coral)}
+.btn.no.keep svg{color:var(--green)}
+.btn.ready{animation:ready 1.1s ease-in-out infinite}
+.btn.hide{display:none}
+.btn.pill{height:3.6rem;padding:0 1.3rem;border-radius:1.8rem;font-size:1.15rem}
+.btn.pill svg{width:1.6rem;height:1.6rem}
+@keyframes ready{0%,100%{transform:none}50%{transform:translateY(-.3rem) scale(1.03)}}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;padding:.6rem .9rem .3rem}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0}
+.logo{flex:none;width:3.5rem;height:3.5rem;border-radius:1rem;background:var(--paper);box-shadow:0 .22rem 0 var(--paper-edge);display:grid;place-items:center;overflow:hidden}
+.logo svg{width:3.5rem;height:3.5rem}
+.brand h1{margin:0;font-size:1.7rem;font-weight:900;letter-spacing:.03em;color:var(--ink);white-space:nowrap;
+  text-shadow:0 2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 -2px 0 #fff,0 .28rem 0 rgba(43,40,80,.15)}
+.brand .lvl{font-size:.95rem;font-weight:800;color:var(--ink-soft);background:var(--paper);border-radius:1rem;padding:.25rem .7rem;box-shadow:0 .18rem 0 var(--paper-edge);white-space:nowrap}
+.counter{display:flex;align-items:center;gap:.5rem;background:var(--paper);border-radius:1.6rem;padding:.3rem 1rem .3rem .6rem;box-shadow:0 .22rem 0 var(--paper-edge);font-weight:800}
+.counter svg{width:2.3rem;height:2rem}
+.counter .lbl{font-size:.9rem;color:var(--ink-soft)}
+.counter b{font-size:1.9rem;line-height:1;min-width:1.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.tools{display:flex;align-items:center;justify-content:flex-end;gap:.6rem}
+.lang{display:flex;background:var(--paper);border-radius:1.5rem;padding:.25rem;box-shadow:0 .22rem 0 var(--paper-edge)}
+.lang button{border:0;background:transparent;border-radius:1.25rem;min-height:3rem;padding:0 .9rem;font-weight:800;font-size:.95rem;cursor:pointer;color:var(--ink-soft)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.lang .s{display:none}
+.btn.round{width:3.5rem;height:3.5rem;border-radius:50%}
+.btn.round svg{width:1.7rem;height:1.7rem}
+@media (max-width:760px),(max-height:560px){
+  .counter .lbl{display:none}
+  .btn.sq span{display:none} .btn.sq{width:4.6rem;height:4.6rem} .btn.sq svg{width:2.4rem;height:2.4rem}
+  .btn.round,.logo{width:3.6rem;height:3.6rem}
+  .lang button{min-height:3.1rem}
+}
+@media (max-width:1000px){ .brand .lvl{display:none} }
+@media (max-width:860px){ .lang .l{display:none} .lang .s{display:inline} }
+@media (max-width:620px){ .brand h1{display:none} .btn.go{min-width:0;padding:0 1.3rem;font-size:1.7rem} .btn.no{min-width:0;padding:0 1.1rem;font-size:1.3rem} .mid{gap:.5rem} }
+
+/* Dock */
+.dock{padding:.4rem .9rem .9rem}
+.dock-game{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:.6rem}
+.grp{display:flex;gap:.7rem}
+.grp.right{justify-content:flex-end}
+.dock-map{display:none;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem .6rem}
+.chip{display:flex;align-items:center;gap:.45rem;background:var(--paper);border-radius:1.2rem;padding:.35rem .85rem .35rem .5rem;font-weight:800;font-size:.95rem;box-shadow:0 .2rem 0 var(--paper-edge)}
+.chip svg{width:2.6rem;height:1.8rem}
+.game[data-screen="map"] .dock-game{display:none}
+.game[data-screen="map"] .dock-map{display:flex}
+.game[data-screen="map"] .counter{visibility:hidden}
+
+/* ───────── The side column: message slot on top; under it Captain Otter's raft (the rope on offer) ─────────
+   In landscape it sits right of the lagoon; the script sets --sideL to just past the lagoon. */
+.side{position:absolute;z-index:2;left:var(--sideL,66%);right:.9rem;top:.6rem;bottom:.6rem;display:flex;flex-direction:column;align-items:center;gap:.6rem;pointer-events:none;min-height:0}
+.side>*{pointer-events:auto;width:100%;max-width:28rem;position:relative;z-index:2}
+.slot{flex:none;display:flex;justify-content:center}
+.slot:empty{display:none}
+.game[data-screen="map"] .side{display:none}
+.ph{display:inline-block}
+.caption{display:flex;align-items:center;gap:.6rem;background:rgba(255,248,230,.96);border-radius:1.6rem;padding:.55rem 1.1rem .55rem .7rem;font-weight:800;font-size:1.1rem;line-height:1.3;text-wrap:balance;box-shadow:0 .22rem 0 var(--paper-edge),0 .5rem 1rem rgba(43,40,80,.15)}
+.caption>svg{width:2rem;height:2rem;flex:none;color:var(--orange-d)}
+.caption.glow>svg{color:var(--cyan)}
+.caption.lost{background:#FFF3C4;border:.2rem dashed var(--yellow-d)}
+.caption.lost>svg{color:var(--yellow-d)}
+.card{background:var(--paper);border-radius:1.6rem;padding:1rem 1.2rem 1.1rem;box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(43,40,80,.28);border:.2rem solid #fff;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both;text-align:center}
+.card h2{margin:0;font-size:1.9rem;font-weight:900;line-height:1.15}
+.card p{margin:.2rem 0 0;font-size:1.15rem;font-weight:700;line-height:1.35;color:var(--ink);text-wrap:balance}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.card.hintcard{display:flex;align-items:center;gap:.8rem;text-align:left;background:#FFF3C4;border-color:var(--yellow)}
+.card.hintcard>svg{width:2.6rem;height:2.6rem;flex:none;color:var(--yellow-d)}
+.card.hintcard p{margin:0}
+.shells{display:flex;justify-content:center;align-items:flex-end;gap:.25rem;margin-top:-2.7rem}
+.shells span{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:50%;background:var(--yellow);border:.2rem solid #fff;box-shadow:0 .22rem 0 var(--yellow-d);animation:starPop .6s cubic-bezier(.3,1.6,.5,1) both}
+.shells span:nth-child(2){width:4.3rem;height:4.3rem;animation-delay:.15s}
+.shells span:nth-child(3){animation-delay:.3s}
+.shells svg{width:70%;height:auto}
+.shells span.off{filter:grayscale(1);opacity:.35}
+@keyframes starPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+/* the result card: shells spent next to the cheapest way to join every island */
+.bars{margin:.7rem 0 0;display:grid;grid-template-columns:auto 1fr auto;gap:.35rem .6rem;align-items:center;text-align:left}
+.bars .bl{font-weight:800;font-size:1rem;white-space:nowrap}
+.bars .track{height:1.5rem;border-radius:.75rem;background:#EFE6CF;overflow:hidden}
+.bars .fill{display:block;height:100%;border-radius:.75rem;background:var(--orange)}
+.bars .fill.best{background:var(--green)}
+.bars b{font-size:1.4rem;font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:right}
+.card p.note{font-size:1.05rem;color:var(--green);filter:brightness(.8);font-weight:800;margin-top:.55rem}
+.card p.note.some{color:var(--orange-d);filter:none}
+.row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
+
+/* Captain Otter's raft: the rope on offer, the "cheaper ropes" lens, and the prices still to come */
+.raftp{margin-top:auto;background:var(--paper);border-radius:1.5rem;border:.2rem solid #fff;box-shadow:0 .3rem 0 var(--paper-edge),0 .8rem 1.6rem rgba(43,40,80,.24);padding:.6rem .9rem .75rem}
+.rphead{display:flex;align-items:center;gap:.5rem;font-weight:900;font-size:1.15rem;line-height:1.2}
+.rphead svg{width:2.5rem;height:2.3rem;flex:none}
+.rpoffer{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.45rem;flex-wrap:wrap}
+.ipill{display:inline-flex;align-items:center;gap:.4rem;background:#fff;border-radius:1.2rem;padding:.3rem .75rem .3rem .45rem;font-weight:900;font-size:1.05rem;box-shadow:0 .15rem 0 var(--paper-edge);white-space:nowrap}
+.ipill i{display:inline-block;width:1.05rem;height:1.05rem;border-radius:50%;border:.16rem solid #fff;box-shadow:0 0 0 .1rem rgba(43,40,80,.25)}
+.ropeic{width:2.6rem;height:1rem;flex:none}
+.ptag{display:inline-flex;align-items:center;gap:.25rem;background:#FFE58A;border:.18rem solid var(--yellow-d);border-radius:1.3rem;padding:.12rem .75rem .12rem .4rem;font-weight:900;font-size:1.55rem;line-height:1.2;font-variant-numeric:tabular-nums;margin-left:.2rem}
+.ptag svg{width:1.8rem;height:1.6rem}
+.tog{margin-top:.6rem;width:100%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.1rem;border-radius:1.55rem;font-weight:800;font-size:1.05rem;background:#E6F6FC;color:var(--ink);box-shadow:0 .2rem 0 #B5DCEB}
+.tog svg{width:1.6rem;height:1.6rem;color:var(--cyan)}
+.tog[aria-pressed="true"]{background:var(--cyan);color:#fff;box-shadow:0 .2rem 0 #2A7FA8}
+.tog[aria-pressed="true"] svg{color:#fff}
+.rpleft{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;margin-top:.55rem;font-weight:800;font-size:.95rem;color:var(--ink-soft)}
+.mini{display:inline-grid;place-items:center;min-width:1.9rem;height:1.75rem;padding:0 .35rem;border-radius:.9rem;background:#fff;color:var(--ink);font-weight:900;font-size:.95rem;box-shadow:0 .12rem 0 var(--paper-edge)}
+.mini.lo{background:#DDF6FF;box-shadow:0 0 0 .15rem var(--cyan)}
+
+/* Map view */
+.mapview{position:absolute;inset:.2rem .8rem .3rem;z-index:2;display:none;flex-direction:column;background:var(--paper);border-radius:1.6rem;border:.2rem solid #fff;
+  box-shadow:0 .3rem 0 var(--paper-edge),0 .9rem 1.8rem rgba(43,40,80,.28);overflow:hidden;
+  background-image:radial-gradient(rgba(43,40,80,.09) 1.5px,transparent 1.6px);background-size:22px 22px}
+.game[data-screen="map"] .mapview{display:flex}
+.maphead{display:flex;align-items:center;gap:.5rem .9rem;padding:.7rem 1.2rem .1rem;flex-wrap:wrap}
+.maphead h2{margin:0;font-size:1.6rem;font-weight:900}
+.maphead p{margin:0;flex:1 1 100%;min-width:0;font-size:1rem;font-weight:700;color:var(--ink-soft);line-height:1.35}
+.seg{display:flex;background:#fff;border-radius:1.4rem;padding:.2rem;box-shadow:0 .18rem 0 var(--paper-edge)}
+.seg button{border:0;background:transparent;border-radius:1.2rem;min-height:2.7rem;padding:0 .9rem;font-weight:800;font-size:.98rem;cursor:pointer;color:var(--ink-soft)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.mapscroll{flex:1;min-height:0;overflow:auto;display:flex}
+#map{flex:none;width:max(100%,720px);height:max(100%,290px)}
+#map text{font-family:var(--font);font-weight:900}
+.mapfoot{display:flex;align-items:center;gap:.6rem 1.1rem;padding:.25rem 1.2rem .7rem;flex-wrap:wrap}
+.rounds{display:flex;align-items:center;gap:.5rem}
+.btn.rnd{width:3.3rem;height:3.3rem;border-radius:50%}
+.btn.rnd svg{width:1.5rem;height:1.5rem}
+.btn.rnd[disabled]{opacity:.45;cursor:default}
+.rlbl{min-width:8.5rem;text-align:center;font-weight:900;font-size:1.2rem;background:#fff;border-radius:1.2rem;padding:.45rem .9rem;box-shadow:0 .18rem 0 var(--paper-edge);white-space:nowrap}
+.rnote{margin:0;flex:1 1 14rem;font-weight:700;color:var(--ink);font-size:1.05rem;line-height:1.35}
+
+/* ───────── Layout modes ─────────
+   wide (default)  : tablet / laptop landscape. HUD row, stage row, dock row; the side column sits right of the lagoon.
+   portrait        : message slot on top, the lagoon in the middle, the raft panel under it.
+   short landscape : (phones on their side) HUD floats over the sky and the side column keeps the right edge. */
+@media (max-aspect-ratio:4/5){
+  .hud{grid-template-columns:auto 1fr auto}
+  .counter{justify-self:center}
+  .stagewrap{display:flex;flex-direction:column;gap:.5rem;padding:0 .8rem .3rem}
+  .side{display:contents}
+  .side>*{align-self:center}
+  .slot{order:-1}
+  .scenebox{position:relative;inset:auto;flex:1;min-height:10rem;order:0;margin:0 -.8rem}
+  .raftp{order:1;flex:none;margin-top:0}
+  .slot>.card{max-width:31rem}
+}
+@media (max-aspect-ratio:4/5) and (max-width:620px){
+  .rpleft{display:none}
+  .tog{min-height:2.8rem;margin-top:.45rem}
+}
+@media (max-height:560px) and (min-aspect-ratio:3/2){
+  .stagewrap{grid-row:1 / 3;grid-column:1;display:flex}
+  .hud{grid-row:1;grid-column:1}
+  .scenebox{position:relative;inset:auto;flex:1;min-width:0}
+  .side{position:static;flex:none;width:21rem;padding:5.2rem .8rem .3rem 0;overflow:auto}
+  .caption{border-radius:1.3rem;font-size:1.05rem}
+  .card{padding:.7rem .8rem .8rem}
+  .card h2{font-size:1.6rem}
+  .card p{font-size:1.05rem}
+  .card.hintcard{flex-direction:column;text-align:center;gap:.3rem}
+  .card.win .shells{margin-top:-2rem}
+  .card.win .shells span{width:2.6rem;height:2.6rem}
+  .card.win .shells span:nth-child(2){width:3.2rem;height:3.2rem}
+  .row{margin-top:.5rem;gap:.5rem}
+  .btn.pill{height:3.4rem;font-size:1.05rem;padding:0 1rem}
+  .raftp{margin-top:0}
+  .rpleft{display:none}
+  .mapview{top:5rem}
+  .maphead{padding:.5rem 1rem 0}
+  .maphead p{display:none}
+  #map{height:max(100%,220px)}
+  .rnote{font-size:.95rem}
+  .dock{padding-top:.2rem;padding-bottom:.6rem}
+}
+@media (max-width:480px){
+  .mocktabs button span{display:none}
+  .mocktabs button[aria-selected="true"] span{display:inline}
+}
+
+/* ───────── Scene art & motion ───────── */
+#scene text{font-family:var(--font);font-weight:900}
+#raft{transition:transform 1s cubic-bezier(.45,.05,.3,1)}
+#raft.still{transition:none}
+#halo,#ropes,#tags,#tagTop,#labels,#raft,#fx{pointer-events:none}
+.blink,.breathe,.hop,.sway,.bob,.cloud,.wavearm{transform-origin:0 0}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.breathe{animation:breathe 2.6s ease-in-out infinite alternate}
+.hop{animation:hop .62s ease-in-out infinite}
+.sway{animation:sway 2.2s ease-in-out infinite alternate}
+.bob{animation:bob 2.4s ease-in-out infinite alternate}
+.wavearm{transform-box:fill-box;transform-origin:20% 90%;animation:wavearm .5s ease-in-out infinite alternate}
+.wave{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.7s ease-in-out infinite alternate}
+.flip{transform-box:fill-box;transform-origin:50% 100%;animation:flip .7s cubic-bezier(.3,1.6,.5,1)}
+.pulse{animation:pulse 1.1s ease-in-out infinite alternate}
+.march{animation:march 2.4s linear infinite}
+.rip{animation:rip 3s ease-in-out infinite alternate}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 1.4s ease-in-out infinite alternate}
+.cloud{animation:drift 46s ease-in-out infinite alternate}
+.conf{transform-box:fill-box;transform-origin:center;animation:fall linear infinite}
+.bmask{animation:bmask 1s ease-out both}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes breathe{from{transform:scale(1,1)}to{transform:scale(.985,1.03)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes bob{from{transform:translateY(-2px) rotate(-1.2deg)}to{transform:translateY(3px) rotate(1.2deg)}}
+@keyframes wavearm{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes wave{from{transform:skewY(-7deg) scaleX(.92)}to{transform:skewY(6deg) scaleX(1.05)}}
+@keyframes flip{from{transform:scale(.2)}to{transform:none}}
+@keyframes pulse{from{opacity:.4}to{opacity:.95}}
+@keyframes march{to{stroke-dashoffset:-160}}
+@keyframes rip{from{transform:translateX(-4px);opacity:.45}to{transform:translateX(4px);opacity:.95}}
+@keyframes twinkle{from{transform:scale(.4);opacity:.3}to{transform:scale(1.1);opacity:1}}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(50px)}}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(800px) rotate(600deg)}}
+@keyframes bmask{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .conf{transform:translateY(var(--rest)) rotate(var(--rot))}
+}
+</style>
+</head>
+<body>
+
+<!-- Shared symbols: UI icons. The shell, Captain Otter, Hoppy and the logo are added to #genDefs by the script, from the same art functions as the scene. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-restart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 12.4a7.6 7.6 0 1 1-2.5-6"/><path d="M18 2.6v4.6h-4.6"/></g></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.5 4 9.5l5-5"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></g></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 18.2h5.2M10.4 21.2h3.2"/><path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.5 1.1 1.2 1.1 2h5.2c0-.8.4-1.5 1.1-2A6.2 6.2 0 0 0 12 2.8Z"/></g></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.2a8 8 0 0 1 0 11.6"/></g></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5H7l4.8 4v-13L7 9.5H3.5Z" fill="currentColor"/><path d="m15.8 9.4 5.2 5.2M21 9.4l-5.2 5.2"/></g></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></g></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></g></symbol>
+    <symbol id="i-prev1" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-next1" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bridge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5v10M21 7.5v10"/><path d="M3 8.5q9 7 18 0"/><path d="M3 12.5q9 6 18 0"/><path d="M7.5 11.6v3.6M12 12.6v3.8M16.5 11.6v3.6"/></g></symbol>
+    <symbol id="i-glass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.4"/><path d="m15.4 15.4 5.1 5.1"/><path d="M7.6 9.2a3.4 3.4 0 0 1 2.2-2.3" opacity=".6"/></g></symbol>
+    <symbol id="i-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V6.6a1.7 1.7 0 0 1 3.4 0V11l4.3 1c1.2.3 2 1.4 1.8 2.6l-.5 3.4a3 3 0 0 1-3 2.6h-3.2a3 3 0 0 1-2.4-1.2l-3.2-4.2c-.6-.8-.3-1.9.5-2.3.7-.4 1.5-.2 2 .4l.3.4"/><path d="M6.6 6.4A5.4 5.4 0 0 1 11.7 2a5.4 5.4 0 0 1 5.1 4.4" opacity=".55"/></g></symbol>
+    <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F2B417"/><path d="M9 9.2a3 3 0 1 1 4.4 2.7c-.9.5-1.4 1.1-1.4 2.1v.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="18" r="1.6" fill="#fff"/></symbol>
+  </defs>
+  <defs id="genDefs"></defs>
+</svg>
+
+<!-- ═════════ MOCK NAVIGATION — not part of the game UI ═════════ -->
+<nav class="mocknav" aria-label="Mock navigation">
+  <span class="mocktag"><span class="long" data-i18n="mockTag"></span><span class="short">MOCK</span></span>
+  <div class="mocktabs" role="tablist">
+    <button role="tab" data-go="offer"><b>1</b><span data-i18n="navOffer"></span></button>
+    <button role="tab" data-go="think"><b>2</b><span data-i18n="navThink"></span></button>
+    <button role="tab" data-go="loop"><b>3</b><span data-i18n="navLoop"></span></button>
+    <button role="tab" data-go="strand"><b>4</b><span data-i18n="navStrand"></span></button>
+    <button role="tab" data-go="done"><b>5</b><span data-i18n="navDone"></span></button>
+    <button role="tab" data-go="map"><b>6</b><span data-i18n="navMap"></span></button>
+  </div>
+</nav>
+<div class="mocknote" id="mockNote" role="status"></div>
+
+<!-- ═════════ THE GAME UI ═════════ -->
+<main class="game" id="game" data-screen="offer" data-mode="offer">
+
+  <header class="hud">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#m-logo"/></svg></span>
+      <h1 data-i18n="title"></h1>
+      <span class="lvl" data-i18n="levelName"></span>
+    </div>
+    <div class="counter" id="counter">
+      <svg aria-hidden="true" viewBox="0 0 48 42"><use href="#m-shell"/></svg>
+      <span class="lbl" data-i18n="spent"></span>
+      <b id="count">0</b>
+    </div>
+    <div class="tools">
+      <div class="lang" role="group" aria-label="语言 / Language">
+        <button type="button" data-lang="zh" lang="zh-CN"><span class="l">简体中文</span><span class="s">中文</span></button>
+        <button type="button" data-lang="en" lang="en"><span class="l">English</span><span class="s">EN</span></button>
+      </div>
+      <button type="button" class="btn round" id="muteBtn" aria-pressed="false"><svg aria-hidden="true"><use id="muteIcon" href="#i-sound"/></svg></button>
+    </div>
+  </header>
+
+  <section class="stagewrap">
+    <div class="scenebox">
+    <svg class="scene" id="scene" viewBox="0 0 1200 590" preserveAspectRatio="xMidYMax meet" role="img" aria-labelledby="sceneTitle">
+      <title id="sceneTitle"></title>
+      <defs>
+        <linearGradient id="gSky" gradientUnits="userSpaceOnUse" x1="0" y1="-500" x2="0" y2="100"><stop offset="0" stop-color="#9FD8F0"/><stop offset=".75" stop-color="#CDEDF9"/><stop offset="1" stop-color="#EEF9FF"/></linearGradient>
+        <linearGradient id="gSea" gradientUnits="userSpaceOnUse" x1="0" y1="98" x2="0" y2="640"><stop offset="0" stop-color="#A6E6F3"/><stop offset=".45" stop-color="#7ED0E9"/><stop offset="1" stop-color="#4FAFD6"/></linearGradient>
+        <radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF3B0" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3B0" stop-opacity="0"/></radialGradient>
+        <g id="cloudShape"><ellipse cx="0" cy="0" rx="58" ry="20" fill="#fff"/><circle cx="-22" cy="-13" r="21" fill="#fff"/><circle cx="12" cy="-20" r="27" fill="#fff"/><circle cx="38" cy="-6" r="17" fill="#fff"/></g>
+      </defs>
+      <!-- Everything is drawn in a 1200×590 space. The lagoon and its six islands sit between x=30 and 790; the side column covers the rest.
+           Layers, bottom to top: sea, island bases, glows, ropes, island tops (landmarks, flags, bunnies), price tags, name labels, the raft, effects. -->
+      <g id="bg"></g>
+      <g id="islBase"></g>
+      <g id="halo"></g>
+      <g id="ropes"></g>
+      <g id="islTop"></g>
+      <g id="tags"></g>
+      <g id="labels"></g>
+      <g id="raft" class="still"><g id="raftIn"></g></g>
+      <g id="tagTop"></g>
+      <g id="fx"></g>
+    </svg>
+    </div>
+
+    <div class="mapview" id="mapview">
+      <div class="maphead">
+        <h2 data-i18n="mapTitle"></h2>
+        <div class="seg" role="group" id="seg"><button type="button" data-mode="k" data-i18n="modeK"></button><button type="button" data-mode="p" data-i18n="modeP"></button></div>
+        <p id="mapSub"></p>
+      </div>
+      <div class="mapscroll"><svg id="map" viewBox="0 0 1000 436" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="mapTitleSvg"><title id="mapTitleSvg"></title><g id="mapG"></g></svg></div>
+      <div class="mapfoot">
+        <div class="rounds">
+          <button type="button" class="btn rnd" id="rPrev"><svg aria-hidden="true"><use href="#i-prev1"/></svg></button>
+          <span class="rlbl" id="rLbl" aria-live="polite"></span>
+          <button type="button" class="btn rnd" id="rNext"><svg aria-hidden="true"><use href="#i-next1"/></svg></button>
+          <button type="button" class="btn pill" id="rPlay"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play"></span></button>
+        </div>
+        <p class="rnote" id="rNote" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="side" id="side">
+      <div class="slot" id="slot" aria-live="polite"></div>
+      <div class="raftp" id="raftp" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer class="dock">
+    <div class="dock-game">
+      <div class="grp">
+        <button type="button" class="btn sq" id="undoBtn"><svg aria-hidden="true"><use href="#i-undo"/></svg><span data-i18n="undo"></span></button>
+      </div>
+      <div class="mid">
+        <button type="button" class="btn no" id="noBtn"><svg aria-hidden="true"><use href="#i-x"/></svg><span></span></button>
+        <button type="button" class="btn go" id="goBtn"><svg aria-hidden="true"><use href="#i-bridge"/></svg><span></span></button>
+      </div>
+      <div class="grp right">
+        <button type="button" class="btn sq hint" id="hintBtn"><svg aria-hidden="true"><use href="#i-bulb"/></svg><span data-i18n="hint"></span></button>
+      </div>
+    </div>
+    <div class="dock-map">
+      <div class="legend" id="legend"></div>
+      <button type="button" class="btn pill primary" id="mapBack"><svg aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="back"></span></button>
+    </div>
+  </footer>
+</main>
+
+<noscript><p style="color:#fff;padding:1rem">This mock needs JavaScript to draw its scenes.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ───────── All strings in one place ('|' marks a preferred line break, keeping Chinese phrases whole) ───────── */
+var STR={
+  zh:{docTitle:'小岛串门 · 绳桥 · 界面样稿',mockTag:'样稿导航 · 不属于游戏界面',navOffer:'新绳桥',navThink:'想一想',navLoop:'围成圈',navStrand:'最后一根',navDone:'连好了',navMap:'地图',
+    title:'小岛串门',levelName:'第 2 关 · 灯塔礁',spent:'花掉的贝壳',build:'建桥！',pass:'不要',undo:'退一步',hint:'提示',takeBack:'退回去',keep:'留着吧',again:'再玩一次',soundOn:'声音：开',soundOff:'声音：关',
+    n_H:'港湾岛',n_P:'松树岛',n_C:'萝卜岛',n_F:'花花岛',n_M:'蘑菇岛',n_L:'灯塔礁',ab_H:'港',ab_P:'松',ab_C:'萝',ab_F:'花',ab_M:'蘑',ab_L:'灯',
+    sceneAlt:'蓝蓝的海湾里有六座小岛：港湾岛、松树岛、萝卜岛、花花岛、蘑菇岛和灯塔礁。每座岛上住着一只小兔子，插着一面小旗；连在一起的岛，旗子颜色一样。岛和岛之间的虚线是可以建的绳桥，每根都标着要几个贝壳。水獭船长划着木筏，一次送来一根。',
+    capStart:'水獭船长|来卖绳桥啦！|帮跳跳|把每座小岛|都连起来，|贝壳|花得越少越好。|第一根：|{a}到{b}。',
+    capNext:'下一根：|{a}到{b}。|建，|还是不要？',pBuilt:'建好了！',pPass:'水獭船长|划走了。',pBack:'退回来了。',
+    capGlow:'亮起来的是：|建好的绳桥，|还有木筏上|更便宜的绳桥。|从{a}到{b}，|能绕过去吗？',
+    capLoop:'哎呀！|{a}和{b}|早就连上了。|这根绳桥|围成了一个圈，|白花了 {n} 个贝壳。',
+    capStrand:'糟糕！|这是去{x}的|最后一根绳桥。|退回去，|再想一想。',
+    hint1:'看看|亮起来的绳桥：|建好的，|还有更便宜、|还没送来的。|走这些绳桥，|能从{a}|走到{b}吗？',
+    hint2Way:'能！|{path}。|这根|用不着，|说“不要”吧。',hint2Built:'{a}和{b}|已经连上了：|{path}。|说“不要”吧。',hint2None:'走不过去！|更便宜的绳桥|连不起|{a}和{b}。|建吧！',
+    panelTitle:'水獭船长的木筏',glow:'更便宜的绳桥',left:'木筏上还有：',leftNone:'这是最后一根了。',
+    resTitle:'大家都能串门啦！',resSub:'你花了 {n} 个贝壳。',barMine:'你的绳桥',barBest:'最省的连法',
+    noteBest:'这就是|最省的连法！',noteMore:'{rope}|用不着：|有更便宜的路|可以绕过去。',tryAgain:'再试一次',seeMap:'看看地图',next:'下一关',
+    mapTitle:'按价格排好队',modeK:'便宜的先来',modeP:'从港湾岛长出去',
+    mapSubK:'要是水獭船长|先送最便宜的，|规则就很简单：|不会围成圈的|就建。|建出来的，|正好是|最省的连法。',
+    mapSubP:'也可以|从港湾岛出发，|每次|往外加一根|通到新岛的、|最便宜的绳桥。|建出来的|还是这几根。',
+    step0:'开始',stepLbl:'第 {k} 步',stepDone:'第 {k} 步 · 算好了',
+    k0:'每座岛|先插着|自己颜色的旗子。|从最便宜的开始，|一根一根看。',
+    kTake:'{n} 个贝壳，|{a}–{b}：|旗子颜色不一样，|建了能把|两群岛连起来。|建！',
+    kSkip:'{n} 个贝壳，|{a}–{b}：|旗子颜色|已经一样了，|建了会围成圈。|跳过。',
+    kEnd:'算好了！|{c} 根绳桥，|{s} 个贝壳，|就是|最省的连法。',
+    p0:'从港湾岛出发。|每一步，|从连好的岛|往外找|通到新岛的、|最便宜的绳桥。',
+    pTake:'通到新岛的绳桥里，|{a}–{b}|最便宜：|{n} 个贝壳。|建！',pEnd:'算好了！|还是这 {c} 根绳桥，|{s} 个贝壳。',
+    yourBuilt:'你：建了',yourPassed:'你：不要',yourNone:'没送来',legTake:'最省的连法里有',legLoop:'会围成圈',legMatch:'你选对了',legMiss:'你选的不一样',back:'返回',play:'播放',
+    mapAlt:'地图：左边是按价格排好的九根绳桥，右边是小小的海湾。从最便宜的看起，不会围成圈的就建，建出来的五根就是最省的连法。',
+    prevStep:'上一步',nextStep:'下一步',
+    mockStatic:'样稿：这一关玩完了。按“再玩一次”从头开始，或者按“退一步”。',mockSound:'样稿：没有接入声音，只切换图标。',mockLast:'样稿：只做了第 2 关。',
+    mockStrand:'样稿：先退回去：{x}需要那根绳桥。',mockLoop:'样稿：先选“退回去”或者“留着吧”。',mockNoUndo:'样稿：还没有可以退的。',mockNoHint:'样稿：提示只在选绳桥的时候有。'},
+  en:{docTitle:'Island Hop · Rope bridges · UI mock',mockTag:'MOCK NAVIGATION · not part of the game UI',navOffer:'Offer',navThink:'Way round?',navLoop:'Loop',navStrand:'Last rope',navDone:'All joined',navMap:'Map',
+    title:'Island Hop',levelName:'Level 2 · Lighthouse Rock',spent:'Shells spent',build:'Build!',pass:'No thanks',undo:'Undo',hint:'Hint',takeBack:'Take it back',keep:'Keep it',again:'Play again',soundOn:'Sound: on',soundOff:'Sound: off',
+    n_H:'Harbour',n_P:'Pine',n_C:'Carrot',n_F:'Flower',n_M:'Mushroom',n_L:'Lighthouse Rock',n2_L:'Lighthouse',ab_H:'H',ab_P:'P',ab_C:'C',ab_F:'F',ab_M:'M',ab_L:'L',
+    sceneAlt:'A blue lagoon with six islands: Harbour, Pine, Carrot, Flower, Mushroom and Lighthouse Rock. A bunny lives on each, beside a little flag; joined islands fly the same colour. Dotted lines are rope bridges that could be built, each marked with its price in shells. Captain Otter rows up on a raft with one rope at a time.',
+    capStart:'Captain Otter is selling rope bridges! Help Hoppy join every island, for as few shells as you can. First up: {a} to {b}.',
+    capNext:'Next: {a} to {b}. Build it, or no thanks?',pBuilt:'Built!',pPass:'Captain Otter rows on.',pBack:'Taken back.',
+    capGlow:'Glowing: the ropes already built, and cheaper ropes still on the raft. Is there a way round from {a} to {b}?',
+    capLoop:'Oops! {a} and {b} were already joined. This rope makes a loop: {n} shells for nothing.',
+    capStrand:'Oh no! That was the last rope to {x}. Take it back and think again.',
+    hint1:'Look at the glowing ropes: the built ones, and the cheaper ones still to come. Can you get from {a} to {b} on them?',
+    hint2Way:'Yes: {path}. You don’t need this rope. Say no thanks!',hint2Built:'{a} and {b} are already joined: {path}. Say no thanks!',hint2None:'No way round! Cheaper ropes can’t join {a} and {b}. Build it!',
+    panelTitle:'Captain Otter’s raft',glow:'Cheaper ropes',left:'Still on the raft:',leftNone:'This is the last rope.',
+    resTitle:'Everyone can visit!',resSub:'You spent {n} shells.',barMine:'Your bridges',barBest:'Cheapest way',
+    noteBest:'That’s the cheapest way to join every island!',noteMore:'{rope} wasn’t needed: there was a cheaper way round.',tryAgain:'Try again',seeMap:'See the map',next:'Next level',
+    mapTitle:'Ropes in price order',modeK:'Cheapest first',modeP:'Grow from Harbour',
+    mapSubK:'If Captain Otter brought the cheapest rope first, the rule would be easy: build every rope that doesn’t close a loop. Those are exactly the cheapest bridges.',
+    mapSubP:'Or start from Harbour and keep adding the cheapest rope that reaches a new island. You get the same ropes.',
+    step0:'Start',stepLbl:'Step {k}',stepDone:'Step {k} · done',
+    k0:'Every island starts with its own flag colour. Look at the ropes one at a time, cheapest first.',
+    kTake:'{n} shells, {a}–{b}: different colours, so it joins two groups. Build!',
+    kSkip:'{n} shells, {a}–{b}: the same colour already, so it would close a loop. Skip.',
+    kEnd:'Done! {c} ropes, {s} shells: the cheapest way to join every island.',
+    p0:'Start from Harbour. Each step, take the cheapest rope from the joined islands to a new one.',
+    pTake:'Of the ropes to a new island, {a}–{b} is the cheapest: {n} shells. Build!',pEnd:'Done! The same {c} ropes, {s} shells.',
+    yourBuilt:'You built',yourPassed:'You passed',yourNone:'Never came',legTake:'In the cheapest way',legLoop:'Would close a loop',legMatch:'Your choice matched',legMiss:'Your choice didn’t',back:'Back',play:'Play',
+    mapAlt:'The map: on the left, the nine ropes in price order; on the right, a small lagoon. Looking at the cheapest first and building every rope that doesn’t close a loop gives five ropes: the cheapest way.',
+    prevStep:'Previous step',nextStep:'Next step',
+    mockStatic:'Mock: this level is finished. Play again to start over, or Undo.',mockSound:'Mock: no audio is wired up, the icon just toggles.',mockLast:'Mock: only level 2 is drawn.',
+    mockStrand:'Mock: take it back first: {x} needs that rope.',mockLoop:'Mock: choose Take it back or Keep it first.',mockNoUndo:'Mock: nothing to undo yet.',mockNoHint:'Mock: hints are for choosing a rope.'}
+};
+
+var $=function(s){return document.querySelector(s);};
+var state={screen:'offer',lang:'zh',muted:false,dec:[],lost:null,last:null,hint:0,glow:false,fresh:null,cheer:null,prevCol:{},mapMode:'k',mapStep:0,gen:0,raftWave:null,backTo:null};
+function raw(k){var L=STR[state.lang];return L[k]!=null?L[k]:(STR.zh[k]!=null?STR.zh[k]:k);}
+function fill(s,o){return s.replace(/\{(\w+)\}/g,function(m,k){return o&&o[k]!=null?o[k]:m;});}
+function t(k,o){return fill(raw(k),o).replace(/\|/g,'');}
+function phs(v){return v.indexOf('|')<0?v:v.split('|').map(function(x){return '<span class="ph">'+x+'</span>';}).join('');}
+function ph(k,o){return phs(fill(raw(k),o));}
+function J(){return state.lang==='zh'?'':' ';}
+function listSep(){return state.lang==='zh'?'、':', ';}
+var q=function(v){return Math.round(v*10)/10;};
+function pt(a){return a[0]+','+a[1];}
+function has(a,x){return a.indexOf(x)>=0;}
+function nm(k){return t('n_'+k);}
+function nm2(k){var v=STR[state.lang]['n2_'+k];return v!=null?v:nm(k);}
+
+/* ───────── The rules (the source of truth for the offers, the hints, the score and the map) ─────────
+   Level 2, "Lighthouse Rock": six islands and nine ropes, each with its own price, so there is exactly one cheapest way to join them
+   (Carrot–Flower 2, Harbour–Pine 3, Harbour–Carrot 4, Flower–Mushroom 5, Flower–Lighthouse 9: 23 shells).
+   Captain Otter brings every rope once, in ORDER, and the child builds it or lets it go. A rope belongs in the cheapest way exactly when
+   its two islands can't be joined using only cheaper ropes, so the right call never depends on the order, but "cheapest first" isn't on
+   offer, so the child has to look for a way round. The order is chosen so the easy rules of thumb fail: buying anything that doesn't
+   close a loop spends 26; buying only the cheap ropes (5 or less) cuts Lighthouse Rock off. */
+var IDS=['H','P','C','F','M','L'],HOME='H';
+var ISL={
+  H:{x:140,y:460,rx:76,ry:40,kind:'harbour',fur:['#FFFFFF','#C9B9A6'],lab:[140,524],bun:[30,8],flag:[-46,8]},
+  P:{x:190,y:270,rx:72,ry:38,kind:'pine',fur:['#E8C9A2','#B08A5E'],lab:[190,166],bun:[30,8],flag:[-46,8]},
+  C:{x:360,y:440,rx:72,ry:38,kind:'carrot',fur:['#DCD8E8','#9C97B3'],lab:[360,502],bun:[30,8],flag:[-46,8]},
+  F:{x:445,y:285,rx:72,ry:38,kind:'flower',fur:['#F7DCC6','#C99B7A'],lab:[445,184],bun:[30,8],flag:[-46,8]},
+  M:{x:620,y:440,rx:72,ry:38,kind:'mushroom',fur:['#D9B48E','#A07A55'],lab:[620,502],bun:[30,8],flag:[-46,8]},
+  L:{x:700,y:150,rx:52,ry:28,kind:'lighthouse',fur:['#F4F4F6','#B5B5C0'],lab:[700,36],bun:[-27,6],flag:[30,6]}
+};
+var ROPES=[{a:'H',b:'P',p:3},{a:'H',b:'C',p:4},{a:'P',b:'C',p:6},{a:'P',b:'F',p:7},{a:'C',b:'F',p:2},{a:'C',b:'M',p:8},{a:'F',b:'M',p:5},{a:'F',b:'L',p:9},{a:'M',b:'L',p:10}];
+ROPES.forEach(function(r,i){r.i=i;});
+function R(a,b){for(var i=0;i<ROPES.length;i++){var r=ROPES[i];if((r.a===a&&r.b===b)||(r.a===b&&r.b===a)) return i;}return -1;}
+var ORDER=[R('F','M'),R('P','C'),R('C','F'),R('M','L'),R('H','P'),R('C','M'),R('F','L'),R('P','F'),R('H','C')];
+/* each island's own flag colour; joined islands fly the colour of the bigger group (union-find, union by size) */
+var FLAG={H:'#FF8F3F',P:'#3DB37A',C:'#9B6BD6',F:'#F27BA8',M:'#3E9BD6',L:'#2BB3A8'};
+function UF(){
+  var par={},size={};IDS.forEach(function(k){par[k]=k;size[k]=1;});
+  function find(x){while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;}
+  return {find:find,
+    union:function(a,b){var ra=find(a),rb=find(b);if(ra===rb) return false;var keep=ra,give=rb;
+      if(size[rb]>size[ra]||(size[rb]===size[ra]&&rb===find(HOME))){keep=rb;give=ra;}
+      par[give]=keep;size[keep]+=size[give];return true;},
+    same:function(a,b){return find(a)===find(b);},
+    size:function(x){return size[find(x)];}};
+}
+/* Kruskal: cheapest first, build unless it closes a loop */
+var SORTED=ROPES.slice().sort(function(x,y){return x.p-y.p;});
+var KSTEPS=(function(){var u=UF();return SORTED.map(function(r){return u.union(r.a,r.b);});})();
+var MST={};SORTED.forEach(function(r,j){if(KSTEPS[j]) MST[r.i]=true;});
+var BEST=ROPES.reduce(function(s,r){return s+(MST[r.i]?r.p:0);},0);
+var NMST=IDS.length-1;
+/* Prim: grow from Harbour by the cheapest rope that reaches a new island */
+var PSTEPS=(function(){var inT={},out=[];inT[HOME]=true;
+  while(out.length<IDS.length-1){var best=null;ROPES.forEach(function(r){if(!inT[r.a]!==!inT[r.b]&&(!best||r.p<best.p)) best=r;});out.push(best.i);inT[best.a]=inT[best.b]=true;}
+  return out;})();
+function other(r,x){return r.a===x?r.b:(r.b===x?r.a:null);}
+function pathVia(a,b,allowed){
+  var prev={},seen={},qq=[a];seen[a]=true;
+  while(qq.length){var x=qq.shift();if(x===b) break;
+    allowed.forEach(function(i){var y=other(ROPES[i],x);if(y&&!seen[y]){seen[y]=true;prev[y]={from:x,rope:i};qq.push(y);}});}
+  if(!seen[b]) return null;
+  var nodes=[b],ropes=[],c=b;while(prev[c]){ropes.unshift(prev[c].rope);c=prev[c].from;nodes.unshift(c);}
+  return {nodes:nodes,ropes:ropes};
+}
+function reach(from,allowed){var seen={},qq=[from];seen[from]=true;while(qq.length){var x=qq.shift();allowed.forEach(function(i){var y=other(ROPES[i],x);if(y&&!seen[y]){seen[y]=true;qq.push(y);}});}return seen;}
+/* the game so far, replayed from the child's decisions: what is built, what was let go, what is still on the raft */
+function game(){
+  var u=UF(),bought=[],passed=[],spent=0,extra=[];
+  state.dec.forEach(function(d,k){var r=ROPES[ORDER[k]];
+    if(d==='buy'){if(!u.union(r.a,r.b)) extra.push(r.i);bought.push(r.i);spent+=r.p;} else passed.push(r.i);});
+  var step=state.dec.length,joined=u.size(HOME)===IDS.length;
+  return {u:u,bought:bought,passed:passed,spent:spent,extra:extra,step:step,joined:joined,
+    cur:(!joined&&step<ORDER.length)?ORDER[step]:null,coming:ORDER.slice(step),later:ORDER.slice(step+1)};
+}
+function mode(G){return state.lost?'lost':(G.joined?'done':'offer');}
+/* the hint's question for the rope on offer: can its two islands be joined on built ropes, or on cheaper ropes still to come? */
+function wayRound(G,ri){
+  var r=ROPES[ri],pb=pathVia(r.a,r.b,G.bought);
+  if(pb) return {kind:'built',path:pb};
+  var pc=pathVia(r.a,r.b,G.bought.concat(G.later.filter(function(i){return ROPES[i].p<r.p;})));
+  return pc?{kind:'way',path:pc}:{kind:'none',path:null};
+}
+/* islands that can no longer reach Harbour, on the ropes built and the ones still to come */
+function cutOff(G){var s=reach(HOME,G.bought.concat(G.coming));return IDS.filter(function(k){return !s[k];});}
+/* building a rope between islands that are already joined is a loop; letting go of the last way to an island cuts it off */
+function decideCore(d){
+  var G=game(),ri=G.cur;if(ri==null) return false;
+  var r=ROPES[ri],was=G.u.same(r.a,r.b);
+  state.dec.push(d);state.lost=null;state.last={act:d,rope:ri};
+  if(d==='buy'&&was) state.lost={kind:'loop',rope:ri,path:pathVia(r.a,r.b,G.bought)};
+  if(d==='pass'){var off=cutOff(game());if(off.length) state.lost={kind:'strand',rope:ri,islands:off};}
+  return d==='buy'&&!was;
+}
+function resultInfo(G){
+  var extra=G.bought.filter(function(i){return !MST[i];}).sort(function(a,b){return ROPES[b].p-ROPES[a].p;});
+  return {stars:G.spent<=BEST?3:(G.spent<=BEST+3?2:1),extra:extra[0]};
+}
+function ropeName(i){var r=ROPES[i];return nm(r.a)+'–'+nm(r.b)+(state.lang==='zh'?'（'+r.p+'）':' ('+r.p+')');}
+
+/* ───────── Geometry: each rope runs from island edge to island edge, sagging a little ───────── */
+function edgePt(A,B){var dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,k=1/Math.sqrt(Math.pow(ux/(A.rx*.84),2)+Math.pow(uy/(A.ry*.84),2));return [q(A.x+ux*k),q(A.y+uy*k)];}
+var GEO=ROPES.map(function(r){
+  var A=ISL[r.a],B=ISL[r.b],p0=edgePt(A,B),p2=edgePt(B,A),dx=p2[0]-p0[0],dy=p2[1]-p0[1],len=Math.hypot(dx,dy),
+      sag=(10+len*.06)*Math.abs(dx)/len,c=[q((p0[0]+p2[0])/2),q((p0[1]+p2[1])/2+sag)],
+      mid=[q((p0[0]+2*c[0]+p2[0])/4),q((p0[1]+2*c[1]+p2[1])/4)],u=[dx/len,dy/len];
+  return {p0:p0,c:c,p2:p2,mid:mid,u:u,n:[-u[1],u[0]],len:len,d:'M'+pt(p0)+'Q'+pt(c)+' '+pt(p2)};
+});
+function offD(g,o){var f=function(p){return pt([q(p[0]+g.n[0]*o),q(p[1]+g.n[1]*o)]);};return 'M'+f(g.p0)+'Q'+f(g.c)+' '+f(g.p2);}
+/* where the raft waits while each rope is on offer: open water beside the rope or one of its islands, clear of the other islands, tags and labels */
+var RAFT_AT={HP:[72,372],HC:[262,566],PC:[72,372],PF:[330,236],CF:[470,546],CM:[490,572],FM:[582,334],FL:[535,158],ML:[752,330]};
+var RAFT=ROPES.map(function(r){return RAFT_AT[r.a+r.b];});
+var RAFT_HOME=[492,574];
+
+/* ───────── Art ───────── */
+var ink='#2B2850';
+function shellShape(){
+  return '<path d="M0,15 L-6,10 C-21,7 -22,-11 -13,-17 C-5,-22 5,-22 13,-17 C22,-11 21,7 6,10 Z" fill="#FFC6AA" stroke="#E07F5F" stroke-width="2.4" stroke-linejoin="round"/>'+
+    '<path d="M0,11 V-18 M-3.5,11 L-11,-15 M3.5,11 L11,-15 M-6,10.5 L-17,-7 M6,10.5 L17,-7" stroke="#EC9272" stroke-width="1.8" stroke-linecap="round"/>'+
+    '<path d="M-7,9.5 L-10,16 H10 L7,9.5" fill="#FFC6AA" stroke="#E07F5F" stroke-width="2.2" stroke-linejoin="round"/>';
+}
+/* a bunny. Origin = between the feet (height ≈ 120). face: '', 'happy', 'oops', 'sad'. pose: 'stand', 'cheer', 'sad' */
+function bunny(fur,face,pose,scarf){
+  var F=fur[0],D=fur[1],P='#F7A8B8',s='',E=[-7.5,7.5];
+  function ear(cx,cy,rot){return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="7" ry="20" transform="rotate('+rot+' '+cx+' '+cy+')" fill="'+F+'" stroke="'+D+'" stroke-width="2.4"/><ellipse cx="'+cx+'" cy="'+cy+'" rx="3.2" ry="13" transform="rotate('+rot+' '+cx+' '+cy+')" fill="'+P+'"/>';}
+  s+='<ellipse cy="0" rx="23" ry="5.5" fill="'+ink+'" opacity=".16"/>';
+  var fig='';
+  fig+=pose==='sad'?ear(-17,-80,-62)+ear(17,-80,62):ear(-9,-100,-9)+ear(9,-100,9);
+  fig+='<ellipse cx="-10" cy="-3" rx="9.5" ry="4.8" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/><ellipse cx="10" cy="-3" rx="9.5" ry="4.8" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/>';
+  fig+='<ellipse cy="-28" rx="21" ry="24" fill="'+F+'" stroke="'+D+'" stroke-width="2.4"/><ellipse cy="-24" rx="13" ry="15" fill="#fff" opacity=".7"/>';
+  fig+=pose==='cheer'?'<ellipse cx="-23" cy="-52" rx="5.5" ry="10" transform="rotate(-35 -23 -52)" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/><ellipse cx="23" cy="-52" rx="5.5" ry="10" transform="rotate(35 23 -52)" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/>'
+    :'<ellipse cx="-19" cy="-30" rx="5.5" ry="9.5" transform="rotate(18 -19 -30)" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/><ellipse cx="19" cy="-30" rx="5.5" ry="9.5" transform="rotate(-18 19 -30)" fill="'+F+'" stroke="'+D+'" stroke-width="2.2"/>';
+  fig+='<circle cy="-68" r="21" fill="'+F+'" stroke="'+D+'" stroke-width="2.4"/>';
+  if(face==='happy') fig+=E.map(function(x){return '<path d="M'+(x-3.6)+',-68Q'+x+',-74 '+(x+3.6)+',-68" stroke="'+ink+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';}).join('')+
+    '<path d="M-3,-62 3,-62 0,-59Z" fill="#E77F96"/><path d="M-5.5,-57Q0,-50 5.5,-57Z" fill="#C2452E" stroke="'+ink+'" stroke-width="1.4" stroke-linejoin="round"/>';
+  else if(face==='oops') fig+=E.map(function(x){return '<circle cx="'+x+'" cy="-70" r="4.6" fill="#fff" stroke="'+ink+'" stroke-width="1.5"/><circle cx="'+x+'" cy="-70.5" r="2.3" fill="'+ink+'"/>';}).join('')+
+    '<path d="M-3,-62 3,-62 0,-59Z" fill="#E77F96"/><ellipse cy="-54.5" rx="3" ry="3.4" fill="#C2452E" stroke="'+ink+'" stroke-width="1.3"/>';
+  else if(face==='sad') fig+=E.map(function(x){return '<ellipse cx="'+x+'" cy="-68" rx="2.6" ry="3.2" fill="'+ink+'"/><path d="M'+(x-4.5)+','+(x<0?-74:-77)+' L'+(x+4.5)+','+(x<0?-77:-74)+'" stroke="'+ink+'" stroke-width="2" stroke-linecap="round"/>';}).join('')+
+    '<path d="M-3,-62 3,-62 0,-59Z" fill="#E77F96"/><path d="M-5,-53Q0,-58 5,-53" stroke="'+ink+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>'+
+    '<path d="M11,-63c-1.6,2.4-2.4,3.8-2.4,5a2.4,2.4 0 0 0 4.8,0c0-1.2-.8-2.6-2.4-5Z" fill="#8FD0EA"/>';
+  else fig+='<g class="blink">'+E.map(function(x){return '<ellipse cx="'+x+'" cy="-69" rx="2.9" ry="3.7" fill="'+ink+'"/><circle cx="'+(x+1)+'" cy="-70.5" r="1.1" fill="#fff"/>';}).join('')+'</g>'+
+    '<path d="M-3,-62 3,-62 0,-59Z" fill="#E77F96"/><path d="M0,-59v2.6M0,-56.4q-3.2,2.8 -5.6,0M0,-56.4q3.2,2.8 5.6,0" stroke="'+ink+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  fig+='<circle cx="-13" cy="-59" r="3.6" fill="#F58A8A" opacity=".5"/><circle cx="13" cy="-59" r="3.6" fill="#F58A8A" opacity=".5"/>';
+  if(scarf) fig+='<path d="M-17,-49Q0,-41 17,-49L17,-43Q0,-35 -17,-43Z" fill="'+scarf+'" stroke="#D9651C" stroke-width="1.6" stroke-linejoin="round"/><path d="M7,-43 11,-30 17,-32 13,-45Z" fill="'+scarf+'" stroke="#D9651C" stroke-width="1.6" stroke-linejoin="round"/>';
+  return s+'<g class="breathe">'+fig+'</g>';
+}
+/* Captain Otter on her raft, with a coil of rope bridge to sell. Origin = middle of the raft at the waterline */
+function raftSvg(wave){
+  var BR='#9A6A45',BD='#6E4A2E',CR='#F2DDBB',s='';
+  s+='<ellipse cy="5" rx="68" ry="13" fill="#E6FAFF" opacity=".6"/>';
+  for(var j=0;j<3;j++) s+='<rect x="-58" y="'+(-20+j*9)+'" width="116" height="10" rx="5" fill="'+(j%2?'#B67D4E':'#C99060')+'" stroke="#7E5434" stroke-width="2"/>';
+  s+='<path d="M-40,-21v29M40,-21v29" stroke="#EBD5A2" stroke-width="3.2"/>';
+  s+='<g transform="translate(30,-24)"><ellipse rx="20" ry="8.5" fill="none" stroke="#7E5434" stroke-width="7.5"/><ellipse rx="20" ry="8.5" fill="none" stroke="#D9A06A" stroke-width="5" stroke-dasharray="4 2"/>'+
+       '<ellipse cy="-7" rx="16" ry="7" fill="none" stroke="#7E5434" stroke-width="6.5"/><ellipse cy="-7" rx="16" ry="7" fill="none" stroke="#D9A06A" stroke-width="4.2" stroke-dasharray="4 2"/></g>';
+  var o='<g transform="translate(-24,-18)">';
+  o+='<path d="M12,-4C30,0 38,-8 42,-17C32,-11 22,-11 12,-13Z" fill="'+BR+'" stroke="'+BD+'" stroke-width="2"/>';
+  if(!wave) o+='<path d="M-14,-26 L-48,16" stroke="#8A5A3A" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="-50" cy="20" rx="6" ry="11" transform="rotate(32 -50 20)" fill="#C08A5B" stroke="#7E5434" stroke-width="2"/>';
+  o+='<ellipse cy="-24" rx="20" ry="24" fill="'+BR+'" stroke="'+BD+'" stroke-width="2.4"/><ellipse cy="-20" rx="13" ry="17" fill="'+CR+'"/>';
+  o+=wave?'<g class="wavearm"><ellipse cx="20" cy="-46" rx="6" ry="12" transform="rotate(32 20 -46)" fill="'+BR+'" stroke="'+BD+'" stroke-width="2"/></g>'
+         :'<ellipse cx="-15" cy="-25" rx="6.5" ry="5.5" fill="'+BR+'" stroke="'+BD+'" stroke-width="2"/>';
+  o+='<circle cx="-14" cy="-71" r="5" fill="'+BR+'" stroke="'+BD+'" stroke-width="2"/><circle cx="14" cy="-71" r="5" fill="'+BR+'" stroke="'+BD+'" stroke-width="2"/>';
+  o+='<circle cy="-58" r="18" fill="'+BR+'" stroke="'+BD+'" stroke-width="2.4"/><ellipse cy="-51" rx="11" ry="8" fill="'+CR+'"/>';
+  o+='<g class="blink"><circle cx="-7" cy="-62" r="2.8" fill="'+ink+'"/><circle cx="7" cy="-62" r="2.8" fill="'+ink+'"/></g>';
+  o+='<ellipse cy="-55" rx="4.2" ry="3" fill="'+ink+'"/><path d="M-4,-49q4,3 8,0" stroke="'+ink+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+  o+='<path d="M-10,-52h-12M-10,-50l-11,3M10,-52h12M10,-50l11,3" stroke="'+BD+'" stroke-width="1.2" stroke-linecap="round"/>';
+  o+='<g transform="rotate(-8 0 -74)"><path d="M-16,-70C-16,-85 16,-85 16,-70Z" fill="#2E4A7A" stroke="#1F3358" stroke-width="2"/><rect x="-20" y="-72.5" width="40" height="5.5" rx="2.7" fill="#1F3358"/><circle cy="-78" r="3.4" fill="#FFD24A"/></g>';
+  o+='</g>';
+  return s+o;
+}
+function pineTree(x,y,sc){return '<g transform="translate('+x+','+y+') scale('+sc+')"><rect x="-4" y="-12" width="8" height="14" rx="2" fill="#8A5A3A"/><path d="M0,-70 -20,-38 -10,-38 -25,-10 25,-10 10,-38 20,-38Z" fill="#3F9C7A" stroke="#2D7A5D" stroke-width="2.4" stroke-linejoin="round"/><path d="M-6,-46 0,-56 6,-46M-9,-20 0,-32 9,-20" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".35"/></g>';}
+function flowerSvg(x,y,c){var s='<g transform="translate('+x+','+y+')"><path d="M0,0v-14" stroke="#4DA64D" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="4" cy="-6" rx="4" ry="2" fill="#4DA64D" transform="rotate(-30 4 -6)"/>';
+  for(var i=0;i<5;i++){var a=i*72*Math.PI/180;s+='<circle cx="'+q(Math.sin(a)*5.6)+'" cy="'+q(-18-Math.cos(a)*5.6)+'" r="4.6" fill="'+c+'" stroke="#fff" stroke-width="1.2"/>';}
+  return s+'<circle cy="-18" r="3.6" fill="#FFD24A"/></g>';}
+function mushroomSvg(x,y,sc){return '<g transform="translate('+x+','+y+') scale('+sc+')"><path d="M-8,0V-20H8V0Q0,3 -8,0Z" fill="#FFF3DD" stroke="#C9A57A" stroke-width="2.2" stroke-linejoin="round"/><path d="M-26,-18C-26,-46 26,-46 26,-18Q0,-12 -26,-18Z" fill="#EC5A43" stroke="#B8402D" stroke-width="2.4" stroke-linejoin="round"/>'+
+  '<circle cx="-12" cy="-28" r="4" fill="#fff"/><circle cx="4" cy="-34" r="3.4" fill="#fff"/><circle cx="14" cy="-24" r="3" fill="#fff"/><circle cx="-2" cy="-22" r="2.4" fill="#fff"/></g>';}
+function landmark(kind){
+  if(kind==='harbour') return '<g transform="translate(-16,-6)"><rect x="-20" y="-30" width="40" height="30" rx="3" fill="#FFF3DD" stroke="#C9A57A" stroke-width="2.4"/><path d="M-27,-27 0,-52 27,-27Z" fill="#EC5A43" stroke="#B8402D" stroke-width="2.4" stroke-linejoin="round"/>'+
+    '<rect x="-6" y="-16" width="12" height="16" rx="5" fill="#B07A4F"/><rect x="8" y="-24" width="8" height="8" rx="1.5" fill="#BFE3F5" stroke="#C9A57A" stroke-width="1.5"/><rect x="10" y="-50" width="7" height="13" fill="#B8402D"/></g>';
+  if(kind==='pine') return pineTree(-46,-8,.62)+pineTree(-22,-2,1)+pineTree(4,-14,.78);
+  if(kind==='carrot'){var s='<ellipse cx="-14" cy="-6" rx="34" ry="12" fill="#C99668" stroke="#A87548" stroke-width="2"/>';
+    [-34,-14,6].forEach(function(x,i){var y=-8+(i%2)*4;s+='<path d="M'+(x-6)+','+y+' Q'+x+','+(y-5)+' '+(x+6)+','+y+' L'+x+','+(y+7)+'Z" fill="#FF8F3F" stroke="#D9651C" stroke-width="1.8" stroke-linejoin="round"/>'+
+      '<path d="M'+x+','+(y-3)+'c-8,-8 -10,-16 -7,-23M'+x+','+(y-3)+'c0,-10 0,-17 2,-26M'+x+','+(y-3)+'c6,-7 10,-13 10,-21" stroke="#4DB34D" stroke-width="4" fill="none" stroke-linecap="round"/>';});
+    return s;}
+  if(kind==='flower') return flowerSvg(-40,-2,'#F27BA8')+flowerSvg(-22,-12,'#9B6BD6')+flowerSvg(-6,-2,'#FFB020')+flowerSvg(-28,8,'#EC5A43')+flowerSvg(10,-14,'#4AA8DC');
+  if(kind==='mushroom') return mushroomSvg(-18,-2,1)+mushroomSvg(8,-8,.55)+mushroomSvg(-44,-4,.45);
+  if(kind==='lighthouse') return '<circle cy="-80" r="30" fill="url(#gGlow)" class="twinkle" style="animation-duration:2.4s"/>'+
+    '<path d="M-12,-4 12,-4 8,-66 -8,-66Z" fill="#fff" stroke="#9AA6B8" stroke-width="2.4" stroke-linejoin="round"/><path d="M-11,-18 11,-18 10.1,-31 -10.1,-31Z M-9.2,-44 9.2,-44 8.4,-56 -8.4,-56Z" fill="#EC5A43"/>'+
+    '<rect x="-4" y="-15" width="8" height="11" rx="4" fill="#5E5A82"/><rect x="-10" y="-80" width="20" height="14" rx="3" fill="#FFE27A" stroke="#D9A514" stroke-width="2"/><path d="M-13,-80 0,-95 13,-80Z" fill="#EC5A43" stroke="#B8402D" stroke-width="2" stroke-linejoin="round"/>';
+  return '';
+}
+function rockBlob(rx,ry){var s='',n=14;for(var i=0;i<n;i++){var a=i/n*Math.PI*2,k=1+(i%2?.08:-.05)+(i%3?0:.04);s+=(i?'L':'M')+q(Math.cos(a)*rx*k)+','+q(Math.sin(a)*ry*k);}return s+'Z';}
+function islandBase(k){
+  var I=ISL[k],s='<ellipse cy="4" rx="'+q(I.rx*1.24)+'" ry="'+q(I.ry*1.38)+'" fill="#CDF5F9" opacity=".9"/>';
+  if(I.kind==='lighthouse'){
+    s+='<path d="'+rockBlob(I.rx,I.ry)+'" fill="#B4BECB" stroke="#7F8A9C" stroke-width="3" stroke-linejoin="round"/><path d="M-34,4q10,-9 22,-3M10,-4q12,-6 24,3" stroke="#97A2B3" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  }else{
+    s+='<ellipse rx="'+I.rx+'" ry="'+I.ry+'" fill="#F7E0A8" stroke="#E2C07A" stroke-width="3"/>';
+    s+='<path d="M'+(-I.rx+3)+',4A'+I.rx+','+I.ry+' 0 0 0 '+(I.rx-3)+',4A'+I.rx+','+q(I.ry*.6)+' 0 0 1 '+(-I.rx+3)+',4Z" fill="#EBCB86" opacity=".75"/>';
+    s+='<ellipse cy="-6" rx="'+q(I.rx*.8)+'" ry="'+q(I.ry*.68)+'" fill="#93D46F" stroke="#6FB24C" stroke-width="2.5"/>';
+    s+='<path d="M'+q(-I.rx*.45)+',-14q4,-4 8,0M'+q(I.rx*.2)+',-20q4,-4 8,0" stroke="#6FB24C" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  }
+  if(I.kind==='harbour') s+='<g transform="translate('+(-I.rx+10)+',10)"><rect x="-50" y="-6" width="54" height="13" rx="2" fill="#C99060" stroke="#7E5434" stroke-width="2"/><path d="M-40,-6v13M-30,-6v13M-20,-6v13M-10,-6v13" stroke="#7E5434" stroke-width="1.6"/>'+
+    '<rect x="-52" y="6" width="5" height="12" rx="2" fill="#7E5434"/><rect x="-26" y="6" width="5" height="12" rx="2" fill="#7E5434"/></g>';
+  return s;
+}
+function flagSvg(col,flip){return '<g class="'+(flip?'flip':'')+'"><rect x="-2" y="-48" width="4" height="50" rx="2" fill="#8A5A3A"/><g class="wave"><path d="M2,-47 L32,-38 L2,-28Z" fill="'+col+'" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></g><circle cy="-50" r="3.6" fill="#FFD24A" stroke="#D9A514" stroke-width="1"/></g>';}
+function islandTop(k,col,flip,face,pose,ring){
+  var I=ISL[k],s='';
+  if(ring) s+='<ellipse cy="0" rx="'+q(I.rx*1.5)+'" ry="'+q(I.ry*1.8)+'" fill="none" stroke="#EC5A43" stroke-width="5" stroke-dasharray="7 10" stroke-linecap="round" class="march"/>';
+  s+=landmark(I.kind);
+  s+='<g transform="translate('+I.flag[0]+','+I.flag[1]+')">'+flagSvg(col,flip)+'</g>';
+  s+='<g transform="translate('+I.bun[0]+','+I.bun[1]+') scale(.44)"><g class="'+(pose==='cheer'?'hop':(pose==='sad'?'sway':''))+'">'+bunny(I.fur,face,pose,k===HOME?'#FF8F3F':null)+'</g></g>';
+  return s;
+}
+function bridgeSvg(i,extra,fresh){
+  var g=GEO[i],s='';
+  s+='<path d="'+g.d+'" fill="none" stroke="#1E6D93" stroke-opacity=".22" stroke-width="20" stroke-linecap="round" transform="translate(0,6)"/>';
+  s+='<path d="'+g.d+'" fill="none" stroke="#7E5434" stroke-width="15"/>';
+  s+='<path d="'+g.d+'" fill="none" stroke="'+(extra?'#F2A491':'#D9A06A')+'" stroke-width="12" stroke-dasharray="7 3.4"/>';
+  s+='<path d="'+offD(g,8.5)+'" fill="none" stroke="#F6E7C1" stroke-width="2.6" stroke-linecap="round"/><path d="'+offD(g,-8.5)+'" fill="none" stroke="#F6E7C1" stroke-width="2.6" stroke-linecap="round"/>';
+  [g.p0,g.p2].forEach(function(p){[8.5,-8.5].forEach(function(o){s+='<circle cx="'+q(p[0]+g.n[0]*o)+'" cy="'+q(p[1]+g.n[1]*o)+'" r="3.8" fill="#7E5434" stroke="#5A3A22" stroke-width="1.2"/>';});});
+  if(fresh){var e0=[q(g.p0[0]-g.u[0]*10),q(g.p0[1]-g.u[1]*10)],e2=[q(g.p2[0]+g.u[0]*10),q(g.p2[1]+g.u[1]*10)];
+    s='<mask id="mkFresh" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><path class="bmask" d="M'+pt(e0)+'Q'+pt(g.c)+' '+pt(e2)+'" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" fill="none" stroke="#fff" stroke-width="48"/></mask><g mask="url(#mkFresh)">'+s+'</g>';}
+  return s;
+}
+function dotted(i,col){var g=GEO[i];return '<path d="'+g.d+'" fill="none" stroke="#1E6D93" stroke-opacity=".2" stroke-width="7" stroke-linecap="round"/><path d="'+g.d+'" fill="none" stroke="'+(col||'#fff')+'" stroke-width="4.6" stroke-linecap="round" stroke-dasharray=".1 11"/>';}
+var TAGS={fut:['#FFF8E6','#E3CF9F',1],offer:['#FFE58A','#D9A514',1.32],dim:['#FFF8E6','#E3CF9F',1],lo:['#E1F8FF','#3EA6D6',1.08],built:['#F3E6CC','#C9AD7E',.8]};
+function tagSvg(g,p,kind){var c=TAGS[kind];return '<g transform="translate('+g.mid[0]+','+g.mid[1]+') scale('+c[2]+')"'+(kind==='dim'?' opacity=".3"':'')+'><rect x="-30" y="-15" width="60" height="30" rx="15" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.6"/><g transform="translate(-13,0) scale(.5)">'+shellShape()+'</g><text x="11" y="7" text-anchor="middle" font-size="19" fill="'+ink+'">'+p+'</text></g>';}
+function xMark(p){return '<g transform="translate('+p[0]+','+p[1]+')"><circle r="13" fill="#EC5A43" stroke="#fff" stroke-width="2.6"/><path d="M-5,-5 5,5M5,-5 -5,5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>';}
+function pill(x,y,txt,col){var w=Math.round((state.lang==='zh'?txt.length*17:txt.length*9.6)+46);return '<g transform="translate('+x+','+y+')"><rect x="'+(-w/2)+'" y="-14" width="'+w+'" height="28" rx="14" fill="'+ink+'" stroke="#fff" stroke-width="2.6"/><circle cx="'+(-w/2+14)+'" r="6" fill="'+col+'" stroke="#fff" stroke-width="2"/><text x="9" y="6" text-anchor="middle" font-size="16" fill="#fff">'+txt+'</text></g>';}
+function confetti(){
+  var seed=11,cols=['#FF8F3F','#FFD24A','#EC5A43','#3DB37A','#4AA8DC','#F7A8C4','#FFFFFF'],s='';
+  function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  for(var i=0;i<40;i++){
+    var x=Math.round(-260+rnd()*1720),rest=Math.round(60+rnd()*520),dur=(3.6+rnd()*3.4).toFixed(2),del=(-rnd()*7).toFixed(2),rot=Math.round(rnd()*360),c=cols[i%cols.length],st=' style="--rest:'+rest+'px;--rot:'+rot+'deg;animation-duration:'+dur+'s;animation-delay:'+del+'s"';
+    var shape=i%5===0?'<g class="conf"'+st+'><g transform="scale(.6)">'+shellShape()+'</g></g>':(i%3===0?'<circle class="conf" r="7" fill="'+c+'"'+st+'/>':'<rect class="conf" x="-6" y="-10" width="12" height="20" rx="3" fill="'+c+'"'+st+'/>');
+    s+='<g transform="translate('+x+',-40)">'+shape+'</g>';
+  }
+  return s;
+}
+function buildDefs(){
+  var d='';
+  d+='<symbol id="m-shell" viewBox="-24 -22 48 42">'+shellShape()+'</symbol>';
+  d+='<symbol id="m-otter" viewBox="-50 -106 66 64">'+raftSvg(false).replace(/ class="blink"/g,'')+'</symbol>';
+  d+='<symbol id="m-logo" viewBox="0 0 48 48"><rect width="48" height="48" fill="#86D5EC"/><rect width="48" height="13" fill="#CDEDF9"/><path d="M0,13H48" stroke="#E6FAFF" stroke-width="1.5"/>'+
+     '<ellipse cx="12" cy="36" rx="11" ry="6.5" fill="#F7E0A8" stroke="#E2C07A" stroke-width="1.3"/><ellipse cx="12" cy="34.5" rx="8" ry="4" fill="#93D46F"/>'+
+     '<ellipse cx="38" cy="27" rx="9" ry="5.5" fill="#F7E0A8" stroke="#E2C07A" stroke-width="1.3"/><ellipse cx="38" cy="25.8" rx="6.4" ry="3.4" fill="#93D46F"/>'+
+     '<path d="M21,33.5Q27,34 31,27.5" stroke="#7E5434" stroke-width="5" fill="none"/><path d="M21,33.5Q27,34 31,27.5" stroke="#D9A06A" stroke-width="3.8" stroke-dasharray="2 1.1" fill="none"/>'+
+     '<g transform="translate(11,35) scale(.2)">'+bunny(ISL.H.fur,'happy','stand','#FF8F3F').replace(' class="breathe"','')+'</g></symbol>';
+  $('#genDefs').innerHTML=d;
+}
+function useSvg(id,vb,cls){return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="'+vb+'" aria-hidden="true"><use href="#'+id+'"/></svg>';}
+var VB={shell:'0 0 48 42',otter:'0 0 66 64'};
+function ico(id,cls){return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" aria-hidden="true"><use href="#i-'+id+'"/></svg>';}
+
+/* ───────── The lagoon (drawn once) ───────── */
+function buildBg(){
+  var s='',seed=5;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  s+='<rect x="-1400" y="-1800" width="4000" height="1900" fill="url(#gSky)"/>';
+  s+='<circle cx="1090" cy="40" r="62" fill="#FFF6CC" opacity=".6"/><circle cx="1090" cy="40" r="34" fill="#FFE27A"/>';
+  [[330,34,.7,0],[880,56,.55,-14],[-220,44,1,-7],[1500,50,1,-22],[600,-150,1.3,-30]].forEach(function(c){s+='<g transform="translate('+c[0]+','+c[1]+') scale('+c[2]+')"><use href="#cloudShape" class="cloud" style="animation-delay:'+c[3]+'s"/></g>';});
+  s+='<path d="M-1400,100 C-1100,84 -900,98 -600,90 C-300,82 -100,98 120,92 C200,74 240,74 280,92 C500,98 700,86 900,92 C960,76 1000,76 1040,92 C1300,98 1600,86 2600,96 L2600,104 L-1400,104Z" fill="#8CCFC0"/>';
+  s+='<rect x="-1400" y="98" width="4000" height="1700" fill="url(#gSea)"/><path d="M-1400,99H2600" stroke="#E6FAFF" stroke-width="3" opacity=".8"/>';
+  /* the lagoon's shallows behind the islands */
+  s+='<path d="M64,200C120,130 300,140 470,160C600,108 760,92 806,150C846,240 812,330 800,420C790,520 730,584 560,584C400,588 220,588 86,574C26,544 16,440 26,360C34,280 22,248 64,200Z" fill="#B5ECF5" opacity=".5"/>';
+  for(var i=0;i<44;i++){var x=Math.round(-300+rnd()*1800),y=Math.round(120+rnd()*470),del=(-rnd()*3).toFixed(1);
+    s+='<path class="rip" style="animation-delay:'+del+'s" d="M'+x+','+y+'q7,-5 14,0t14,0" stroke="#E6FAFF" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".75"/>';}
+  for(var j=0;j<7;j++){var sx=Math.round(-100+rnd()*1400),sy=Math.round(130+rnd()*440);s+='<path class="twinkle" style="animation-delay:'+(-rnd()*1.4).toFixed(1)+'s" d="M'+sx+','+(sy-7)+'l1.6,5.4 5.4,1.6 -5.4,1.6 -1.6,5.4 -1.6,-5.4 -5.4,-1.6 5.4,-1.6Z" fill="#fff"/>';}
+  $('#bg').innerHTML=s;
+  var b='';IDS.forEach(function(k){var I=ISL[k];b+='<g transform="translate('+I.x+','+I.y+')">'+islandBase(k)+'</g>';});
+  $('#islBase').innerHTML=b;
+}
+
+/* ───────── Scenes for the mock tabs ───────── */
+var CORRECT=['buy','pass','buy','pass','buy','pass','buy','pass','buy'];
+function play(list){list.forEach(function(d){decideCore(d);});}
+var SCENES={
+  offer:function(){},
+  think:function(){play(CORRECT.slice(0,7));state.glow=true;},
+  loop:function(){play(['buy','pass','buy','pass','buy','buy']);},
+  strand:function(){play(['buy','pass','buy','pass','buy','pass','pass']);},
+  done:function(){play(CORRECT);},
+  /* the map is shown after a game where Pine–Flower (7) was bought: it doesn't close a loop, but Harbour–Carrot (4) was still on the raft */
+  map:function(){play(['buy','pass','buy','pass','buy','pass','buy','buy']);}
+};
+function initScene(key){
+  state.gen++;state.dec=[];state.lost=null;state.last=null;state.hint=0;state.glow=false;state.fresh=null;state.cheer=null;state.prevCol={};
+  (SCENES[key]||SCENES.offer)();
+  stillRaft();
+}
+function stillRaft(){var r=$('#raft');r.classList.add('still');requestAnimationFrame(function(){requestAnimationFrame(function(){r.classList.remove('still');});});}
+
+/* ───────── Drawing the scene ───────── */
+function view(G){
+  var cur=state.lost?null:G.cur,glow=cur!=null&&(state.glow||state.hint>0),on={},loopOn={},w=null;
+  if(cur!=null&&state.hint===2){w=wayRound(G,cur);if(w.path) w.path.ropes.forEach(function(i){on[i]=1;});}
+  if(state.lost&&state.lost.kind==='loop'){loopOn[state.lost.rope]=1;if(state.lost.path) state.lost.path.ropes.forEach(function(i){loopOn[i]=1;});}
+  return {cur:cur,glow:glow,pr:cur!=null?ROPES[cur].p:0,on:on,loopOn:loopOn,way:w};
+}
+function renderScene(G,m){
+  var V=view(G),halo='',body='',tags='',top='';
+  ROPES.forEach(function(r){
+    var i=r.i,g=GEO[i],kind=null;
+    if(has(G.bought,i)) kind='built';
+    else if(i===V.cur) kind='offer';
+    else if(has(G.coming,i)) kind='fut';
+    else if(state.lost&&state.lost.kind==='strand'&&state.lost.rope===i) kind='ghost';
+    if(!kind) return;
+    var lo=V.glow&&kind==='fut'&&r.p<V.pr,dim=V.glow&&kind==='fut'&&!lo;
+    if(kind==='offer') halo+='<path class="pulse" d="'+g.d+'" fill="none" stroke="#FFE27A" stroke-width="24" stroke-linecap="round"/>';
+    if(V.glow&&kind==='built') halo+='<path d="'+g.d+'" fill="none" stroke="#8FE6FF" stroke-width="30" stroke-linecap="round" opacity=".6"/>';
+    if(lo) halo+='<path d="'+g.d+'" fill="none" stroke="#8FE6FF" stroke-width="22" stroke-linecap="round" opacity=".9"/>';
+    if(V.on[i]) halo+='<path d="'+g.d+'" fill="none" stroke="#FFD24A" stroke-width="32" stroke-linecap="round" opacity=".9"/>';
+    if(V.loopOn[i]) halo+='<path d="'+g.d+'" fill="none" stroke="#FF9C8A" stroke-width="32" stroke-linecap="round" opacity=".75"/>';
+    if(kind==='built'){
+      body+=bridgeSvg(i,has(G.extra,i),state.fresh===i);
+      if(V.loopOn[i]) body+='<path class="march" d="'+g.d+'" fill="none" stroke="#EC5A43" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>';
+    }else if(kind==='ghost') body+='<g opacity=".85">'+dotted(i,'#EC5A43')+'</g>'+xMark(g.mid);
+    else body+=dim?'<g opacity=".28">'+dotted(i)+'</g>':dotted(i);
+    if(kind==='offer') top+=tagSvg(g,r.p,'offer');
+    else if(kind!=='ghost') tags+=tagSvg(g,r.p,kind==='built'?'built':(lo?'lo':(dim?'dim':'fut')));
+  });
+  $('#halo').innerHTML=halo;$('#ropes').innerHTML=body;$('#tags').innerHTML=tags;$('#tagTop').innerHTML=top;
+  renderIslands(G,m);renderLabels(G,V);renderRaft(G,m);
+  $('#fx').innerHTML=(m==='done'&&resultInfo(G).stars===3)?confetti():'';
+}
+function renderIslands(G,m){
+  var s='',L=state.lost;
+  IDS.slice().sort(function(a,b){return ISL[a].y-ISL[b].y;}).forEach(function(k){
+    var I=ISL[k],col=FLAG[G.u.find(k)],flip=!!state.prevCol[k]&&state.prevCol[k]!==col,face='',pose='stand',ring=false;
+    state.prevCol[k]=col;
+    if(m==='done'){face='happy';pose='cheer';}
+    else if(L&&L.kind==='strand'&&has(L.islands,k)){face='sad';pose='sad';ring=true;}
+    else if(L&&L.kind==='loop'&&(k===ROPES[L.rope].a||k===ROPES[L.rope].b)) face='oops';
+    else if(state.cheer&&has(state.cheer,k)){face='happy';pose='cheer';}
+    s+='<g transform="translate('+I.x+','+I.y+')">'+islandTop(k,col,flip,face,pose,ring)+'</g>';
+  });
+  $('#islTop').innerHTML=s;
+}
+/* name labels: the two islands of the rope on offer (and, with the second hint, the way round); after a mistake, the islands it is about */
+function renderLabels(G,V){
+  var ks=[],L=state.lost;
+  if(V.cur!=null){ks.push(ROPES[V.cur].a,ROPES[V.cur].b);if(V.way&&V.way.path) V.way.path.nodes.forEach(function(k){if(!has(ks,k)) ks.push(k);});}
+  else if(L) ks=L.kind==='loop'?[ROPES[L.rope].a,ROPES[L.rope].b]:L.islands.slice();
+  $('#labels').innerHTML=ks.map(function(k){var I=ISL[k];return pill(I.lab[0],I.lab[1],nm(k),FLAG[G.u.find(k)]);}).join('');
+}
+function renderRaft(G,m){
+  var pos=m==='done'?RAFT_HOME:(state.lost?RAFT[state.lost.rope]:(G.cur!=null?RAFT[G.cur]:RAFT_HOME)),wave=m==='done';
+  $('#raft').style.transform='translate('+pos[0]+'px,'+pos[1]+'px)';
+  if(state.raftWave!==wave){state.raftWave=wave;$('#raftIn').innerHTML='<g transform="scale(.85)"><g class="bob">'+raftSvg(wave)+'</g></g>';}
+}
+
+/* ───────── The side column: the message slot and Captain Otter's raft ───────── */
+function capHtml(html,icon,cls){return '<div class="caption'+(cls?' '+cls:'')+'">'+ico(icon||'tap')+'<span>'+html+'</span></div>';}
+function renderSlot(G,m){
+  var s='';
+  if(state.screen==='map'){$('#slot').innerHTML='';return;}
+  if(m==='done') s=resultCard(G);
+  else if(m==='lost'){var L=state.lost,r=ROPES[L.rope];
+    s=L.kind==='loop'?capHtml(ph('capLoop',{a:nm(r.a),b:nm(r.b),n:r.p}),'q','lost'):capHtml(ph('capStrand',{x:L.islands.map(nm).join(listSep())}),'q','lost');}
+  else{
+    var r2=ROPES[G.cur],o={a:nm(r2.a),b:nm(r2.b)};
+    if(state.hint){var key='hint1';
+      if(state.hint===2){var w=wayRound(G,G.cur);key=w.kind==='built'?'hint2Built':(w.kind==='way'?'hint2Way':'hint2None');o.path=w.path?w.path.nodes.map(nm).join(state.lang==='zh'?' →|':' → '):'';}
+      s='<div class="card hintcard">'+ico('bulb')+'<p>'+ph(key,o)+'</p></div>';}
+    else if(state.glow) s=capHtml(ph('capGlow',o),'glass','glow');
+    else if(!state.last) s=capHtml(ph('capStart',o),'tap');
+    else{var pre={buy:'pBuilt',pass:'pPass',undo:'pBack'}[state.last.act];s=capHtml((pre?ph(pre)+J():'')+ph('capNext',o),'bridge');}
+  }
+  $('#slot').innerHTML=s;
+}
+function resultCard(G){
+  var r=resultInfo(G),ss='',mx=Math.max(G.spent,BEST),w=function(v){return Math.round(v/mx*100);};
+  for(var i=0;i<3;i++) ss+='<span'+(i>=r.stars?' class="off"':'')+'>'+useSvg('m-shell',VB.shell)+'</span>';
+  return '<div class="card win"><div class="shells">'+ss+'</div><h2>'+t('resTitle')+'</h2><p>'+ph('resSub',{n:G.spent})+'</p>'+
+    '<div class="bars"><span class="bl">'+t('barMine')+'</span><span class="track"><span class="fill'+(r.stars===3?' best':'')+'" style="width:'+w(G.spent)+'%"></span></span><b>'+G.spent+'</b>'+
+    '<span class="bl">'+t('barBest')+'</span><span class="track"><span class="fill best" style="width:'+w(BEST)+'%"></span></span><b>'+BEST+'</b></div>'+
+    '<p class="note'+(r.stars<3?' some':'')+'">'+(r.stars===3?ph('noteBest'):ph('noteMore',{rope:ropeName(r.extra)}))+'</p>'+
+    '<div class="row"><button type="button" class="btn pill'+(r.stars<2?' primary':'')+'" data-act="again">'+ico('restart')+'<span>'+t('tryAgain')+'</span></button>'+
+    '<button type="button" class="btn pill" data-act="seeMap">'+ico('map')+'<span>'+t('seeMap')+'</span></button>'+
+    (r.stars>=2?'<button type="button" class="btn pill primary" data-act="next"><span>'+t('next')+'</span>'+ico('next')+'</button>':'')+'</div></div>';
+}
+function ipill(k,G){return '<span class="ipill"><i style="background:'+FLAG[G.u.find(k)]+'"></i>'+nm(k)+'</span>';}
+function renderPanel(G,m){
+  var p=$('#raftp');
+  if(m!=='offer'||state.screen==='map'){p.hidden=true;p.innerHTML='';return;}
+  p.hidden=false;
+  var r=ROPES[G.cur],glow=state.glow||state.hint>0,later=G.later.slice().sort(function(a,b){return ROPES[a].p-ROPES[b].p;});
+  p.innerHTML='<div class="rphead">'+useSvg('m-otter',VB.otter)+'<span>'+t('panelTitle')+'</span></div>'+
+    '<div class="rpoffer">'+ipill(r.a,G)+'<svg class="ropeic" viewBox="0 0 40 14" aria-hidden="true"><path d="M2,4Q20,12 38,4" stroke="#7E5434" stroke-width="7" fill="none"/><path d="M2,4Q20,12 38,4" stroke="#D9A06A" stroke-width="5" stroke-dasharray="3 1.6" fill="none"/></svg>'+ipill(r.b,G)+
+    '<span class="ptag">'+useSvg('m-shell',VB.shell)+'<span>'+r.p+'</span></span></div>'+
+    '<button type="button" class="tog" data-act="glow" aria-pressed="'+glow+'">'+ico('glass')+'<span>'+t('glow')+'</span></button>'+
+    '<div class="rpleft"><span>'+t(later.length?'left':'leftNone')+'</span>'+later.map(function(i){return '<span class="mini'+(glow&&ROPES[i].p<r.p?' lo':'')+'">'+ROPES[i].p+'</span>';}).join('')+'</div>';
+}
+
+/* ───────── The map: the same ropes, taken cheapest first (Kruskal) or grown from Harbour (Prim) ───────── */
+var MLX=16,MLY=14,MRH=46,MLW=448;
+function mpos(k){var I=ISL[k];return [q(484+(I.x-110)*.78),q(221+(I.y-305)*.78)];}
+function lastStep(){return state.mapMode==='k'?SORTED.length:PSTEPS.length;}
+function mapInfo(){
+  var k=state.mapStep,st={},col={},cur=null,front=[],ord={},j,r;
+  if(state.mapMode==='k'){var u=UF();for(j=0;j<k;j++){r=SORTED[j];st[r.i]=KSTEPS[j]?'take':'loop';u.union(r.a,r.b);}
+    if(k>0) cur=SORTED[k-1].i;IDS.forEach(function(id){col[id]=FLAG[u.find(id)];});}
+  else{var inT={};inT[HOME]=1;for(j=0;j<k;j++){r=ROPES[PSTEPS[j]];st[r.i]='take';ord[r.i]=j+1;inT[r.a]=inT[r.b]=1;}
+    if(k>0) cur=PSTEPS[k-1];
+    if(k<PSTEPS.length) ROPES.forEach(function(x){if(!inT[x.a]!==!inT[x.b]) front.push(x.i);});
+    else ROPES.forEach(function(x){if(!st[x.i]) st[x.i]='loop';});
+    IDS.forEach(function(id){col[id]=inT[id]?FLAG[HOME]:'#CFCBDF';});}
+  return {k:k,st:st,col:col,cur:cur,front:front,ord:ord};
+}
+function choiceOf(i){var k=ORDER.indexOf(i);return k<state.dec.length?state.dec[k]:null;}
+function statusIcon(st,n){
+  if(st==='take') return '<circle r="13" fill="#3DB37A" stroke="#fff" stroke-width="2.5"/>'+(n?'<text y="5.5" text-anchor="middle" font-size="15" fill="#fff">'+n+'</text>':'<path d="M-6,0 -1.5,4.5 6.5,-4.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>');
+  return '<circle r="13" fill="#B3B0C9" stroke="#fff" stroke-width="2.5"/><path d="M5.5,-2.5A6.4,6.4 0 1 0 6.2,3" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M6.6,-7.6v5.4h-5.4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+function renderMap(){
+  var M=mapInfo(),L=lastStep(),zh=state.lang==='zh',s='';
+  SORTED.forEach(function(r,j){
+    var y=MLY+j*MRH,cy=y+(MRH-6)/2,st=M.st[r.i],isCur=M.cur===r.i,ch=choiceOf(r.i),match=ch==null?null:((ch==='buy')===!!MST[r.i]),g='';
+    g+='<rect x="'+MLX+'" y="'+y+'" width="'+MLW+'" height="'+(MRH-6)+'" rx="14" fill="'+(isCur?'#FFF3C4':'#fff')+'" stroke="'+(isCur?ink:'#E3CF9F')+'" stroke-width="'+(isCur?3:2)+'"/>';
+    g+='<g transform="translate('+(MLX+34)+','+cy+')"><rect x="-25" y="-13" width="50" height="26" rx="13" fill="#FFF8E6" stroke="#E3CF9F" stroke-width="2"/><g transform="translate(-11,0) scale(.42)">'+shellShape()+'</g><text x="10" y="6" text-anchor="middle" font-size="17" fill="'+ink+'">'+r.p+'</text></g>';
+    g+='<text x="'+(MLX+72)+'" y="'+(cy+6)+'" font-size="17" fill="'+ink+'">'+nm2(r.a)+' – '+nm2(r.b)+'</text>';
+    if(st) g+='<g transform="translate('+(MLX+300)+','+cy+')">'+statusIcon(st,M.ord[r.i])+'</g>';
+    var cl=ch==null?['#EEEAF6','#8D87A8',t('yourNone')]:(match?['#DDF3E6','#2A8A5B',t(ch==='buy'?'yourBuilt':'yourPassed')]:['#FFE0DA','#C2452E',t(ch==='buy'?'yourBuilt':'yourPassed')]);
+    g+='<g transform="translate('+(MLX+388)+','+cy+')"><rect x="-52" y="-13" width="104" height="26" rx="13" fill="'+cl[0]+'"/><text y="5.5" text-anchor="middle" font-size="'+(zh?14:13.5)+'" fill="'+cl[1]+'">'+cl[2]+'</text></g>';
+    s+='<g opacity="'+(st||isCur?1:.6)+'">'+g+'</g>';
+  });
+  s+='<rect x="466" y="'+MLY+'" width="522" height="'+(9*MRH-6)+'" rx="22" fill="#D3F0F8" stroke="#fff" stroke-width="4"/>';
+  ROPES.forEach(function(r){
+    var A=mpos(r.a),B=mpos(r.b),d='M'+pt(A)+'L'+pt(B),st=M.st[r.i],mid=[q((A[0]+B[0])/2),q((A[1]+B[1])/2)];
+    if(M.cur===r.i) s+='<path d="'+d+'" stroke="#FFE27A" stroke-width="22" stroke-linecap="round" opacity=".95"/>';
+    if(has(M.front,r.i)) s+='<path d="'+d+'" stroke="#8FE6FF" stroke-width="15" stroke-linecap="round" opacity=".85"/>';
+    if(st==='take') s+='<path d="'+d+'" stroke="#7E5434" stroke-width="11"/><path d="'+d+'" stroke="#D9A06A" stroke-width="8.5" stroke-dasharray="5 3"/>';
+    else if(st==='loop') s+='<path d="'+d+'" stroke="#A9A5C2" stroke-width="3.5" stroke-dasharray="4 7" stroke-linecap="round"/>';
+    else s+='<path d="'+d+'" stroke="#fff" stroke-width="4.5" stroke-dasharray=".1 9" stroke-linecap="round"/>';
+    s+='<g transform="translate('+pt(mid)+')"><circle r="12.5" fill="'+(st==='loop'?'#EEEAF6':'#FFF8E6')+'" stroke="'+(st==='loop'?'#C9C5DA':'#E3CF9F')+'" stroke-width="2"/><text y="5" text-anchor="middle" font-size="13.5" fill="'+(st==='loop'?'#8D87A8':ink)+'">'+r.p+'</text></g>';
+  });
+  IDS.forEach(function(k){var P=mpos(k);
+    s+='<circle cx="'+P[0]+'" cy="'+P[1]+'" r="24" fill="'+M.col[k]+'" stroke="#fff" stroke-width="4"/><text x="'+P[0]+'" y="'+(P[1]+7)+'" text-anchor="middle" font-size="'+(zh?19:20)+'" fill="#fff">'+t('ab_'+k)+'</text>'+
+       '<text x="'+P[0]+'" y="'+(P[1]+45)+'" text-anchor="middle" font-size="14" fill="'+ink+'">'+nm2(k)+'</text>';});
+  $('#mapG').innerHTML=s;
+  var k=M.k,note;
+  if(state.mapMode==='k'){
+    if(k===0) note=ph('k0');
+    else{var rk=SORTED[k-1];note=ph(KSTEPS[k-1]?'kTake':'kSkip',{n:rk.p,a:nm2(rk.a),b:nm2(rk.b)});}
+    if(k===L) note+=J()+ph('kEnd',{c:NMST,s:BEST});
+  }else{
+    if(k===0) note=ph('p0');
+    else{var rp=ROPES[PSTEPS[k-1]];note=ph('pTake',{n:rp.p,a:nm2(rp.a),b:nm2(rp.b)});}
+    if(k===L) note+=J()+ph('pEnd',{c:NMST,s:BEST});
+  }
+  $('#rNote').innerHTML=note;
+  $('#rLbl').textContent=k===0?t('step0'):t(k===L?'stepDone':'stepLbl',{k:k});
+  $('#rPrev').disabled=k===0;$('#rNext').disabled=k===L;
+  $('#mapSub').innerHTML=ph(state.mapMode==='k'?'mapSubK':'mapSubP');
+  [].forEach.call(document.querySelectorAll('#seg button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-mode')===state.mapMode));});
+}
+function renderLegend(){
+  var pillChip=function(bg,fg){return '<rect x="2" y="6" width="48" height="22" rx="11" fill="'+bg+'"/><text x="26" y="22" text-anchor="middle" font-size="13" font-weight="900" fill="'+fg+'" font-family="system-ui,sans-serif">✓</text>';};
+  var chips=[['legTake','<g transform="translate(26,17)">'+statusIcon('take')+'</g>'],['legLoop','<g transform="translate(26,17)">'+statusIcon('loop')+'</g>'],
+    ['legMatch',pillChip('#DDF3E6','#2A8A5B')],['legMiss',pillChip('#FFE0DA','#C2452E').replace('✓','✗')]];
+  $('#legend').innerHTML=chips.map(function(c){return '<span class="chip"><svg viewBox="0 0 52 34" aria-hidden="true">'+c[1]+'</svg><span>'+t(c[0])+'</span></span>';}).join('');
+}
+var playTimer=null;
+function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;}}
+function setStep(k){state.mapStep=Math.max(0,Math.min(lastStep(),k));renderMap();}
+
+/* ───────── Chrome: language, screens, buttons ───────── */
+function setBtn(btn,key,icon){btn.querySelector('span').textContent=t(key);btn.querySelector('use').setAttribute('href','#i-'+icon);btn.setAttribute('aria-label',t(key));}
+function updateDock(G,m){
+  var go=$('#goBtn'),no=$('#noBtn'),w=(state.hint===2&&m==='offer')?wayRound(G,G.cur):null;
+  go.className='btn go';no.className='btn no';
+  if(m==='offer'){setBtn(go,'build','bridge');setBtn(no,'pass','x');if(w) (w.kind==='none'?go:no).classList.add('ready');}
+  else if(m==='lost'){setBtn(go,'takeBack','undo');go.classList.add('ready');
+    if(state.lost.kind==='loop'){setBtn(no,'keep','check');no.classList.add('keep');} else no.classList.add('hide');}
+  else{setBtn(go,'again','restart');go.classList.add('soft');no.classList.add('hide');}
+  $('#undoBtn').classList.toggle('off',!state.dec.length);
+  $('#hintBtn').classList.toggle('off',m!=='offer');
+}
+function redraw(){
+  var G=game(),m=mode(G);
+  $('#game').setAttribute('data-mode',m);
+  renderScene(G,m);renderSlot(G,m);renderPanel(G,m);updateDock(G,m);
+  $('#count').textContent=G.spent;
+  $('#sceneTitle').textContent=t('sceneAlt');
+}
+function applyLang(){
+  document.documentElement.lang=state.lang==='zh'?'zh-CN':'en';
+  document.title=t('docTitle');
+  [].forEach.call(document.querySelectorAll('[data-i18n]'),function(el){el.innerHTML=ph(el.getAttribute('data-i18n'));});
+  [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-lang')===state.lang));});
+  $('#mapTitleSvg').textContent=t('mapAlt');
+  $('#muteBtn').setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));
+  ['undo','hint'].forEach(function(k){$('#'+k+'Btn').setAttribute('aria-label',t(k));});
+  $('#rPrev').setAttribute('aria-label',t('prevStep'));$('#rNext').setAttribute('aria-label',t('nextStep'));
+  renderLegend();renderMap();redraw();
+}
+function setLang(l){state.lang=l;try{localStorage.setItem('ih-mock-lang',l);}catch(e){} applyLang();}
+var TABS=['offer','think','loop','strand','done','map'];
+function show(screen,keep){
+  stopPlay();
+  state.screen=screen;
+  $('#game').setAttribute('data-screen',screen);
+  [].forEach.call(document.querySelectorAll('.mocktabs button'),function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-go')===screen));});
+  if(!keep) initScene(screen);
+  if(screen==='map'){state.mapStep=lastStep();renderMap();}
+  redraw();placeSide();
+  try{history.replaceState(null,'','#'+screen+'-'+state.lang);}catch(e){}
+}
+var noteTimer;
+function note(k,o){var n=$('#mockNote');n.textContent=t(k,o);n.classList.add('show');clearTimeout(noteTimer);noteTimer=setTimeout(function(){n.classList.remove('show');},2800);}
+
+var mqP=window.matchMedia('(max-aspect-ratio:4/5)'),mqS=window.matchMedia('(max-height:560px) and (min-aspect-ratio:3/2)');
+var VBS={wide:'0 0 1200 590',portrait:'22 24 786 552',short:'20 20 800 566'};
+function layout(){return mqP.matches?'portrait':(mqS.matches?'short':'wide');}
+function placeSide(){
+  var g=$('#game'),m=layout(),sc=$('#scene');
+  sc.setAttribute('viewBox',VBS[m]);
+  if(m!=='wide'){g.style.removeProperty('--sideL');return;}
+  var ctm=sc.getScreenCTM(),sw=$('.stagewrap').getBoundingClientRect();
+  if(!ctm) return;
+  g.style.setProperty('--sideL',Math.round(ctm.a*812+ctm.e-sw.left)+'px');
+}
+window.addEventListener('resize',placeSide);
+
+/* ───────── Playing: build or let go of each rope Captain Otter brings ───────── */
+function decide(d){
+  var G=game(),m=mode(G);
+  if(m==='done'){note('mockStatic');return;}
+  if(m==='lost'){if(state.lost.kind==='strand') note('mockStrand',{x:state.lost.islands.map(nm).join(listSep())}); else note('mockLoop');return;}
+  var r=ROPES[G.cur],built=decideCore(d);
+  state.hint=0;state.gen++;
+  if(built){var gen=state.gen;state.fresh=r.i;state.cheer=[r.a,r.b];setTimeout(function(){if(gen!==state.gen) return;state.fresh=null;state.cheer=null;var G2=game();renderScene(G2,mode(G2));},1500);}
+  else{state.fresh=null;state.cheer=null;}
+  redraw();
+}
+function undo(){
+  if(!state.dec.length){note('mockNoUndo');return;}
+  state.gen++;state.dec.pop();state.lost=null;state.hint=0;state.last={act:'undo'};state.fresh=null;state.cheer=null;redraw();
+}
+function keepIt(){state.lost=null;state.last={act:'keep'};redraw();}
+function restart(){state.gen++;state.dec=[];state.lost=null;state.last=null;state.hint=0;state.fresh=null;state.cheer=null;redraw();}
+function goAct(){var m=mode(game());if(m==='offer') decide('buy'); else if(m==='lost') undo(); else restart();}
+function noAct(){var m=mode(game());if(m==='offer') decide('pass'); else if(m==='lost'&&state.lost.kind==='loop') keepIt();}
+function hintAct(){if(mode(game())!=='offer'){note('mockNoHint');return;}state.hint=(state.hint+1)%3;redraw();}
+function toggleGlow(){if(mode(game())!=='offer') return;if(state.hint){state.hint=0;state.glow=false;}else state.glow=!state.glow;redraw();}
+
+document.querySelector('.mocktabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b) show(b.getAttribute('data-go'));});
+document.querySelector('.lang').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setLang(b.getAttribute('data-lang'));try{history.replaceState(null,'','#'+state.screen+'-'+state.lang);}catch(err){}}});
+$('#muteBtn').addEventListener('click',function(){state.muted=!state.muted;$('#muteIcon').setAttribute('href',state.muted?'#i-mute':'#i-sound');this.setAttribute('aria-pressed',String(state.muted));this.setAttribute('aria-label',t(state.muted?'soundOff':'soundOn'));note('mockSound');});
+$('#goBtn').addEventListener('click',goAct);
+$('#noBtn').addEventListener('click',noAct);
+$('#undoBtn').addEventListener('click',undo);
+$('#hintBtn').addEventListener('click',hintAct);
+$('#raftp').addEventListener('click',function(e){if(e.target.closest('[data-act="glow"]')) toggleGlow();});
+$('#mapBack').addEventListener('click',function(){show(state.backTo||'done',true);});
+$('#slot').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b) return;var a=b.getAttribute('data-act');
+  if(a==='again') restart();
+  else if(a==='seeMap'){state.backTo=state.screen;show('map',true);}
+  else if(a==='next') note('mockLast');});
+$('#seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b) return;stopPlay();state.mapMode=b.getAttribute('data-mode');state.mapStep=lastStep();renderMap();});
+$('#rPrev').addEventListener('click',function(){stopPlay();setStep(state.mapStep-1);});
+$('#rNext').addEventListener('click',function(){stopPlay();setStep(state.mapStep+1);});
+$('#rPlay').addEventListener('click',function(){
+  stopPlay();
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){setStep(lastStep());return;}
+  setStep(state.mapStep>=lastStep()?0:state.mapStep);
+  playTimer=setInterval(function(){if(state.mapStep>=lastStep()){stopPlay();return;}setStep(state.mapStep+1);},1100);
+});
+/* keyboard: 1–6 mock tabs; B build, N no thanks (or keep a loop), U or Backspace undo, H hint, C cheaper ropes, Esc clears; ← → step the map */
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey) return;
+  var i='123456'.indexOf(e.key);if(i>=0&&e.key.length===1){show(TABS[i]);return;}
+  if(state.screen==='map'){if(e.key==='ArrowLeft'){stopPlay();setStep(state.mapStep-1);}else if(e.key==='ArrowRight'){stopPlay();setStep(state.mapStep+1);}return;}
+  var k=e.key.toLowerCase();
+  if(k==='b'){e.preventDefault();goAct();}
+  else if(k==='n'){e.preventDefault();noAct();}
+  else if(k==='u'||e.key==='Backspace'){e.preventDefault();undo();}
+  else if(k==='h'){hintAct();}
+  else if(k==='c'){toggleGlow();}
+  else if(e.key==='Escape'){state.hint=0;state.glow=false;redraw();}
+});
+
+/* ───────── Boot ───────── */
+(function(){
+  buildDefs();buildBg();
+  var lang=null,screen='offer',h=(location.hash||'').replace('#','').split('-');
+  if(has(TABS,h[0])) screen=h[0];
+  if(h[1]==='en'||h[1]==='zh') lang=h[1];
+  if(!lang){try{lang=localStorage.getItem('ih-mock-lang');}catch(e){}}
+  if(lang!=='zh'&&lang!=='en') lang=/^zh/i.test(navigator.language||'')?'zh':'en';
+  state.lang=lang;
+  show(screen);applyLang();
+  /* optional deep links for reviewers: #think-en-h1, #offer-zh-h2 (hint stages), #map-en-p (the map grown from Harbour), #map-zh-s3 (step 3) */
+  if((h[2]==='h1'||h[2]==='h2')&&mode(game())==='offer'){state.hint=+h[2].charAt(1);redraw();}
+  if(screen==='map'){if(has(h,'p')){state.mapMode='p';state.mapStep=lastStep();}var sm=(h[2]||'').match(/^s(\d+)$/)||(h[3]||'').match(/^s(\d+)$/);if(sm) state.mapStep=+sm[1];setStep(state.mapStep);}
+  setTimeout(placeSide,0);
+})();
+})();
+</script>
+</body>
+</html>

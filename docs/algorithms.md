@@ -13,11 +13,15 @@ Every game in this repo is a classic puzzle or a textbook example from computer 
 | [Turtle Tower · 乌龟搬家](#turtle-tower--乌龟搬家) | `tower-of-hanoi` | built<br>已完成 | the Tower of Hanoi<br>汉诺塔 | recursion, the recurrence 2ⁿ − 1<br>递归，递推式 2ⁿ − 1 |
 | [Shy Dragons · 害羞的小龙](#shy-dragons--害羞的小龙) | `n-queens` | built<br>已完成 | the N-queens puzzle (the eight queens puzzle)<br>N 皇后问题（八皇后问题） | backtracking, constraint propagation<br>回溯，约束传播 |
 | [Treasure Cave · 寻宝山洞](#treasure-cave--寻宝山洞) | `wumpus-world` | built<br>已完成 | the wumpus world<br>怪兽世界（wumpus 世界） | propositional logic, entailment by model checking<br>命题逻辑，用模型检验判断蕴涵 |
-| [Icy Pond · 滑滑冰湖](#icy-pond--滑滑冰湖) | `grid-world` | brief and mock, held for review<br>有设计说明和界面样稿，暂缓待评估 | the 4×3 grid world<br>4×3 网格世界 | Markov decision processes, policies, value iteration<br>马尔可夫决策过程，策略，值迭代 |
-| [Little Crane · 小吊车](#little-crane--小吊车) | `blocks-world` | brief and mock<br>有设计说明和界面样稿 | the blocks world, the Sussman anomaly<br>积木世界，Sussman 异常 | STRIPS planning, interacting goals<br>STRIPS 规划，互相影响的目标 |
+| [Icy Pond · 滑滑冰湖](#icy-pond--滑滑冰湖) | `grid-world` | built<br>已完成 | the 4×3 grid world<br>4×3 网格世界 | Markov decision processes, policies, value iteration<br>马尔可夫决策过程，策略，值迭代 |
+| [Little Crane · 小吊车](#little-crane--小吊车) | `blocks-world` | built<br>已完成 | the blocks world, the Sussman anomaly<br>积木世界，Sussman 异常 | STRIPS planning, interacting goals<br>STRIPS 规划，互相影响的目标 |
 | [Elephant Shop · 大象小卖部](#elephant-shop--大象小卖部) | `coin-change` | built<br>已完成 | the change-making (coin change) problem<br>找零钱问题（硬币找零） | greedy algorithms versus dynamic programming<br>贪心算法与动态规划 |
 | [Little Train Yard · 火车排排队](#little-train-yard--火车排排队) | `train-yard` | built<br>已完成 | railway shunting, sorting with a stack<br>铁路调车，用栈排序 | stacks (last in, first out), bracket matching<br>栈（后进先出），括号匹配 |
+| [Island Hop · 小岛串门](#island-hop--小岛串门) | `minimum-spanning-tree` | built<br>已完成 | the minimum spanning tree<br>最小生成树 | Kruskal's and Prim's algorithms, union-find<br>克鲁斯卡尔和普里姆算法，并查集 |
+| [Light the Lamp · 点亮台灯](#light-the-lamp--点亮台灯) | `logic-gates` | built<br>已完成 | the two-way light switch, the half adder<br>双控开关，半加器 | logic gates, Boolean logic, truth tables<br>逻辑门，布尔逻辑，真值表 |
 | [Five pandas, five chopsticks · 五只熊猫、五根筷子](#five-pandas-five-chopsticks--五只熊猫五根筷子) | `dining-philosophers` | mock only, won't do<br>只有界面样稿，不做 | the dining philosophers problem<br>哲学家就餐问题 | deadlock, the resource-hierarchy solution<br>死锁，资源分级解法 |
+| [Magic Hat · 魔术帽](#magic-hat--魔术帽) | `twenty-questions` | brief and mock<br>有设计说明和界面样稿 | twenty questions<br>二十个问题 | decision trees, information gain (ID3)<br>决策树，信息增益（ID3） |
+| [Balloon Post · 气球邮局](#balloon-post--气球邮局) | `weigh-and-sort` | brief and mock<br>有设计说明和界面样稿 | sorting with a balance<br>用天平排序 | comparison sorting, the lower bound of 7 weighings, merge insertion<br>比较排序，至少称 7 次的下界，归并插入 |
 
 The second half of this page, [Ideas in the plan](#ideas-in-the-plan--计划中的想法), covers every other candidate in [next-game-options.md](next-game-options.md), including the ones held for review. That document also says how the games were chosen.
 
@@ -105,9 +109,9 @@ The second half of this page, [Ideas in the plan](#ideas-in-the-plan--计划中�
 
 **算法：马尔可夫决策过程（MDP）、策略和值迭代。** 当每一步都有运气成分时，答案就不是一条路线，而是一个"策略"：从每个格子出发该怎么走，因为你可能滑到任何地方。每个格子的"价值"，就是从那里出发、按最好的策略走，平均能得到的回报。值迭代一轮一轮地把价值算出来：每一轮，每个格子都看看每种走法可能落到哪里，按机会大小把那些格子的价值加权，选最好的走法，再减去走一步的代价（贝尔曼更新）。算到足够多轮，数字就不再变化，每个格子上最好的走法合起来就是最好的策略。在危险附近，绕远路的安全走法可能比近路更好。
 
-**In the game (signpost design, held for review):** the child's signposts *are* a policy. Ten chicks follow them at once, so one run shows roughly the average, and the score is the exact average. The map shows each square's value and its best signpost, worked out round by round.
+**In the game:** the child's signposts *are* a policy. Ten chicks follow them at once, so one run shows roughly the average, and the score is the exact average. The map shows each square's value and its best signpost, worked out round by round.
 
-**游戏里（路标设计，暂缓待评估）：** 孩子放的路标"就是"一个策略。十只小企鹅同时照着路标走，所以一次就能看出大致的平均结果，而分数用的是精确的平均值。地图显示每个格子的价值和最好的路标，一轮一轮地算出来。
+**游戏里：** 孩子放的路标"就是"一个策略。十只小企鹅同时照着路标走，所以一次就能看出大致的平均结果，而分数用的是精确的平均值。地图显示每个格子的价值和最好的路标，一轮一轮地算出来。
 
 ## Little Crane · 小吊车
 
@@ -151,6 +155,34 @@ The second half of this page, [Ideas in the plan](#ideas-in-the-plan--计划中�
 
 **游戏里：** 孩子去排火车，要的车厢被埋在里面时就会卡住；有几关，孩子要证明目标火车根本排不出来。
 
+## Island Hop · 小岛串门
+
+**Puzzle:** connect every island to every other (directly or through others) with bridges of different costs, as cheaply as possible.
+
+**谜题：** 用造价不同的桥把所有岛连起来（直接连或者经过别的岛），花的钱越少越好。
+
+**Algorithm: minimum spanning trees.** Kruskal's algorithm (1956) builds the cheapest bridge that doesn't close a loop, again and again; union-find keeps track of which islands are already connected. Prim's algorithm grows one connected group outwards by its cheapest bridge. Here, unusually, the greedy choice is provably always best. Behind both is the cycle property: a bridge belongs in the cheapest network exactly when its two ends can't be joined using only cheaper bridges.
+
+**算法：最小生成树。** 克鲁斯卡尔算法（1956 年）一次次地建不会围成圈的最便宜的桥，用并查集记住哪些岛已经连通了。普里姆算法则从一群连好的岛出发，每次往外加一座最便宜的桥。在这里，和平常不同，贪心的选择可以证明总是最好的。两种做法背后都是圈性质：一座桥属于最省的连法，当且仅当只用更便宜的桥连不起它的两头。
+
+**In the game:** Captain Otter brings the rope bridges one at a time, in an order she chooses, and the child builds each one or lets it go for good, so "cheapest first" is never on offer. The question the child learns to ask is the cycle property: can this rope's islands be joined using ropes already built or cheaper ropes still to come? If so, it isn't needed. The hint asks the same question, and the Cheaper ropes lens lights up what a way round could use. Joined islands fly the same flag colour, which is union-find. On level 1 the ropes come cheapest first, so "build it unless it closes a loop" (Kruskal) is exactly right; on level 3 they come most expensive first, so "let it go unless it's the last way" (reverse-delete) is; on the jumbled levels neither rule is enough. After each level the map replays the ropes cheapest first (Kruskal) and grown from the harbour (Prim); both give the same bridges.
+
+**游戏里：** 水獭船长按她定的顺序一次送来一根绳桥，孩子决定建，还是不要（不要就再也不回来了），所以“先建最便宜的”根本做不到。孩子要学会问的问题，就是圈性质：用已经建好的绳桥，加上后面还会送来的更便宜的绳桥，能把这根绳桥两头的岛连起来吗？能，就用不着它。提示问的也是这个问题；按“更便宜的绳桥”，能用来绕过去的绳桥就会亮起来。连在一起的岛插着同样颜色的旗子，这就是并查集。第 1 关绳桥从便宜到贵送来，“不会围成圈就建”（克鲁斯卡尔）正好对；第 3 关从贵到便宜送来，“除非是最后一条路，都说不要”（反向删除）正好对；顺序打乱的关卡里，哪条规则都不够。每关结束后，地图把绳桥按从便宜到贵重放一遍（克鲁斯卡尔），也从港湾岛往外长一遍（普里姆），两种做法建出来的桥一样。
+
+## Light the Lamp · 点亮台灯
+
+**Puzzle:** wire switches through AND, OR and NOT so a lamp lights exactly when it should. The hardest level is the two-way light switch, one lamp switched from the door and from bed, and the last is the half adder.
+
+**谜题：** 用与门、或门、非门把开关连起来，让灯正好在该亮的时候亮。最难的一关是双控开关：一盏灯，门口能开关，床上也能开关；最后一关是半加器。
+
+**Algorithm: logic gates and Boolean logic** (George Boole, 1854). AND is on when both inputs are on, OR when either is, and NOT flips its input. A truth table lists every way the inputs can be set; a circuit is right only if its output matches every row. Combined, gates can compute anything. "At least one, but not both" is exclusive or (XOR), built from OR, AND and NOT. One XOR and one AND make a half adder: XOR gives the sum's ones digit and AND the carry, so two inputs add up to 0, 1 or 2 in binary. Every computer's arithmetic is built from circuits like these.
+
+**算法：逻辑门和布尔逻辑**（乔治·布尔，1854 年）。与门在两个输入都开时才开，或门只要有一个开就开，非门把输入反过来。真值表列出输入的每一种情况；一个电路只有每一行的输出都对上，才算对。门组合起来什么都能算。"至少一个开，但不能两个都开"就是异或（XOR），可以用或门、与门和非门搭出来。一个异或门加一个与门就是半加器：异或给出和的个位，与门给出进位，于是两个输入加起来是二进制的 0、1 或 2。每台计算机的运算都是用这样的电路搭出来的。
+
+**In the game:** five rooms of Mimi the mouse's house, each with a wiring board under the floor. The child fills its spots with AND, OR and NOT and flips the switches; Mimi's wish card is the truth table, with a ✓ or ✗ for each way as it is tried, and **Try every way** checks them all in turn. The tempting circuits are right most ways (OR everywhere on the bedtime level is right three ways out of four), so checking every way becomes a habit. The map after each level groups every circuit by what the lamp does: on the bedtime level, sixteen circuits make only six different lamps. Then the bedtime circuit shrinks into one gold piece, XOR, and on the last level XOR and one AND light a "1" lamp and a "2" lamp that count the cheese on two plates: 0, 1, 1, 2.
+
+**游戏里：** 小老鼠米米家的五个房间，每个房间地板下都有一块电路板。孩子往空位里放与门、或门和非门，再扳开关；米米的心愿卡就是真值表，试过的每种情况都打 ✓ 或 ✗，按"每种都试试"就一种一种都检查一遍。看起来对的电路大多数情况都对（睡觉那关全放或门，四种情况对三种），所以每种都试试会变成习惯。每关结束后，地图把所有电路按灯的亮法分组：睡觉那关，16 种电路只有 6 种亮法。接着，睡觉那关的电路缩成一块金色零件：异或门。最后一关，异或门和一个与门点亮"1"灯和"2"灯，数两个盘子里的奶酪：0、1、1、2。
+
 ## Five pandas, five chopsticks · 五只熊猫、五根筷子
 
 **Status:** a UI mock only, marked won't do (it felt more like a demo than a game). It is listed so every folder in `games/` is covered.
@@ -165,13 +197,49 @@ The second half of this page, [Ideas in the plan](#ideas-in-the-plan--计划中�
 
 **算法：死锁，以及资源分级的解法。** 如果每个人都先拿左边的筷子，五个人可能都只拿着一根，永远等下去：这就是"死锁"。一种经典的解法是给筷子编号，让每个人都先拿号码小的那根，这样就围不成一个互相等待的圈，死锁也就不可能发生。一步一步建模，熊猫们一共有 82 个状态，其中正好有一个死锁；用了编号规则后有 70 个状态，没有死锁。
 
+## Magic Hat · 魔术帽
+
+**Status:** a brief and a UI mock (#15 in the plan), not yet played and judged.
+
+**状态：** 有设计说明和界面样稿（计划里的 #15），还没有试玩和评估。
+
+**Puzzle:** twenty questions: find the animal on a hidden card by asking yes-or-no questions, in as few as possible.
+
+**谜题：** 二十个问题：只问"是不是"的问题，用尽量少的问题猜出藏起来的卡片上是什么动物。
+
+**Algorithm: decision trees and information gain.** A good question splits the remaining cards as close to half and half as possible, so each answer rules out the most. Decision-tree learning (such as Quinlan's ID3) builds the tree of questions this way, choosing at each step the question with the most information gain. With perfect halving, *n* questions tell apart 2ⁿ animals.
+
+**算法：决策树和信息增益。** 好问题能把剩下的卡片分得尽量接近一半对一半，所以每个回答都能排除最多。决策树学习（比如昆兰的 ID3 算法）就是这样建出问题树的：每一步都选信息增益最大的问题。如果每次都正好分成两半，*n* 个问题就能分辨 2ⁿ 种动物。
+
+**In the game (brief and mock):** Magician Fox hides one of eight animal cards in her hat. The child asks about what the cards show (wings, stripes, spots, living in water, four legs, a long neck), or taps a card to ask "Is it this one?". Fox is tricky: she always gives the answer that leaves more cards, and she never fibs, so luck never helps. Of the first questions only "Stripes?" and "Four legs?" split the eight cards four and four, and only they keep the game to three questions, the fewest; naming the animals one at a time takes seven. "Wings?" is a poor first question (two against six) but a good one after "Four legs? No", so the child has to count again each time. The map grows the question tree the way ID3 does, always taking the most even split, and on this level that finds every animal in three questions. A second view draws the child's own questions as a chain, with the piles Fox dropped. The brief adds a level of four animals (two questions) and one of sixteen (four questions), so each level adds one question and doubles the animals. Among the sixteen, only "Wings?" splits all of them evenly.
+
+**游戏里（设计说明和样稿）：** 狐狸魔术师把八张动物卡片中的一张藏进帽子里。孩子针对卡片上画的东西提问（有没有翅膀、条纹、斑点，住不住在水里，有没有四条腿，脖子长不长），也可以点一张卡片问"是它吗？"。狐狸很狡猾：她总是挑留下卡片多的那个回答，而且从不撒谎，所以运气帮不上忙。第一个问题里，只有"有条纹吗？"和"有四条腿吗？"能把八张卡片分成四张和四张，也只有这两个问题能保证用最少的 3 个问题找到；一只一只地猜要问 7 个。"有翅膀吗？"当第一个问题不好（两张对六张），但在"有四条腿吗？不是"之后问就很好，所以孩子每次都得重新数一数。地图像 ID3 那样长出问题树，每一步都挑分得最平均的问题；在这一关，每只动物都只要 3 个问题就能找到。另一个视图把孩子自己问过的问题画成一串，旁边是狐狸丢掉的那几堆。设计说明又加了两关：四只动物（2 个问题）和十六只动物（4 个问题），每一关多问一个问题，动物就多一倍。十六只动物里，只有"有翅膀吗？"能把它们分得一样多。
+
+## Balloon Post · 气球邮局
+
+**Status:** a brief and a UI mock (#21 in the plan), not yet played and judged.
+
+**状态：** 有设计说明和界面样稿（计划里的 #21），还没有试玩和评估。
+
+**Puzzle:** put five parcels in order of weight using only a two-pan balance, with as few weighings as possible.
+
+**谜题：** 只用一架天平，把五个包裹按轻重排好，称的次数越少越好。
+
+**Algorithm: comparison sorting.** Each weighing compares two parcels. Bubble sort and insertion sort compare neighbours step by step, and merge sort sorts halves and merges them. There are 120 possible orders of five parcels, and each weighing at best halves the orders still possible, so at least 7 weighings are needed (2⁷ = 128). Seven is also enough, but only with a clever order of weighings: merge insertion (Ford and Johnson's algorithm) weighs the parcels in pairs, sorts the heavier parcel of each pair, and then puts the rest in from the middle.
+
+**算法：比较排序。** 每称一次就是比较两个包裹。冒泡排序和插入排序一步步比较相邻的两个，归并排序先把两半各自排好再合并。五个包裹一共有 120 种可能的顺序，每称一次最多把还可能的顺序减掉一半，所以至少要称 7 次（2⁷ = 128）。7 次也正好够，但得用聪明的称法：归并插入（福特和约翰逊的算法）先把包裹两两一对称，再把每对里重的那个排好，剩下的从中间插进去。
+
+**In the game (brief and mock):** Magpie, the packer at Balloon Post, sends parcels up on balloons, and they must go lightest first. The child puts two parcels on the scale and Magpie says which is heavier. Magpie is tricky: the parcels have no weights fixed in advance, so she always tips the scale the way that leaves more orders possible. She never contradicts an earlier weighing, so luck never helps. A panel shows all 120 orders as little strips, and each weighing greys out the ones it throws out; before the child weighs, it shows how many orders stay either way. Only a weighing that splits the orders left about evenly keeps the game to 7 weighings. A lopsided one costs a weighing, and the child can take it back or keep going. On the rug, strings join parcels whose order is already known, so the child can see when weighing a pair would tell nothing new. The map has three views. The clever way halves the orders at every weighing (120, 60, 30, 15, 8, 4, 2, 1). The second view replays the child's own weighings. The third counts the weighings the famous sorts need against Magpie: 10 for bubble sort and insertion sort, 8 for binary insertion sort and merge sort, and 7 for merge insertion. The brief adds a level of three parcels (3 weighings, and every game takes the fewest) and one of four (5 weighings, with room to spare at first) before the five, where no weighing may be lopsided. Magpie's full ties go either way at random.
+
+**游戏里（设计说明和样稿）：** 喜鹊是气球邮局的打包员，包裹要挂上气球寄出去，而且得轻的先走。孩子把两个包裹放上天平，喜鹊说哪个更重。喜鹊很调皮：包裹的重量不是事先定好的，她总是让天平往留下顺序更多的那边倒。她从不和之前称过的结果矛盾，所以运气帮不上忙。面板把 120 种顺序画成一条条小色条，每称一次，排除掉的就变灰；孩子称之前，面板会先显示两种结果各留下多少种。只有把剩下的顺序分得差不多一半对一半的称法，才能保证 7 次称完。分得不平均的一次会多花一次，孩子可以收回，也可以接着称。地毯上用绳子把已经知道谁轻谁重的包裹连起来，所以孩子能看出哪一对再称也得不到新信息。地图有三个视图。聪明的称法每次都把顺序减掉一半（120、60、30、15、8、4、2、1）。第二个视图重放孩子自己的称法。第三个视图数一数有名的排序办法遇上调皮的喜鹊要称几次：冒泡排序和插入排序要 10 次，折半插入排序和归并排序要 8 次，归并插入要 7 次。设计说明又加了两关：三个包裹（称 3 次，怎么称都是最少）和四个包裹（称 5 次，一开始还有富余），然后才是五个包裹，那里每一次都不能分得不平均。两边一样难的时候，喜鹊随便选一边。
+
 ---
 
 ## Ideas in the plan · 计划中的想法
 
-These are the candidates in [next-game-options.md](next-game-options.md) that don't have a folder yet. The numbers are the plan's. Candidates #7, #10, #12, #14, #18, #22, #25, #28 and #30 already have folders and are described above. **Held for review** means the idea risks being more of a demo than a game, so it needs more planning before a brief is written.
+These are the candidates in [next-game-options.md](next-game-options.md) that don't have a folder yet. The numbers are the plan's. Candidates #7, #10, #12, #14, #15, #18, #21, #22, #23, #25, #28 and #30 already have folders and are described above. #33 is built too, as Light the Lamp; its row and section below point to it. **Held for review** means the idea risks being more of a demo than a game, so it needs more planning before a brief is written.
 
-这些是 [next-game-options.md](next-game-options.md) 里还没有文件夹的候选游戏，编号沿用那份计划。#7、#10、#12、#14、#18、#22、#25、#28 和 #30 已经有文件夹了，见上文。**暂缓待评估**的意思是：这个想法有可能更像演示而不像游戏，写设计说明之前还需要再多想想。
+这些是 [next-game-options.md](next-game-options.md) 里还没有文件夹的候选游戏，编号沿用那份计划。#7、#10、#12、#14、#15、#18、#21、#22、#23、#25、#28 和 #30 已经有文件夹了，见上文。#33 也已经做成了点亮台灯，下面它的那一行和那一节指向上文。**暂缓待评估**的意思是：这个想法有可能更像演示而不像游戏，写设计说明之前还需要再多想想。
 
 | # | Idea<br>想法 | Puzzle or problem<br>谜题或问题 | Algorithm or idea<br>算法或思想 |
 |---|---|---|---|
@@ -185,20 +253,17 @@ These are the candidates in [next-game-options.md](next-game-options.md) that do
 | 9 | [Five in a row](#9-five-in-a-row--五子棋) | gomoku<br>五子棋 | evaluation functions, depth-limited search<br>估值函数，限深搜索 |
 | 11 | [Birds fly, except…](#11-birds-fly-except--鸟会飞除了) *held* | birds and penguins<br>鸟和企鹅 | default reasoning, inheritance with exceptions<br>默认推理，带例外的继承 |
 | 13 | [Errand planner](#13-errand-planner--跑腿计划) | the shopping problem<br>购物问题 | partial-order planning<br>偏序规划 |
-| 15 | [Guess the animal](#15-guess-the-animal--猜动物) | twenty questions<br>二十个问题 | decision trees, information gain<br>决策树，信息增益 |
 | 16 | [Teach the robot to sort fruit](#16-teach-the-robot-to-sort-fruit--教机器人给水果分类) *held* | linear separation, XOR<br>线性可分，异或 | the perceptron<br>感知机 |
 | 17 | [Share or keep?](#17-share-or-keep--分享还是独占) *held* | the iterated prisoner's dilemma<br>重复囚徒困境 | strategies, tit for tat<br>策略，以牙还牙 |
 | 19 | [Biggest square tiles](#19-biggest-square-tiles--最大的正方形瓷砖) *held* | greatest common divisor<br>最大公约数 | the Euclidean algorithm<br>辗转相除法 |
 | 20 | [Light-up number cards](#20-light-up-number-cards--会亮的数字卡片) *held* | binary numbers<br>二进制数 | place value in base 2<br>二进制的位值 |
-| 21 | [Weigh and sort](#21-weigh-and-sort--称重排序) | sorting with a balance<br>用天平排序 | comparison sorting<br>比较排序 |
-| 23 | [Bridges between islands](#23-bridges-between-islands--岛屿之间的桥) *held* | minimum spanning tree<br>最小生成树 | Kruskal's and Prim's algorithms, union-find<br>克鲁斯卡尔和普里姆算法，并查集 |
 | 24 | [Water to the village](#24-water-to-the-village--把水引到村子) | maximum flow<br>最大流 | max-flow min-cut, Ford–Fulkerson<br>最大流最小割，福特-富尔克森算法 |
 | 26 | [Postman's round](#26-postmans-round--邮递员的路线) | the travelling salesman problem<br>旅行商问题 | brute force, dynamic programming, local search<br>穷举，动态规划，局部搜索 |
 | 27 | [Beep code](#27-beep-code--嘀嗒密码) *held* | short codes for common letters<br>常用字母用短码 | Huffman coding<br>哈夫曼编码 |
 | 29 | [Magic gate](#29-magic-gate--魔法门) | pattern-matching machines<br>识别图案的机器 | finite automata<br>有限自动机 |
 | 31 | [The lift](#31-the-lift--电梯) *held* | serving calls in a building<br>在大楼里接送乘客 | the elevator algorithm (SCAN)<br>电梯算法（SCAN） |
 | 32 | [Lunch queue](#32-lunch-queue--午餐排队) *held* | in what order to serve<br>按什么顺序服务 | shortest job first<br>短作业优先 |
-| 33 | [Light the lamp](#33-light-the-lamp--点亮台灯) | switches and lamps<br>开关和台灯 | logic gates, Boolean logic<br>逻辑门，布尔逻辑 |
+| 33 | [Light the lamp](#light-the-lamp--点亮台灯) *built as Light the Lamp* | switches and lamps<br>开关和台灯 | logic gates, Boolean logic<br>逻辑门，布尔逻辑 |
 | 34 | [Parity card trick](#34-parity-card-trick--奇偶卡片魔术) *held* | the card-flip magic trick<br>翻牌魔术 | parity bits, error detection<br>奇偶校验位，检错 |
 | 35 | [Campfires](#35-campfires--篝火) *held* | grouping points<br>给点分组 | k-means clustering<br>k 均值聚类 |
 | 36 | [Picnic prep](#36-picnic-prep--野餐准备) | jobs that wait for other jobs<br>要等别的事做完的事 | critical path, topological order<br>关键路径，拓扑排序 |
@@ -310,16 +375,6 @@ These are the candidates in [next-game-options.md](next-game-options.md) that do
 
 **算法：偏序规划。** 偏序规划器不是一开始就定死整个顺序，而是只记下哪些步骤必须在哪些步骤前面（"先拿钱，再买东西"），其余的先不定，等到非选不可的时候再决定。
 
-### #15 Guess the animal · 猜动物
-
-**Puzzle:** twenty questions: find the animal on a hidden card by asking yes-or-no questions, in as few as possible.
-
-**谜题：** 二十个问题：只问"是不是"的问题，用尽量少的问题猜出藏起来的卡片上是什么动物。
-
-**Algorithm: decision trees and information gain.** A good question splits the remaining cards as close to half and half as possible, so each answer rules out the most. Decision-tree learning (such as Quinlan's ID3) builds the tree of questions this way, choosing at each step the question with the most information gain. With perfect halving, *n* questions tell apart 2ⁿ animals.
-
-**算法：决策树和信息增益。** 好问题能把剩下的卡片分得尽量接近一半对一半，所以每个回答都能排除最多。决策树学习（比如昆兰的 ID3 算法）就是这样建出问题树的：每一步都选信息增益最大的问题。如果每次都正好分成两半，*n* 个问题就能分辨 2ⁿ 种动物。
-
 ### #16 Teach the robot to sort fruit · 教机器人给水果分类
 
 *Held for review · 暂缓待评估*
@@ -367,28 +422,6 @@ These are the candidates in [next-game-options.md](next-game-options.md) that do
 **Algorithm: binary numbers.** Each card is a place in base 2, and face up or face down is a 1 or a 0. Every number from 0 to 31 can be made in exactly one way, which is why computers can store numbers as rows of on-off switches.
 
 **算法：二进制数。** 每张卡片是二进制里的一位，正面朝上就是 1，朝下就是 0。从 0 到 31 的每个数都正好只有一种拼法，所以计算机能用一排开关来存数。
-
-### #21 Weigh and sort · 称重排序
-
-**Puzzle:** put five parcels in order of weight using only a two-pan balance, with as few weighings as possible.
-
-**谜题：** 只用一架天平，把五个包裹按轻重排好，称的次数越少越好。
-
-**Algorithm: comparison sorting.** Each weighing compares two parcels. Bubble sort and insertion sort compare neighbours step by step, and merge sort sorts halves and merges them. There are 120 possible orders of five parcels, and each weighing at best halves the orders still possible, so at least 7 weighings are needed (2⁷ = 128). Seven is also enough, with a clever order of weighings.
-
-**算法：比较排序。** 每称一次就是比较两个包裹。冒泡排序和插入排序一步步比较相邻的两个，归并排序先把两半各自排好再合并。五个包裹一共有 120 种可能的顺序，每称一次最多把还可能的顺序减掉一半，所以至少要称 7 次（2⁷ = 128）；用聪明的称法，7 次也正好够。
-
-### #23 Bridges between islands · 岛屿之间的桥
-
-*Held for review · 暂缓待评估*
-
-**Puzzle:** connect every island to every other (directly or through others) with bridges of different costs, as cheaply as possible.
-
-**谜题：** 用造价不同的桥把所有岛连起来（直接连或者经过别的岛），花的钱越少越好。
-
-**Algorithm: minimum spanning trees.** Kruskal's algorithm (1956) builds the cheapest bridge that doesn't close a loop, again and again; union-find keeps track of which islands are already connected. Prim's algorithm grows one connected group outwards by its cheapest bridge. Here, unusually, the greedy choice is provably always best.
-
-**算法：最小生成树。** 克鲁斯卡尔算法（1956 年）一次次地建不会围成圈的最便宜的桥，用并查集记住哪些岛已经连通了。普里姆算法则从一群连好的岛出发，每次往外加一座最便宜的桥。在这里，和平常不同，贪心的选择可以证明总是最好的。
 
 ### #24 Water to the village · 把水引到村子
 
@@ -458,13 +491,9 @@ These are the candidates in [next-game-options.md](next-game-options.md) that do
 
 ### #33 Light the lamp · 点亮台灯
 
-**Puzzle:** wire switches through AND, OR and NOT gates so a lamp lights exactly when it should.
+Built as [Light the Lamp · 点亮台灯](#light-the-lamp--点亮台灯) (`games/logic-gates`): see its section above.
 
-**谜题：** 用与门、或门、非门把开关连起来，让台灯正好在该亮的时候亮。
-
-**Algorithm: logic gates and Boolean logic** (George Boole, 1854). AND is on when both inputs are on, OR when either is, and NOT flips its input. Combined, gates can compute anything, even add: a half adder adds two bits with one XOR gate and one AND gate. Every computer's arithmetic is built from circuits like these.
-
-**算法：逻辑门和布尔逻辑**（乔治·布尔，1854 年）。与门在两个输入都开时才开，或门只要有一个开就开，非门把输入反过来。门组合起来什么都能算，连加法都行：半加器用一个异或门和一个与门就能把两位相加。每台计算机的运算都是用这样的电路搭出来的。
+已经做成了[点亮台灯 · Light the Lamp](#light-the-lamp--点亮台灯)（`games/logic-gates`），见上文。
 
 ### #34 Parity card trick · 奇偶卡片魔术
 

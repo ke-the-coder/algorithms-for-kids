@@ -1,0 +1,2199 @@
+/*
+ * Icy Pond's look, from the approved mock: a HUD row, the scene, a dock of
+ * buttons, and a side column holding the message slot and a panel (the ice
+ * panel while planning, the dinner tally while the chicks run). It follows the
+ * newer palette, so it overrides the shared tokens; behaviour (focus ring,
+ * credit line) still comes from shared/.
+ */
+
+:root {
+  --ink: #2b2850;
+  --ink-soft: #5e5a82;
+  --paper: #fff8e6;
+  --paper-edge: #e3cf9f;
+  --orange: #ff8f3f;
+  --orange-d: #d9651c;
+  --yellow: #ffd24a;
+  --yellow-d: #d9a514;
+  --coral: #ec5a43;
+  --green: #3db37a;
+  --slide: #3e9bd6;
+  --sky: #bfe3f5;
+  --snow: #edf5fc;
+  --tick: 0.55s;
+  --font: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'PingFang SC',
+    'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif;
+}
+
+html {
+  font-size: 16px;
+}
+
+@media (max-width: 760px), (max-height: 560px) {
+  html {
+    font-size: 12.5px;
+  }
+}
+
+@media (min-width: 1280px) and (min-height: 860px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+body {
+  background: var(--snow);
+  color: var(--ink);
+}
+
+svg {
+  display: block;
+}
+
+/* ------------------------------------------------------------------ frame */
+
+.game {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: linear-gradient(var(--sky) 0 26%, var(--snow) 26%);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+
+.hud,
+.dock {
+  position: relative;
+  z-index: 3;
+}
+
+.stagewrap {
+  position: relative;
+  min-height: 0;
+  z-index: 1;
+}
+
+.scenebox {
+  position: absolute;
+  inset: 0;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: none;
+}
+
+.scene text {
+  font-family: var(--font);
+  font-weight: 900;
+}
+
+/* ------------------------------------------------------------------ toy buttons */
+
+.toy {
+  border: 0;
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 0.3rem 0 var(--paper-edge),
+    0 0.55rem 0.9rem rgba(43, 40, 80, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    filter 0.2s,
+    opacity 0.2s;
+}
+
+.toy:not(:disabled):active {
+  transform: translateY(0.22rem);
+  box-shadow:
+    0 0.08rem 0 var(--paper-edge),
+    0 0.2rem 0.4rem rgba(43, 40, 80, 0.2);
+}
+
+.toy:focus-visible,
+.langs button:focus-visible {
+  outline: 0.22rem solid var(--ink);
+  outline-offset: 0.18rem;
+}
+
+.toy:disabled,
+.toy.off {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.toy .icon {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+
+.toy.sq {
+  flex-direction: column;
+  gap: 0.1rem;
+  width: 4.9rem;
+  height: 4.9rem;
+  font-size: 0.9rem;
+  line-height: 1.1;
+}
+
+.toy.hint {
+  background: var(--yellow);
+  box-shadow:
+    0 0.3rem 0 var(--yellow-d),
+    0 0.55rem 0.9rem rgba(43, 40, 80, 0.22);
+}
+
+.toy.hint:not(:disabled):active {
+  box-shadow: 0 0.08rem 0 var(--yellow-d);
+}
+
+.toy.hint.is-active {
+  box-shadow:
+    0 0.3rem 0 var(--yellow-d),
+    0 0 0 0.35rem rgba(255, 210, 74, 0.45);
+}
+
+.toy.primary,
+.toy.go {
+  background: var(--orange);
+  box-shadow:
+    0 0.36rem 0 var(--orange-d),
+    0 0.6rem 1rem rgba(43, 40, 80, 0.25);
+}
+
+.toy.primary:not(:disabled):active,
+.toy.go:not(:disabled):active {
+  box-shadow: 0 0.1rem 0 var(--orange-d);
+}
+
+/* Go: the big centre button. Planning, it sends the chicks off (dim until Bobo's square has a signpost);
+   while they run it is Faster / Slower; after a run it sends them again. On level 1 it spins the ice. */
+.toy.go {
+  height: 5.4rem;
+  min-width: 13rem;
+  padding: 0 2rem;
+  border-radius: 2.7rem;
+  font-size: 2rem;
+  letter-spacing: 0.02em;
+  border: 0.25rem solid #ffe3c2;
+  white-space: nowrap;
+}
+
+.toy.go .icon {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+
+.toy.go.dim {
+  background: #e9dec3;
+  box-shadow:
+    0 0.36rem 0 #c7b994,
+    0 0.6rem 1rem rgba(43, 40, 80, 0.18);
+  border-color: #f5eedb;
+  color: #8d87a8;
+}
+
+.toy.go.ready {
+  animation: ready 1.1s ease-in-out infinite;
+}
+
+.toy.go.soft {
+  background: var(--paper);
+  box-shadow:
+    0 0.36rem 0 var(--paper-edge),
+    0 0.6rem 1rem rgba(43, 40, 80, 0.2);
+  border-color: #fff;
+  font-size: 1.6rem;
+}
+
+.toy.pill {
+  height: 3.6rem;
+  padding: 0 1.3rem;
+  border-radius: 1.8rem;
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+
+.toy.pill .icon {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.toy.roundbtn {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+}
+
+.toy.roundbtn .icon {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.toy.roundbtn.is-off {
+  color: var(--ink-soft);
+}
+
+@keyframes ready {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-0.3rem) scale(1.03);
+  }
+}
+
+/* ------------------------------------------------------------------ HUD */
+
+.hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem 0.3rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.logo {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: 0 0.22rem 0 var(--paper-edge);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.logo svg {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+  text-shadow:
+    0 2px 0 #fff,
+    2px 0 0 #fff,
+    -2px 0 0 #fff,
+    0 -2px 0 #fff,
+    0 0.28rem 0 rgba(43, 40, 80, 0.15);
+}
+
+.brand .lvl {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border-radius: 1rem;
+  padding: 0.25rem 0.7rem;
+  box-shadow: 0 0.18rem 0 var(--paper-edge);
+  white-space: nowrap;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--paper);
+  border-radius: 1.6rem;
+  padding: 0.3rem 1rem 0.3rem 0.6rem;
+  box-shadow: 0 0.22rem 0 var(--paper-edge);
+  font-weight: 800;
+}
+
+.counter .pic svg {
+  width: 2.1rem;
+  height: 2.3rem;
+}
+
+.counter .pic .icon {
+  width: 2rem;
+  height: 2rem;
+  color: #7a8fb0;
+}
+
+.counter .lbl {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.counter b {
+  font-size: 1.9rem;
+  line-height: 1;
+  min-width: 1.2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.langs {
+  display: flex;
+  background: var(--paper);
+  border-radius: 1.5rem;
+  padding: 0.25rem;
+  box-shadow: 0 0.22rem 0 var(--paper-edge);
+}
+
+.langs button {
+  border: 0;
+  background: transparent;
+  border-radius: 1.25rem;
+  min-height: 3rem;
+  padding: 0 0.9rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  color: var(--ink-soft);
+  box-shadow: none;
+}
+
+.langs button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.langs .s {
+  display: none;
+}
+
+@media (max-width: 760px), (max-height: 560px) {
+  .counter .lbl {
+    display: none;
+  }
+  .toy.sq .lbl {
+    display: none;
+  }
+  .toy.sq {
+    width: 4.6rem;
+    height: 4.6rem;
+  }
+  .toy.sq .icon {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+  .toy.roundbtn,
+  .logo {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+  .langs button {
+    min-height: 3.1rem;
+  }
+}
+
+@media (max-width: 1000px) {
+  .brand .lvl {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .langs .l {
+    display: none;
+  }
+  .langs .s {
+    display: inline;
+  }
+}
+
+@media (max-width: 620px) {
+  .brand h1 {
+    display: none;
+  }
+  .toy.go {
+    min-width: 0;
+    padding: 0 1.6rem;
+  }
+}
+
+/* ------------------------------------------------------------------ dock */
+
+.dock {
+  padding: 0.4rem 0.9rem 0.9rem;
+}
+
+.dock-game {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.grp {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.grp.right {
+  justify-content: flex-end;
+}
+
+.dock-map {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.6rem;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--paper);
+  border-radius: 1.2rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.5rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 0.2rem 0 var(--paper-edge);
+}
+
+.chip svg {
+  width: 2.6rem;
+  height: 1.8rem;
+}
+
+.game[data-screen='map'] .dock-game {
+  display: none;
+}
+
+.game[data-screen='map'] .dock-map {
+  display: flex;
+}
+
+.game[data-screen='map'] .counter {
+  visibility: hidden;
+}
+
+/* ------------------------------------------------------------------ the side column */
+
+/* Message slot on top; under it the ice panel (planning) or the dinner tally (running).
+   On tablets and laptops it sits right of the pond: the game sets --sideL to just past the pond's snowy bank. */
+.side {
+  position: absolute;
+  z-index: 2;
+  left: var(--sideL, 64%);
+  right: 0.9rem;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: none;
+  min-height: 0;
+}
+
+.side > * {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 28rem;
+  position: relative;
+  z-index: 2;
+}
+
+.slot {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/*
+ * After a run the result card can be tall: it scrolls in the slot, and the star badges that poke out of its top
+ * stay inside. The slot reaches a little past the column on each side, so the card's shadow isn't cut off.
+ */
+.game[data-mode='done'] .slot {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 1rem 1.6rem;
+  margin: 0 -1rem -1.2rem;
+  width: calc(100% + 2rem);
+  max-width: 30rem;
+}
+
+.game[data-mode='done'] .slot > .msg {
+  box-shadow:
+    0 0.3rem 0 var(--paper-edge),
+    0 0.5rem 0.9rem rgba(43, 40, 80, 0.22);
+}
+
+.slot:empty {
+  display: none;
+}
+
+/* A card keeps its own height, so a tall one scrolls instead of spilling out of its paper. */
+.slot > * {
+  align-self: flex-start;
+}
+
+.game[data-screen='map'] .side {
+  display: none;
+}
+
+.game[data-mode='plan'] .tally,
+.game[data-mode='done'] .tally,
+.game[data-mode='steer'] .tally {
+  display: none;
+}
+
+.game[data-mode='run'] .spin,
+.game[data-mode='done'] .spin {
+  display: none;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(255, 248, 230, 0.96);
+  border-radius: 1.6rem;
+  padding: 0.55rem 1.1rem 0.55rem 0.7rem;
+  font-weight: 800;
+  font-size: 1.1rem;
+  line-height: 1.3;
+  text-wrap: balance;
+  box-shadow:
+    0 0.22rem 0 var(--paper-edge),
+    0 0.5rem 1rem rgba(43, 40, 80, 0.15);
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.caption > .icon {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  color: var(--orange-d);
+}
+
+.caption.lost {
+  background: #fff3c4;
+  border: 0.2rem dashed var(--yellow-d);
+}
+
+.caption.slid > .icon {
+  color: var(--slide);
+}
+
+.caption.v-safe {
+  background: #ddf5e7;
+}
+
+.caption.v-risky {
+  background: #ffe7b3;
+}
+
+.caption.v-water {
+  background: #ffe0da;
+}
+
+.caption.v-fish {
+  background: #fff3c4;
+}
+
+.msg {
+  background: var(--paper);
+  border-radius: 1.6rem;
+  padding: 1rem 1.2rem 1.1rem;
+  box-shadow:
+    0 0.3rem 0 var(--paper-edge),
+    0 0.9rem 1.8rem rgba(43, 40, 80, 0.28);
+  border: 0.2rem solid #fff;
+  animation: pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  text-align: center;
+}
+
+.msg h2 {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.msg p {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.msg.hintcard {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: left;
+  background: #fff3c4;
+  border-color: var(--yellow);
+}
+
+.msg.hintcard > .icon {
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  color: var(--yellow-d);
+}
+
+.msg.hintcard p {
+  margin: 0;
+}
+
+.msg.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.who {
+  width: 4.6rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: #e9f6fd;
+  border: 0.2rem solid #fff;
+  box-shadow: 0 0.2rem 0 #c3dcea;
+  padding: 0.3rem;
+}
+
+.who.wet {
+  background: #ffe0da;
+  box-shadow: 0 0.2rem 0 #e8b1a6;
+}
+
+.fishes {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.25rem;
+  margin-top: -2.7rem;
+}
+
+.fishes span {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 0.2rem solid #fff;
+  box-shadow: 0 0.22rem 0 var(--yellow-d);
+  animation: starPop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.fishes span:nth-child(2) {
+  width: 4.3rem;
+  height: 4.3rem;
+  animation-delay: 0.15s;
+}
+
+.fishes span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.fishes svg {
+  width: 78%;
+  height: auto;
+}
+
+.fishes span.off {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+@keyframes starPop {
+  from {
+    transform: scale(0) rotate(-40deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.msg.win {
+  margin-top: 2rem;
+}
+
+.eq {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.4rem;
+  margin-top: 0.45rem;
+  font-weight: 900;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.eq svg {
+  width: 2.3rem;
+  height: 1.7rem;
+}
+
+.eq .m {
+  color: var(--coral);
+}
+
+.eq .tot {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 0.05rem 0.6rem;
+  box-shadow: 0 0.15rem 0 var(--paper-edge);
+}
+
+.eq .tot.neg {
+  color: var(--coral);
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  padding: 0.3rem 0.9rem;
+  font-weight: 800;
+  box-shadow: 0 0.15rem 0 var(--paper-edge);
+}
+
+.stat .icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: #7a8fb0;
+}
+
+.stat b {
+  font-size: 1.5rem;
+}
+
+/* The result card's bars: what 100 chicks would bring home with these signposts, next to the best signposts. */
+.bars {
+  margin: 0.7rem 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.35rem 0.6rem;
+  align-items: center;
+  text-align: left;
+}
+
+.bars .bl {
+  font-weight: 800;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.bars .track {
+  height: 1.5rem;
+  border-radius: 0.75rem;
+  background: #efe6cf;
+  overflow: hidden;
+}
+
+.bars .fill {
+  display: block;
+  height: 100%;
+  border-radius: 0.75rem;
+  background: var(--orange);
+  transform-origin: left;
+  animation: grow 0.8s 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.bars .fill.best {
+  background: var(--green);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.bars b {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.4ch;
+  text-align: right;
+}
+
+.bars b.neg {
+  color: var(--coral);
+}
+
+.bars .cap {
+  grid-column: 1 / -1;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-top: -0.1rem;
+}
+
+.msg p.note {
+  font-size: 1.05rem;
+  color: #2e8a5d;
+  font-weight: 800;
+  margin-top: 0.55rem;
+}
+
+.msg p.note.some {
+  color: var(--orange-d);
+}
+
+.msg p.luck {
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  font-weight: 700;
+  margin-top: 0.3rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.7rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+}
+
+/* Shorter screens (most tablets in landscape, phones): a more compact result card, so it fits without scrolling. */
+@media (max-height: 860px) {
+  .msg.win h2 {
+    font-size: 1.6rem;
+  }
+  .msg.win p {
+    font-size: 1.02rem;
+  }
+  .msg.win .eq {
+    font-size: 1.15rem;
+    gap: 0.1rem 0.3rem;
+    margin-top: 0.3rem;
+  }
+  .msg.win .eq svg {
+    width: 1.9rem;
+    height: 1.4rem;
+  }
+  .msg.win .bars {
+    margin-top: 0.45rem;
+    gap: 0.25rem 0.5rem;
+  }
+  .msg.win .bars b {
+    font-size: 1.2rem;
+  }
+  .msg.win .bars .track {
+    height: 1.2rem;
+  }
+  .msg.win .bars .cap {
+    font-size: 0.85rem;
+  }
+  .msg.win p.note {
+    margin-top: 0.35rem;
+  }
+  .msg.win .row {
+    margin-top: 0.5rem;
+    gap: 0.45rem;
+  }
+  .msg.win .toy.pill {
+    height: 3.4rem;
+    font-size: 1.02rem;
+    padding: 0 1rem;
+  }
+}
+
+/* ------------------------------------------------------------------ the ice panel */
+
+/* What a picked signpost (or, on level 1, a picked move) does on this ice: ten slices, one per chance in ten. */
+.spin {
+  margin-top: auto;
+  flex: none;
+  background: var(--paper);
+  border-radius: 1.5rem;
+  border: 0.2rem solid #fff;
+  box-shadow:
+    0 0.3rem 0 var(--paper-edge),
+    0 0.8rem 1.6rem rgba(43, 40, 80, 0.24);
+  padding: 0.55rem 0.8rem 0.7rem;
+}
+
+.sphead {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 900;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.sphead > .icon {
+  width: 1.8rem;
+  height: 1.8rem;
+  color: #4aa8dc;
+  flex: none;
+}
+
+.sphead .res {
+  margin-left: auto;
+  flex: none;
+  border-radius: 1rem;
+  padding: 0.2rem 0.75rem;
+  font-size: 1.05rem;
+  color: #fff;
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.spbody {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.35rem;
+}
+
+.wheel {
+  flex: none;
+  width: 8rem;
+  height: 8rem;
+}
+
+.wheel .rot {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.splegend {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sprow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+.sprow .sw {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.65rem;
+  border: 0.15rem solid #fff;
+  box-shadow: 0 0.12rem 0 rgba(43, 40, 80, 0.18);
+  color: #fff;
+  font-weight: 900;
+}
+
+.sprow .sw svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.spidle {
+  margin: 0.1rem 0 0;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  line-height: 1.3;
+}
+
+/* ------------------------------------------------------------------ the dinner tally */
+
+.tally {
+  margin-top: auto;
+  flex: none;
+  background: var(--paper);
+  border-radius: 1.5rem;
+  border: 0.2rem solid #fff;
+  box-shadow:
+    0 0.3rem 0 var(--paper-edge),
+    0 0.8rem 1.6rem rgba(43, 40, 80, 0.24);
+  padding: 0.6rem 0.9rem 0.7rem;
+}
+
+.thead {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 900;
+  font-size: 1.15rem;
+}
+
+.thead svg {
+  width: 2rem;
+  height: 1.2rem;
+}
+
+.trow {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.2;
+  border-radius: 0.8rem;
+}
+
+.trow > svg {
+  width: 2.6rem;
+  height: 2rem;
+}
+
+.trow b {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.6ch;
+  text-align: right;
+}
+
+.trow b.minus {
+  color: var(--coral);
+}
+
+.trow small {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.meter {
+  display: flex;
+  gap: 2px;
+  margin-top: 0.2rem;
+}
+
+.meter i {
+  flex: 1;
+  height: 0.45rem;
+  border-radius: 0.25rem;
+  background: #e7ddc4;
+}
+
+.meter i.on {
+  background: #8fa3ba;
+}
+
+.ttotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 0.18rem dashed var(--paper-edge);
+  font-weight: 900;
+  font-size: 1.15rem;
+}
+
+.ttotal b {
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ttotal b.neg {
+  color: var(--coral);
+}
+
+.trow.flash {
+  animation: grab 0.7s ease-out;
+}
+
+@keyframes grab {
+  0% {
+    background: transparent;
+  }
+  30% {
+    background: #ffe0da;
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+/* ------------------------------------------------------------------ the map */
+
+.mapview {
+  position: absolute;
+  inset: 0.2rem 0.8rem 0.3rem;
+  z-index: 2;
+  display: none;
+  flex-direction: column;
+  background: var(--paper);
+  border-radius: 1.6rem;
+  border: 0.2rem solid #fff;
+  box-shadow:
+    0 0.3rem 0 var(--paper-edge),
+    0 0.9rem 1.8rem rgba(43, 40, 80, 0.28);
+  overflow: hidden;
+  background-image: radial-gradient(rgba(43, 40, 80, 0.09) 1.5px, transparent 1.6px);
+  background-size: 22px 22px;
+}
+
+.game[data-screen='map'] .mapview {
+  display: flex;
+}
+
+.maphead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 0.7rem 1.2rem 0.1rem;
+  flex-wrap: wrap;
+}
+
+.maphead h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.maphead p {
+  margin: 0;
+  flex: 1 1 16rem;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.mapscroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+}
+
+.mapsvg {
+  flex: none;
+  width: max(100%, 720px);
+  height: max(100%, 380px);
+}
+
+.mapsvg text {
+  font-family: var(--font);
+  font-weight: 900;
+}
+
+.mapsvg .mt {
+  cursor: pointer;
+  outline: none;
+}
+
+.mapsvg .mt:focus-visible .mtsel {
+  stroke: var(--ink);
+  opacity: 1;
+}
+
+.mapsvg .val {
+  transition: fill 0.3s;
+}
+
+.mapsvg .arrow {
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.mapfoot {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+  padding: 0.25rem 1.2rem 0.7rem;
+  flex-wrap: wrap;
+}
+
+.rounds {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toy.rnd {
+  width: 3.3rem;
+  height: 3.3rem;
+  border-radius: 50%;
+}
+
+.toy.rnd .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.rlbl {
+  min-width: 8.5rem;
+  text-align: center;
+  font-weight: 900;
+  font-size: 1.2rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  padding: 0.45rem 0.9rem;
+  box-shadow: 0 0.18rem 0 var(--paper-edge);
+  white-space: nowrap;
+}
+
+.rnote {
+  margin: 0;
+  flex: 1 1 14rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+/* ------------------------------------------------------------------ layouts */
+
+/* Phone portrait: the message slot on top, the scene cropped to the pond in the middle, the panel under it. */
+@media (max-aspect-ratio: 4/5) {
+  .hud {
+    grid-template-columns: auto 1fr auto;
+  }
+  .counter {
+    justify-self: center;
+  }
+  .stagewrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0 0.8rem 0.3rem;
+  }
+  .side {
+    display: contents;
+  }
+  .side > * {
+    align-self: center;
+  }
+  .slot {
+    order: -1;
+    max-height: 46%;
+  }
+  .scenebox {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 10rem;
+    order: 0;
+    margin: 0 -0.8rem;
+  }
+  .spin,
+  .tally {
+    order: 1;
+    flex: none;
+    margin-top: 0;
+  }
+  .slot > .msg {
+    max-width: 31rem;
+  }
+  .wheel {
+    width: 6.4rem;
+    height: 6.4rem;
+  }
+  .game[data-mode='done'] .scenebox {
+    min-height: 8rem;
+  }
+  .game[data-mode='done'] .slot {
+    max-height: 62%;
+  }
+  /* Room under the buttons for the credit line. */
+  .dock {
+    padding-bottom: 1.5rem;
+  }
+}
+
+@media (max-aspect-ratio: 4/5) and (max-width: 620px) {
+  .wheel {
+    width: 5.6rem;
+    height: 5.6rem;
+  }
+  .sprow {
+    font-size: 0.95rem;
+  }
+  .spidle {
+    display: none;
+  }
+  .trow {
+    margin-top: 0.2rem;
+  }
+  .trow small {
+    display: none;
+  }
+  .msg.win {
+    margin-top: 1.6rem;
+  }
+}
+
+/* Phone landscape: the HUD floats over the sky, the scene is cropped to the pond, and the side column keeps the right edge. */
+@media (max-height: 560px) and (min-aspect-ratio: 3/2) {
+  .stagewrap {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    display: flex;
+  }
+  .hud {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .scenebox {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-width: 0;
+  }
+  .side {
+    position: static;
+    flex: none;
+    width: 23rem;
+    padding: 5.2rem 0.8rem 0.3rem 0;
+    overflow: auto;
+  }
+  .slot {
+    flex: none;
+  }
+  .game[data-mode='done'] .slot {
+    overflow: visible;
+    padding: 0 0 0.3rem;
+    margin: 0;
+    width: 100%;
+  }
+  .eq {
+    font-size: 1.15rem;
+    gap: 0.1rem 0.25rem;
+  }
+  .eq svg {
+    width: 1.9rem;
+    height: 1.4rem;
+  }
+  .caption {
+    border-radius: 1.3rem;
+    font-size: 1.05rem;
+  }
+  .msg {
+    padding: 0.7rem 0.8rem 0.8rem;
+    overflow: visible;
+    max-height: none;
+  }
+  .msg h2 {
+    font-size: 1.6rem;
+  }
+  .msg p {
+    font-size: 1.05rem;
+  }
+  .msg.hintcard {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.3rem;
+  }
+  .msg.win {
+    margin-top: 1.6rem;
+  }
+  .msg.win .fishes {
+    margin-top: -2rem;
+  }
+  .msg.win .fishes span {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .msg.win .fishes span:nth-child(2) {
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+  .row {
+    margin-top: 0.5rem;
+    gap: 0.5rem;
+  }
+  .toy.pill {
+    height: 3.4rem;
+    font-size: 1.05rem;
+    padding: 0 1rem;
+  }
+  .wheel {
+    width: 5.6rem;
+    height: 5.6rem;
+  }
+  .spidle {
+    display: none;
+  }
+  .trow small {
+    display: none;
+  }
+  .spin,
+  .tally {
+    margin-top: 0;
+  }
+  .mapview {
+    top: 5rem;
+  }
+  .maphead {
+    padding: 0.5rem 22rem 0 1rem;
+  }
+  .maphead p {
+    display: none;
+  }
+  .mapfoot {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.8rem;
+    padding: 0;
+  }
+  .toy.rnd {
+    width: 2.9rem;
+    height: 2.9rem;
+  }
+  .rlbl {
+    min-width: 7rem;
+    font-size: 1.05rem;
+    padding: 0.35rem 0.7rem;
+  }
+  .mapsvg {
+    height: max(100%, 220px);
+  }
+  .rnote {
+    display: none;
+  }
+  .dock {
+    padding-top: 0.2rem;
+    padding-bottom: 0.6rem;
+  }
+}
+
+/* ------------------------------------------------------------------ scene art and motion */
+
+.no-hit {
+  pointer-events: none;
+}
+
+.layer-signs {
+  transition: opacity 0.3s;
+}
+
+.game[data-mode='run'] .layer-signs {
+  opacity: 0.5;
+}
+
+.taps .tt {
+  outline: none;
+}
+
+.taps .hit {
+  fill: transparent;
+}
+
+.taps .tt.tap {
+  cursor: pointer;
+}
+
+.taps .ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-dasharray: 10 8;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.taps .tt.tap .ring {
+  opacity: 0.55;
+}
+
+.taps .tt.tap:focus-visible .ring {
+  opacity: 1;
+  stroke: var(--ink);
+}
+
+@media (hover: hover) {
+  .taps .tt.tap:hover .ring {
+    opacity: 1;
+  }
+}
+
+.taps .tt.sel .ring {
+  opacity: 1;
+  stroke: var(--yellow);
+  stroke-dasharray: none;
+  stroke-width: 6;
+}
+
+.taps .tt.sel:focus-visible .ring {
+  stroke: var(--ink);
+}
+
+.taps .tt.hintme .ring {
+  opacity: 1;
+  stroke: var(--yellow);
+  stroke-dasharray: none;
+  animation: ringPulse 1s ease-in-out infinite;
+}
+
+.taps .tt.lostme .ring {
+  opacity: 1;
+  stroke: var(--yellow-d);
+  stroke-dasharray: 6 6;
+  stroke-width: 6;
+  animation: march 2.4s linear infinite;
+}
+
+.taps .cue {
+  pointer-events: none;
+}
+
+.petals .petal {
+  cursor: pointer;
+  outline: none;
+}
+
+.petals .petal .pin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: petalIn 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.petals .petal:focus-visible .disc {
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.petals .petal.hintme .disc {
+  animation: petalPulse 1s ease-in-out infinite;
+}
+
+@keyframes petalIn {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+.shake {
+  animation: shake 0.36s ease-in-out;
+}
+
+.wiggle {
+  animation: wiggle 0.4s ease-in-out;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(-2deg);
+  }
+  70% {
+    transform: rotate(2deg);
+  }
+}
+
+.signpop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: signPop 0.42s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+
+.signduck {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: signDuck 0.25s ease-in both;
+}
+
+@keyframes signPop {
+  0% {
+    transform: scale(0.2, 0);
+  }
+  60% {
+    transform: scale(1.05, 1.1) rotate(4deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes signDuck {
+  to {
+    transform: scale(0.6, 0);
+    opacity: 0;
+  }
+}
+
+.fanpath {
+  stroke-dasharray: 400;
+  animation: draw 0.4s ease-out both;
+}
+
+.fanchip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: petalIn 0.3s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 400;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chick {
+  transition:
+    transform var(--tick) cubic-bezier(0.45, 0.05, 0.4, 1),
+    opacity 0.5s;
+}
+
+.chick.slid {
+  transition:
+    transform calc(var(--tick) * 1.15) cubic-bezier(0.15, 0.7, 0.3, 1),
+    opacity 0.5s;
+}
+
+.chick.snap {
+  transition: none;
+}
+
+.chick.gone {
+  opacity: 0;
+}
+
+.waddle {
+  animation: waddle calc(var(--tick) / 2) ease-in-out 2;
+  transform-origin: 0 0;
+}
+
+@keyframes waddle {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-7deg) translateY(-3px);
+  }
+  75% {
+    transform: rotate(7deg) translateY(-3px);
+  }
+}
+
+.nudge {
+  animation: nudge 0.45s ease-out;
+}
+
+@keyframes nudge {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translate(var(--nx), var(--ny));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.body,
+.cheer,
+.orbit,
+.flake,
+.pbounce,
+.drip,
+.shiver,
+.speed,
+.hop {
+  transform-origin: 0 0;
+}
+
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.6s infinite;
+  animation-delay: var(--blink, 0s);
+}
+
+.pompom {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pompom 1.3s ease-in-out infinite alternate;
+  animation-delay: var(--blink, 0s);
+}
+
+.body {
+  animation: breathe 2.6s ease-in-out infinite alternate;
+  animation-delay: var(--blink, 0s);
+}
+
+.cheer {
+  animation: cheer 0.8s ease-in-out infinite;
+  animation-delay: var(--blink, 0s);
+}
+
+.cheer .flip.l {
+  animation: flapL 0.4s ease-in-out infinite alternate;
+}
+
+.cheer .flip.r {
+  animation: flapR 0.4s ease-in-out infinite alternate;
+}
+
+.hop {
+  animation: hop 0.5s ease-out;
+}
+
+.shiver {
+  animation: shiver 0.18s linear infinite alternate;
+}
+
+.orbit {
+  animation: orbit 1.6s linear infinite;
+}
+
+.speed {
+  animation: speed 0.5s ease-out both;
+}
+
+.rip {
+  animation: rip 3s ease-in-out infinite alternate;
+}
+
+.bob {
+  animation: bob 2.8s ease-in-out infinite alternate;
+}
+
+.ring2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring2 1.6s ease-out infinite;
+}
+
+.jump {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: jump 0.6s ease-out both;
+}
+
+.drip {
+  animation: drip 1.1s ease-out infinite;
+}
+
+.twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 1.2s ease-in-out infinite alternate;
+}
+
+.dangerring {
+  animation: march 2.4s linear infinite;
+}
+
+.cloud {
+  animation: drift 46s ease-in-out infinite alternate;
+}
+
+.flake {
+  animation: flake linear infinite;
+}
+
+.pbounce {
+  animation: pbounce 0.7s ease-in-out infinite alternate;
+}
+
+.conf {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fall linear infinite;
+}
+
+.sealpop {
+  animation: sealpop 1.2s ease-out both;
+}
+
+.gullfly {
+  animation: gullfly 0.9s ease-in-out;
+}
+
+.gullfly .wing {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: flap 0.15s ease-in-out 6 alternate;
+}
+
+.fade-out {
+  animation: fadeOut 0.8s ease-in both;
+}
+
+@keyframes blink {
+  0%,
+  46%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes breathe {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(0.985, 1.03);
+  }
+}
+
+@keyframes pompom {
+  from {
+    transform: translateY(0) rotate(-6deg);
+  }
+  to {
+    transform: translateY(-1.5px) rotate(6deg);
+  }
+}
+
+@keyframes cheer {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes flapL {
+  to {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes flapR {
+  to {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes hop {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-26px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes shiver {
+  from {
+    transform: translateX(-1.5px);
+  }
+  to {
+    transform: translateX(1.5px);
+  }
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes speed {
+  from {
+    opacity: 1;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 0.2;
+    transform: translateX(14px);
+  }
+}
+
+@keyframes rip {
+  from {
+    transform: translateX(-4px);
+    opacity: 0.45;
+  }
+  to {
+    transform: translateX(4px);
+    opacity: 0.95;
+  }
+}
+
+@keyframes bob {
+  from {
+    transform: translate(-2px, 0) rotate(-2deg);
+  }
+  to {
+    transform: translate(3px, 1px) rotate(3deg);
+  }
+}
+
+@keyframes ring2 {
+  from {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes jump {
+  0% {
+    transform: scale(0.3, 0);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1, 1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.1, 0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes drip {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), -20px) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes twinkle {
+  from {
+    transform: scale(0.4);
+    opacity: 0.3;
+  }
+  to {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: -160;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-30px);
+  }
+  to {
+    transform: translateX(50px);
+  }
+}
+
+@keyframes flake {
+  from {
+    transform: translate(0, -40px);
+  }
+  to {
+    transform: translate(40px, 640px);
+  }
+}
+
+@keyframes pbounce {
+  from {
+    transform: translateY(-8px);
+  }
+  to {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes ringPulse {
+  0%,
+  100% {
+    stroke-width: 5;
+  }
+  50% {
+    stroke-width: 9;
+  }
+}
+
+@keyframes petalPulse {
+  0%,
+  100% {
+    stroke-width: 3;
+  }
+  50% {
+    stroke-width: 8;
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(0) rotate(0);
+  }
+  to {
+    transform: translateY(800px) rotate(600deg);
+  }
+}
+
+@keyframes sealpop {
+  0% {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes gullfly {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translate(-26px, -34px) rotate(-12deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes flap {
+  to {
+    transform: rotate(-35deg);
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* Reduced motion: things still change place, instantly; decoration stops. */
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html.calm .conf {
+  transform: translateY(var(--rest)) rotate(var(--rot));
+}
+
+html.calm .flake {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .conf {
+    transform: translateY(var(--rest)) rotate(var(--rot));
+  }
+  .flake {
+    display: none;
+  }
+}
+

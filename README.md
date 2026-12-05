@@ -19,6 +19,11 @@ Small browser games that teach children (about 6 to 10) computer-science ideas b
 | [Little Train Yard · 火车排排队](games/train-yard/README.md) | stacks: a dead-end siding is last in, first out, so some trains can't be made at all | [play/train-yard/index.html](play/train-yard/index.html) |
 | [Elephant Shop · 大象小卖部](games/coin-change/README.md) | greedy versus dynamic programming: the biggest coin first isn't always fewest, so remember the best way to pay each smaller amount | [play/coin-change/index.html](play/coin-change/index.html) |
 | [Lantern Bridge · 夜过独木桥](games/bridge-and-torch/README.md) | uniform-cost search: when steps cost different amounts, the obvious plan isn’t the cheapest, so always grow the cheapest plan so far | [play/bridge-and-torch/index.html](play/bridge-and-torch/index.html) |
+| [Little Crane · 小吊车](games/blocks-world/README.md) | planning, and goals that get in each other's way: more ✓ isn't always closer, so sometimes you take a finished part apart | [play/blocks-world/index.html](play/blocks-world/index.html) |
+| [Icy Pond · 滑滑冰湖](games/grid-world/README.md) | Markov decision processes and value iteration: when moves are chancy, the safe way can beat the short way, and a plan says what to do from every square | [play/grid-world/index.html](play/grid-world/index.html) |
+| [Say Cheese! · 拍全家福](games/sliding-puzzle/README.md) | heuristic search and A\*: a good guess of how far is left says where to look first, but sometimes a friend has to step away to get closer | [play/sliding-puzzle/index.html](play/sliding-puzzle/index.html) |
+| [Island Hop · 小岛串门](games/minimum-spanning-tree/README.md) | minimum spanning trees (Kruskal and Prim, union-find): a bridge is worth buying only if there's no cheaper way round | [play/minimum-spanning-tree/index.html](play/minimum-spanning-tree/index.html) |
+| [Light the Lamp · 点亮台灯](games/logic-gates/README.md) | logic gates and Boolean logic: a few simple pieces can make a lamp do anything you describe, but a circuit is only right if it's right every way | [play/logic-gates/index.html](play/logic-gates/index.html) |
 
 The classic puzzle and the algorithm behind every game, including the ones still being designed, are explained in [docs/algorithms.md](docs/algorithms.md).
 
@@ -30,7 +35,7 @@ You need Node 20 or newer.
 
 ```
 npm install
-npm run dev -- games/river-crossing   # play one game at http://localhost:5173 (or games/take-away, games/tower-of-hanoi, games/n-queens, games/wumpus-world, games/train-yard, games/coin-change, games/bridge-and-torch)
+npm run dev -- games/river-crossing   # play one game at http://localhost:5173 (or games/take-away, games/tower-of-hanoi, games/n-queens, games/wumpus-world, games/train-yard, games/coin-change, games/bridge-and-torch, games/blocks-world, games/grid-world, games/sliding-puzzle, games/minimum-spanning-tree, games/logic-gates)
 npm test                              # every game's tests
 npm run build                         # type-check, build every game to games/<slug>/dist/
 npm run release                       # same, but into play/<slug>/index.html, plus play/index.html and play/404.html (committed)

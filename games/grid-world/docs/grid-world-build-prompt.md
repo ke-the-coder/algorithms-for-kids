@@ -2,8 +2,6 @@
 
 # Build the grid world game (Icy Pond · 滑滑冰湖) from the approved UI mock
 
-> **Status (2026-12-01): held for review. Do not build yet.** The first design (the child steers one penguin, step by step) had the same problem as the pandas mock: one crossing is mostly luck, so the lesson only showed on the map. This brief is the redesign: the child puts up **signposts** and **ten chicks** follow them at once, so a single run shows the average. It stays on hold, as [docs/next-game-options.md](../../../docs/next-game-options.md) says under "Held for review", until someone has played `ui-mock.html` and agreed that planning and running is fun. When that happens, remove this note.
-
 ## What we're making and why
 
 Build the next game in this repo: the slippery grid world from introductory AI, told as a family of penguin chicks crossing a frozen pond. Bobo and his nine brothers and sisters are hungry, and a bucket of fish waits on the far side. In the way are rocks and water: a hole in the ice, or open water along the pond's edge. The ice is slippery. When a chick waddles one way, 8 times in 10 it gets there, but 1 time in 10 it slides off to one side and 1 time in 10 to the other.
